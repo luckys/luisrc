@@ -2446,5 +2446,257 @@
     "labs": [
       "lexical-search"
     ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-structured-outputs-validacion-precision-recall",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-autoregresiva-greedy-sampling",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-limites-contexto-truncation",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-seeds-determinismo-reproducibilidad",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-streaming-ttft-latencia",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-temperature-probabilidades",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-top-k-candidatos",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "generacion-top-p-nucleus-orden-filtros",
+    "labs": [
+      "text-generation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-autoregression-contexto-teacher-forcing",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-encoder-decoder-masked-language-model",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-inspeccionar-predicciones-corpus-sintetico",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-next-token-loss-perplexity-evaluacion",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-predecir-siguiente-token-probabilidades",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "lm-tokenizer-embeddings-parametros",
+    "labs": [
+      "language-models"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-analizar-errores-limites-tipos-omisiones",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-anotar-entidades-spans-offsets-unicode",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-bio-tags-tokens-reconstruir-entidades",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-entrenar-token-classifier-loss-generalizacion",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-evaluar-entidades-precision-recall-f1-exacto",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-reglas-gazetteer-diccionario-limites",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ner-transformers-subwords-alinear-etiquetas",
+    "labs": [
+      "entity-recognition"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "prompt-engineering-few-shot-ejemplos-evaluacion",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "prompt-engineering-instrucciones-roles-contexto",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "prompt-injection-documentos-limites-confianza",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "structured-outputs-evidencia-citas-anclaje-literal",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "structured-outputs-json-schema-pydantic-validacion",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "tool-schemas-validacion-autorizacion-llm",
+    "labs": [
+      "structured-extraction"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "embeddings-texto-encoder-pooling-busqueda-semantica",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "cosine-similarity-producto-escalar-norma-embeddings",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "distancia-l2-normalizacion-embeddings-metricas",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "busqueda-vectorial-exacta-top-k-baseline",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "hnsw-grafo-capas-m-efsearch-recall",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "faiss-indices-flat-hnsw-persistencia-ids",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "pgvector-postgresql-distancias-hnsw-planes-ejecucion",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-busqueda-semantica-bm25-relevancia-metricas",
+    "labs": [
+      "vector-retrieval"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "medir-recall-latencia-busqueda-vectorial-percentiles",
+    "labs": [
+      "vector-retrieval"
+    ]
   }
 ]

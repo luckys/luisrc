@@ -946,6 +946,241 @@
       "source": "packages/lexical-search/length.svg",
       "destination": "public/assets/interactive/lexical-search/length.svg",
       "sha256": "829590235225dab7cb2635cdeefd1ade6ac4dde7e9e8faf8070ab9176bfc4d02"
+    },
+    {
+      "source": "packages/entity-recognition/explorer.html",
+      "destination": "public/assets/interactive/entity-recognition/explorer.html",
+      "sha256": "c47a5a28c6a52c2624c9b19026cb6c118b4d391781dddd95ba1a7cecad74fa5c"
+    },
+    {
+      "source": "packages/entity-recognition/explorer.mjs",
+      "destination": "public/assets/interactive/entity-recognition/explorer.mjs",
+      "sha256": "6f75923e577194d8373f50c3394efc5499d4e3a5465f8a7c4af7e2134458888f"
+    },
+    {
+      "source": "packages/entity-recognition/spans.mjs",
+      "destination": "public/assets/interactive/entity-recognition/spans.mjs",
+      "sha256": "44ca7460afadd8ebbcfb12b60d47e8db0d9544c93b05ac8af4b8aa4fa5fcae02"
+    },
+    {
+      "source": "packages/entity-recognition/corpus.json",
+      "destination": "public/assets/interactive/entity-recognition/corpus.json",
+      "sha256": "6d2d0335736a94501917650d726a95cca4825be0f99c579202ffebf0da218bfa"
+    },
+    {
+      "source": "packages/entity-recognition/counts.svg",
+      "destination": "public/assets/interactive/entity-recognition/counts.svg",
+      "sha256": "8f124f4ad3801c6424c620e41edba372aada8410a18e50e8ca643094c2ce29dd"
+    },
+    {
+      "source": "packages/entity-recognition/diagnostics.mjs",
+      "destination": "public/assets/interactive/entity-recognition/diagnostics.mjs",
+      "sha256": "89c3d974b8af8c3964a92b3ea4079ceb3fbd42b2d12904e76f54100d12a47751"
+    },
+    {
+      "source": "packages/entity-recognition/charts.mjs",
+      "destination": "public/assets/interactive/entity-recognition/charts.mjs",
+      "sha256": "ab0206b6ff19e5d164999d2e3a844d519bde6a6c8b805542a321a3c33913694a"
+    },
+    {
+      "source": "packages/entity-recognition/observations.json",
+      "destination": "public/assets/interactive/entity-recognition/observations.json",
+      "sha256": "8bba827c59eacd5d03d6ceaf6ef02f3dcd2cb014eb769225b281c60e953d1492"
+    },
+    {
+      "source": "packages/entity-recognition/loss.svg",
+      "destination": "public/assets/interactive/entity-recognition/loss.svg",
+      "sha256": "94b7eddce71e986aaae2148689cc3b50896812efd700ff5b86284e28b2a03ff1"
+    },
+    {
+      "source": "packages/entity-recognition/f1.svg",
+      "destination": "public/assets/interactive/entity-recognition/f1.svg",
+      "sha256": "259883301e7cc753204747e2841f2872f9d353ca03da38e8e5b503b0894f1467"
+    },
+    {
+      "source": "packages/language-models/explorer.html",
+      "destination": "public/assets/interactive/language-models/explorer.html",
+      "sha256": "1c29eb6f15d5e830aead5db95f64d86e6a21f7f67bae649c7ed26cfb2dde7bd1"
+    },
+    {
+      "source": "packages/language-models/explorer.mjs",
+      "destination": "public/assets/interactive/language-models/explorer.mjs",
+      "sha256": "4505bae156d2bea9e1a27ff100e65f7d1aa610f71b096d9d0f41da699da5e078"
+    },
+    {
+      "source": "packages/language-models/analysis.mjs",
+      "destination": "public/assets/interactive/language-models/analysis.mjs",
+      "sha256": "433307fc84d62ee5218097200e8f007c717a81a6b0ae0af133d8f78285852d7e"
+    },
+    {
+      "source": "packages/language-models/charts.mjs",
+      "destination": "public/assets/interactive/language-models/charts.mjs",
+      "sha256": "27728713eb474de0ae4ad1f7ef2c48f6352f65900cdb5f359c8b3b662d74ec4a"
+    },
+    {
+      "source": "packages/language-models/viewer-data.json",
+      "destination": "public/assets/interactive/language-models/viewer-data.json",
+      "sha256": "8ee8359f93c6c6698fcf7523bb84f0a41f0b34e8f383566c533585e045199cf3"
+    },
+    {
+      "source": "packages/language-models/probabilities.svg",
+      "destination": "public/assets/interactive/language-models/probabilities.svg",
+      "sha256": "c9909418adc194e2003f887c9372b87d17e6476fe60fbb1ba7b1987a4b3e8a56"
+    },
+    {
+      "source": "packages/language-models/loss.svg",
+      "destination": "public/assets/interactive/language-models/loss.svg",
+      "sha256": "58615af37d6bad361652916607505a4767001e945f9b2dab75d79e9385dc2eb8"
+    },
+    {
+      "source": "packages/language-models/test-nll.svg",
+      "destination": "public/assets/interactive/language-models/test-nll.svg",
+      "sha256": "b991ec2ccd82fb1ed0eeb7466b07f0db1c5344ee4cb9e627fb500d557bc953df"
+    },
+    {
+      "source": "packages/text-generation/explorer.html",
+      "destination": "public/assets/interactive/text-generation/explorer.html",
+      "sha256": "1db339d2c164d4385ad8952203f63a2425279c6708683f82c4674329a3acdde5"
+    },
+    {
+      "source": "packages/text-generation/explorer.mjs",
+      "destination": "public/assets/interactive/text-generation/explorer.mjs",
+      "sha256": "820509f6da078913c5532d5af55619647f7b010544d1f3b09429aff8a72755c2"
+    },
+    {
+      "source": "packages/text-generation/sampling.mjs",
+      "destination": "public/assets/interactive/text-generation/sampling.mjs",
+      "sha256": "4dbd3ae6aaf2772e931bb3bbf4764316b72ed186477c56627b5c6dbcedb9f71d"
+    },
+    {
+      "source": "packages/text-generation/charts.mjs",
+      "destination": "public/assets/interactive/text-generation/charts.mjs",
+      "sha256": "c019de7825a09f22511e90f32302fdd31fafce0139bb04f9dd0a86792cacdcfa"
+    },
+    {
+      "source": "packages/text-generation/viewer-data.json",
+      "destination": "public/assets/interactive/text-generation/viewer-data.json",
+      "sha256": "fd56b3081099d211036a4b385266a35b94f4131356271f034a7d58541d209b1e"
+    },
+    {
+      "source": "packages/text-generation/support.svg",
+      "destination": "public/assets/interactive/text-generation/support.svg",
+      "sha256": "85069049e04e1cb871aa0caf526f2a8b7624036093ebcc49fb247d6d11364bcf"
+    },
+    {
+      "source": "packages/text-generation/tail.svg",
+      "destination": "public/assets/interactive/text-generation/tail.svg",
+      "sha256": "e15fc4ce3439442d62a8ba0c1176be6b671208735da6f342306f8787c1d30acf"
+    },
+    {
+      "source": "packages/text-generation/latency.svg",
+      "destination": "public/assets/interactive/text-generation/latency.svg",
+      "sha256": "bbfc1741b888667ffa9ac19e122d2a00c66fc6a463f25e5082e606fc798cf428"
+    },
+    {
+      "source": "packages/structured-extraction/explorer.html",
+      "destination": "public/assets/interactive/structured-extraction/explorer.html",
+      "sha256": "c530dee8332c6c97b49c458d7959ae637fc0723d28a9c99fc602571becd636f8"
+    },
+    {
+      "source": "packages/structured-extraction/explorer.mjs",
+      "destination": "public/assets/interactive/structured-extraction/explorer.mjs",
+      "sha256": "0d08024e9012e6b1d5adbb161e365358bd9f2d4103f54a6b9663a29ad8da26d8"
+    },
+    {
+      "source": "packages/structured-extraction/charts.mjs",
+      "destination": "public/assets/interactive/structured-extraction/charts.mjs",
+      "sha256": "1dffbf1426eeb7c5abadbd75f1002b09f266d32eedd7017c9d044d13ccbb331a"
+    },
+    {
+      "source": "packages/structured-extraction/viewer-data.json",
+      "destination": "public/assets/interactive/structured-extraction/viewer-data.json",
+      "sha256": "aed474a8286665f34c8340c3ddecd73bbb46cc4280b88d83e4ff6d7f09540e70"
+    },
+    {
+      "source": "packages/structured-extraction/stages.svg",
+      "destination": "public/assets/interactive/structured-extraction/stages.svg",
+      "sha256": "c3584cb6aae44364e366421338cf47dcd6f909696d236eefcd48a13c201ac840"
+    },
+    {
+      "source": "packages/structured-extraction/entities.svg",
+      "destination": "public/assets/interactive/structured-extraction/entities.svg",
+      "sha256": "96a3bbcdcefad389be15b94ecdbc7b8fc597aadfa6bde78a7d7b34c2eb21052c"
+    },
+    {
+      "source": "packages/structured-extraction/context.svg",
+      "destination": "public/assets/interactive/structured-extraction/context.svg",
+      "sha256": "31d4cda3345ed3a59b91de50a3cbef90916e84f6e91fc6b167fd610cf1a80261"
+    },
+    {
+      "source": "packages/vector-retrieval/explorer.html",
+      "destination": "public/assets/interactive/vector-retrieval/explorer.html",
+      "sha256": "2f85edbbdd88e94d1c6cf5fa675fb2394b6f825a234cb8f7bbeadd8220802b21"
+    },
+    {
+      "source": "packages/vector-retrieval/explorer.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/explorer.mjs",
+      "sha256": "8e7ad91364d9a6bc7def4e2d658b27f51df4b1f0df4434c06483904ec8f2e0e5"
+    },
+    {
+      "source": "packages/vector-retrieval/geometry.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/geometry.mjs",
+      "sha256": "9f5a1bb5e6c9343bd09fcaf220aefd6efcbaf785f22fa9e5b2360212f88d9644"
+    },
+    {
+      "source": "packages/vector-retrieval/geometry-diagram.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/geometry-diagram.mjs",
+      "sha256": "37e9fae254958382cb9c34f2df981406731108e08d39b6c2af379ebd02fd2b4d"
+    },
+    {
+      "source": "packages/vector-retrieval/neighbor-diagram.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/neighbor-diagram.mjs",
+      "sha256": "cb67e7f4d7d84875aadf5d19696cf28fe89d44fa409d1cb4ce560b2900a7918d"
+    },
+    {
+      "source": "packages/vector-retrieval/vectors.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/vectors.mjs",
+      "sha256": "3800d16ffeb5b4c810c3f6fd4a945ccf25436cc49e8746a30716ea96b5b4dab5"
+    },
+    {
+      "source": "packages/vector-retrieval/viewer-data.json",
+      "destination": "public/assets/interactive/vector-retrieval/viewer-data.json",
+      "sha256": "79ed16342f5c11bf8ee872d568d16880214cb121fa968bbf719fca1f93de19d8"
+    },
+    {
+      "source": "packages/vector-retrieval/native-recall.svg",
+      "destination": "public/assets/interactive/vector-retrieval/native-recall.svg",
+      "sha256": "a62705783f82c4beb5f09e9b137ae50b290ceb6972ff39e3ba81fed152655848"
+    },
+    {
+      "source": "packages/vector-retrieval/serialized-size.svg",
+      "destination": "public/assets/interactive/vector-retrieval/serialized-size.svg",
+      "sha256": "e03657a6bb92fd9b3287f25e7cc748644c953528b25cbba115861ed465d06a59"
+    },
+    {
+      "source": "packages/vector-retrieval/quality-comparison.svg",
+      "destination": "public/assets/interactive/vector-retrieval/quality-comparison.svg",
+      "sha256": "456a845f448e1ea363b514250c1af559b8e57ef4d5c8f8ea74ae00f6f7d31cb7"
+    },
+    {
+      "source": "packages/vector-retrieval/saved-panels.mjs",
+      "destination": "public/assets/interactive/vector-retrieval/saved-panels.mjs",
+      "sha256": "e2392beb0aec5381c723e0ae368d64aaf4b612faa355f3008500c4c8c367d890"
+    },
+    {
+      "source": "packages/vector-retrieval/pg-recall.svg",
+      "destination": "public/assets/interactive/vector-retrieval/pg-recall.svg",
+      "sha256": "1cc5a7e2e5fdc378032d271bbe0fce18600c57bbaa9a034544a885815bb6d4c2"
+    },
+    {
+      "source": "packages/vector-retrieval/native-latency.svg",
+      "destination": "public/assets/interactive/vector-retrieval/native-latency.svg",
+      "sha256": "0badd366af05913599ecbc1896c3fb781479cc6893e41bfac851b193395a93a2"
+    },
+    {
+      "source": "packages/vector-retrieval/postgres-latency.svg",
+      "destination": "public/assets/interactive/vector-retrieval/postgres-latency.svg",
+      "sha256": "9d53e9f45fd6ad4b11635f4bbd1b4a9c88f7074a907cb32877a675b007cbb744"
     }
   ]
 }
