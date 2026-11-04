@@ -42,11 +42,11 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
   en: {
     pageTitle: 'Curriculum vitae',
     pageDescription:
-      'Luis Ramírez Calle — Senior Full-Stack Software Engineer and Tech Lead specializing in TypeScript, Node.js, React, PostgreSQL (Postgres), System Design, Microservices and AWS.',
+      'Luis Ramírez Calle — Senior Full-Stack Software Engineer and Tech Lead specializing in TypeScript, Node.js, PHP (Laravel, Symfony), Python (FastAPI), React, PostgreSQL (Postgres), System Design, Microservices and AWS.',
     eyebrow: 'PROFESSIONAL PROFILE',
     headline: 'Senior Full-Stack Software Engineer & Tech Lead',
     specialism:
-      'TypeScript · Node.js · Python · PHP · React / Vue.js · PostgreSQL (Postgres) · AWS · System Design · DDD',
+      'TypeScript · Node.js · PHP (Laravel / Symfony) · Python (FastAPI) · React / Vue.js · PostgreSQL (Postgres) · AWS · System Design · DDD',
     location: 'Las Palmas de Gran Canaria, Spain (Remote / WET & CET timezones)',
     phone: '+34 644 758 714',
     email: 'luis.ramirezcalle@outlook.com',
@@ -61,7 +61,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         entries: [
           {
             title: 'Full-stack engineering, system design and technical leadership',
-            body: 'Senior Software Engineer and hands-on Tech Lead with nearly 10 years of experience designing and delivering scalable SaaS, e-health, e-commerce, aerospace, and logistics platforms. Specializes in TypeScript, Node.js, NestJS, React, Vue.js, PostgreSQL (Postgres), and AWS Serverless & Microservices architectures. Proven track record leading distributed engineering teams (up to 4 engineers), scaling platforms to ~1,000 orders/day and ~5,000 deliveries/day with 99.9% uptime. Expertise spans end-to-end product delivery, Domain-Driven Design (DDD), automated testing (TDD), CI/CD pipelines, legacy modernization, and production Generative AI integrations (OpenAI API, RAG, Python microservices).',
+            body: 'Senior Software Engineer and hands-on Tech Lead with nearly 10 years of experience designing and delivering scalable SaaS, e-health, e-commerce, aerospace, and logistics platforms. Specializes in TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres), and AWS Serverless & Microservices architectures. Proven track record leading distributed engineering teams (up to 4 engineers), scaling platforms to ~1,000 orders/day and ~5,000 deliveries/day with 99.9% uptime. Expertise spans end-to-end product delivery, Domain-Driven Design (DDD), automated testing (TDD), CI/CD pipelines, legacy modernization, and production Generative AI integrations (OpenAI API, RAG, Python microservices).',
           },
         ],
       },
@@ -81,10 +81,10 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
               'Established end-to-end automated testing pipelines with Vitest, React Testing Library, and Playwright (>85% test coverage across unit, integration, and HTTP contracts).',
               'Automated CI/CD deployment pipelines and established real-time production error monitoring and observability with GlitchTip.',
               'Integrated production GenAI capabilities utilizing OpenAI API, Retrieval-Augmented Generation (RAG), and the AI SDK for assisted clinical workflows.',
-              'Developed a dedicated Python AI microservice for clinical documentation: OCR, PII/PHI pseudonymization, clinical RAG, and structured FHIR output with human-in-the-loop review.',
+              'Developed a dedicated Python AI microservice (FastAPI) for clinical documentation: OCR, PII/PHI pseudonymization, clinical RAG, and structured FHIR output with human-in-the-loop review.',
             ],
             technologies:
-              'TypeScript, Python, Node.js, NestJS, React, PostgreSQL (Postgres), Drizzle ORM, Redis, BullMQ, Docker, Docker Compose, OAuth 2.0, JWT, Redsys, CI/CD, Vitest, Playwright, Zod, OpenAI API, RAG, AI SDK, OCR, FHIR',
+              'TypeScript, Python, FastAPI, Node.js, NestJS, React, PostgreSQL (Postgres), Drizzle ORM, Redis, BullMQ, Docker, Docker Compose, OAuth 2.0, JWT, Redsys, CI/CD, Vitest, Playwright, Zod, OpenAI API, RAG, AI SDK, OCR, FHIR',
           },
           {
             title: 'Chief Technology Officer (CTO) & Tech Lead',
@@ -167,7 +167,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Backend & APIs',
-            body: 'Node.js, NestJS, Express, Spring Boot, RESTful APIs, GraphQL, WebSockets, Laravel, Symfony, Asynchronous Processing, Background Jobs & Queues (Redis, BullMQ), Microservices Architecture, Clean Architecture',
+            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, RESTful APIs, GraphQL, WebSockets, Laravel, Symfony, Asynchronous Processing, Background Jobs & Queues (Redis, BullMQ), Microservices Architecture, Clean Architecture',
           },
           {
             title: 'Frontend & UI',
@@ -270,11 +270,11 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
   es: {
     pageTitle: 'Currículum vitae',
     pageDescription:
-      'Luis Ramírez Calle — Ingeniero de software full stack sénior y Tech Lead especializado en TypeScript, Node.js, React, PostgreSQL (Postgres), Diseño de Sistemas, Microservicios y AWS.',
+      'Luis Ramírez Calle — Ingeniero de software full stack sénior y Tech Lead especializado en TypeScript, Node.js, PHP (Laravel, Symfony), Python (FastAPI), React, PostgreSQL (Postgres), Diseño de Sistemas, Microservicios y AWS.',
     eyebrow: 'PERFIL PROFESIONAL',
     headline: 'Ingeniero de software full stack sénior y Tech Lead',
     specialism:
-      'TypeScript · Node.js · Python · PHP · React / Vue.js · PostgreSQL (Postgres) · AWS · Diseño de sistemas · DDD',
+      'TypeScript · Node.js · PHP (Laravel / Symfony) · Python (FastAPI) · React / Vue.js · PostgreSQL (Postgres) · AWS · Diseño de sistemas · DDD',
     location:
       'Las Palmas de Gran Canaria, España (Remoto / Horarios WET y CET)',
     phone: '+34 644 758 714',
@@ -290,7 +290,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         entries: [
           {
             title: 'Desarrollo full stack, diseño de sistemas y liderazgo técnico',
-            body: 'Ingeniero de software sénior (Senior Software Engineer) y Tech Lead con casi 10 años de experiencia diseñando y entregando plataformas escalables SaaS, salud digital, comercio electrónico, sector aeroespacial y logística. Especializado en TypeScript, Node.js, NestJS, React, Vue.js, PostgreSQL (Postgres) y arquitecturas serverless y de microservicios en AWS. Trayectoria demostrada liderando equipos de ingeniería distribuidos (hasta 4 ingenieros), escalando plataformas a ~1.000 pedidos/día y ~5.000 entregas/día con un 99,9% de disponibilidad. Dominio del ciclo completo de entrega, Domain-Driven Design (DDD), pruebas automatizadas (TDD), CI/CD, modernización de sistemas legacy e integración de IA generativa en producción (OpenAI API, RAG, microservicios en Python).',
+            body: 'Ingeniero de software sénior (Senior Software Engineer) y Tech Lead con casi 10 años de experiencia diseñando y entregando plataformas escalables SaaS, salud digital, e-commerce, sector aeroespacial y logística. Especializado en TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres) y arquitecturas serverless y de microservicios en AWS. Trayectoria liderando equipos distribuidos (hasta 4 ingenieros), escalando plataformas a ~1.000 pedidos/día y ~5.000 entregas/día con 99,9% de disponibilidad. Dominio de Domain-Driven Design (DDD), pruebas automatizadas (TDD), CI/CD, modernización de legacy e integración de IA generativa en producción (OpenAI API, RAG, microservicios en Python).',
           },
         ],
       },
@@ -310,10 +310,10 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
               'Establecí suites completas de pruebas automatizadas con Vitest, React Testing Library y Playwright (>85% de cobertura en unitarias, integración y contratos HTTP).',
               'Automaticé pipelines de CI/CD y configuré observabilidad y monitorización de errores en producción con GlitchTip.',
               'Integré capacidades de IA generativa (GenAI) en producción mediante OpenAI API, generación aumentada por recuperación (RAG) y AI SDK para asistencia clínica.',
-              'Desarrollé un microservicio de IA en Python para documentación clínica: OCR, seudonimización de PII/PHI, RAG clínico y salida estructurada estándar FHIR con revisión humana.',
+              'Desarrollé un microservicio de IA en Python con FastAPI para documentación clínica: OCR, seudonimización de PII/PHI, RAG clínico y salida estructurada estándar FHIR con revisión humana.',
             ],
             technologies:
-              'TypeScript, Python, Node.js, NestJS, React, PostgreSQL (Postgres), Drizzle ORM, Redis, BullMQ, Docker, Docker Compose, OAuth 2.0, JWT, Redsys, CI/CD, Vitest, Playwright, Zod, OpenAI API, RAG, AI SDK, OCR, FHIR',
+              'TypeScript, Python, FastAPI, Node.js, NestJS, React, PostgreSQL (Postgres), Drizzle ORM, Redis, BullMQ, Docker, Docker Compose, OAuth 2.0, JWT, Redsys, CI/CD, Vitest, Playwright, Zod, OpenAI API, RAG, AI SDK, OCR, FHIR',
           },
           {
             title: 'Director de tecnología (CTO) y Tech Lead',
@@ -396,7 +396,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Backend y APIs',
-            body: 'Node.js, NestJS, Express, Spring Boot, APIs RESTful, GraphQL, WebSockets, Laravel, Symfony, procesamiento asíncrono, colas y background jobs (Redis, BullMQ), arquitectura de microservicios, arquitectura limpia (Clean Architecture)',
+            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, APIs RESTful, GraphQL, WebSockets, Laravel, Symfony, procesamiento asíncrono, colas y background jobs (Redis, BullMQ), arquitectura de microservicios, arquitectura limpia (Clean Architecture)',
           },
           {
             title: 'Frontend y UI',
