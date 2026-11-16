@@ -1181,6 +1181,486 @@
       "source": "packages/vector-retrieval/postgres-latency.svg",
       "destination": "public/assets/interactive/vector-retrieval/postgres-latency.svg",
       "sha256": "9d53e9f45fd6ad4b11635f4bbd1b4a9c88f7074a907cb32877a675b007cbb744"
+    },
+    {
+      "source": "packages/document-ingestion/explorer.html",
+      "destination": "public/assets/interactive/document-ingestion/explorer.html",
+      "sha256": "8699f79fb7e82de60ab2e16cefec1bd8267d89a283ba8d755eaddaf7c568f37f"
+    },
+    {
+      "source": "packages/document-ingestion/explorer.mjs",
+      "destination": "public/assets/interactive/document-ingestion/explorer.mjs",
+      "sha256": "4701c4f992c3f1b338b89191b232145aa6372929bcc9f16d600934e12a0d089c"
+    },
+    {
+      "source": "packages/document-ingestion/page-diagram.mjs",
+      "destination": "public/assets/interactive/document-ingestion/page-diagram.mjs",
+      "sha256": "71469dd9e229a96e48a9aa301862e1f47d73a10faed39af419e83fd70e2e3b52"
+    },
+    {
+      "source": "packages/document-ingestion/viewer-data.json",
+      "destination": "public/assets/interactive/document-ingestion/viewer-data.json",
+      "sha256": "fba13ac90f00fb374142f11e5af82be6f22f4a2a6996c1394c2e8e23648d8adf"
+    },
+    {
+      "source": "packages/document-ingestion/scanned-preview.png",
+      "destination": "public/assets/interactive/document-ingestion/scanned-preview.png",
+      "sha256": "8ed7805edfa3e633b882526c04f28ad114579eab236e40a6ac344e1382f3ef7b"
+    },
+    {
+      "source": "packages/document-ingestion/columns-preview.png",
+      "destination": "public/assets/interactive/document-ingestion/columns-preview.png",
+      "sha256": "9ecff8fad5bd6bef4e5a9343a93a641b5280881922dc2083ee4348ae518fca27"
+    },
+    {
+      "source": "packages/document-ingestion/ocr-input.png",
+      "destination": "public/assets/interactive/document-ingestion/ocr-input.png",
+      "sha256": "91a14cf8929f782c2a36fc9d0bdf0fea00685e5eb7adaa46100bf45564fd8aa7"
+    },
+    {
+      "source": "packages/document-ingestion/extraction-counts.svg",
+      "destination": "public/assets/interactive/document-ingestion/extraction-counts.svg",
+      "sha256": "2fb354ebca7b0329afa855deafcde806f6bbf4b2e4f2ecaf1d0a3037d5dd773f"
+    },
+    {
+      "source": "packages/document-ingestion/ocr-confidence.svg",
+      "destination": "public/assets/interactive/document-ingestion/ocr-confidence.svg",
+      "sha256": "766df02851df6d0f4e97f377ced02d61594af66dc1659b9122d6a4df9b7e951e"
+    },
+    {
+      "source": "packages/document-ingestion/layout-order.svg",
+      "destination": "public/assets/interactive/document-ingestion/layout-order.svg",
+      "sha256": "9eaa51d9dfe1b03769c0b57685b6d94275a8ddaf821b8d7c631eccf098e9bc10"
+    },
+    {
+      "source": "packages/document-ingestion/ranges.mjs",
+      "destination": "public/assets/interactive/document-ingestion/ranges.mjs",
+      "sha256": "851b120b118772fc457299a2c35910c6ebda106b601206871168080c95257b1d"
+    },
+    {
+      "source": "packages/document-ingestion/ledger-diagrams.mjs",
+      "destination": "public/assets/interactive/document-ingestion/ledger-diagrams.mjs",
+      "sha256": "4162c0428be8446d606efdd694b5deeadb91dd537f11ceba3ac1371ff38b99c6"
+    },
+    {
+      "source": "packages/document-ingestion/ledger-panels.mjs",
+      "destination": "public/assets/interactive/document-ingestion/ledger-panels.mjs",
+      "sha256": "ccd61e706e094a4ad5b18e1a431aa423160d919de483bc71dbbbcf40d33c2cbd"
+    },
+    {
+      "source": "packages/document-ingestion/dedup-groups.svg",
+      "destination": "public/assets/interactive/document-ingestion/dedup-groups.svg",
+      "sha256": "7eb682b84ede373cf9f724d61a861ce288048934b22c4a2d97ef014a03dcd598"
+    },
+    {
+      "source": "packages/document-ingestion/window-budgets.svg",
+      "destination": "public/assets/interactive/document-ingestion/window-budgets.svg",
+      "sha256": "2d712e70b08368dc51c93dfba7f6673e43499500ee5f9b794e5fd9b9d1bb6f73"
+    },
+    {
+      "source": "packages/document-ingestion/chunk-explorer.mjs",
+      "destination": "public/assets/interactive/document-ingestion/chunk-explorer.mjs",
+      "sha256": "5d1287a71cf88bf102cb0c7be8f5ea3aed650c9bbd8772f5281a42ac4f82800f"
+    },
+    {
+      "source": "packages/document-ingestion/chunk-panels.mjs",
+      "destination": "public/assets/interactive/document-ingestion/chunk-panels.mjs",
+      "sha256": "006436c43980efb1f9fa65d06c1c050545fe947e172c6aab8e413be07aeb82ca"
+    },
+    {
+      "source": "packages/document-ingestion/semantic-boundaries.svg",
+      "destination": "public/assets/interactive/document-ingestion/semantic-boundaries.svg",
+      "sha256": "88feff254a5a1c4542ccbf9cc18b3570e2f02965059e8ce4b396c9baf86e5cba"
+    },
+    {
+      "source": "packages/document-ingestion/overlap-cost.svg",
+      "destination": "public/assets/interactive/document-ingestion/overlap-cost.svg",
+      "sha256": "3712a801264c452019f40ab814ef081d36fffed4a8f76a0e2e78b53e076485cd"
+    },
+    {
+      "source": "packages/document-ingestion/retrieval-evidence.svg",
+      "destination": "public/assets/interactive/document-ingestion/retrieval-evidence.svg",
+      "sha256": "07178a73ec780a931359957b2eff3012ffc63e6d8690c55e89a70559a2580217"
+    },
+    {
+      "source": "packages/retrieval-strategies/explorer.html",
+      "destination": "public/assets/interactive/retrieval-strategies/explorer.html",
+      "sha256": "157f7057da9b51b1f7aada3287323ef5e2cdafa9d56c3b9cc5564550fc63f0fb"
+    },
+    {
+      "source": "packages/retrieval-strategies/explorer.mjs",
+      "destination": "public/assets/interactive/retrieval-strategies/explorer.mjs",
+      "sha256": "ea659db82175edeb9f8b26a5a8ce67c30a362dea99ccdbdfebac464f964e6e88"
+    },
+    {
+      "source": "packages/retrieval-strategies/ranking.mjs",
+      "destination": "public/assets/interactive/retrieval-strategies/ranking.mjs",
+      "sha256": "e84432bbf2215d1bf648fe4505c90e178dcdb0faa4aff68a5c9fab1d3663cdeb"
+    },
+    {
+      "source": "packages/retrieval-strategies/viewer-data.json",
+      "destination": "public/assets/interactive/retrieval-strategies/viewer-data.json",
+      "sha256": "1f4a1a1aede27627236d5b8afbf24af2e9bc7231a63708348a6a2e6d1ac5ffd0"
+    },
+    {
+      "source": "packages/retrieval-strategies/lexical-terms.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/lexical-terms.svg",
+      "sha256": "2dc44371b5cc50fe30cac00cfc559b432637e355854e9757f7ada53371fa5eea"
+    },
+    {
+      "source": "packages/retrieval-strategies/dense-evidence.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/dense-evidence.svg",
+      "sha256": "b3e728ef3e0139882e4bcfb3c184e5c67d2d7afc983fb29df901c6e8f88e0287"
+    },
+    {
+      "source": "packages/retrieval-strategies/rrf-contributions.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/rrf-contributions.svg",
+      "sha256": "8beed96ba8cdf80707ed7619f4a11b9bb01fd943e06ebe11a74ed90512539b2f"
+    },
+    {
+      "source": "packages/retrieval-strategies/filter-counts.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/filter-counts.svg",
+      "sha256": "7bb970d7adaa651102730913788d3e634837be64fcdb93caed6c5c5f837eac8e"
+    },
+    {
+      "source": "packages/retrieval-strategies/multi-coverage.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/multi-coverage.svg",
+      "sha256": "8cf68b371881c86e31337e311775a842bc114c5d3c990d49ac93e86ad6a6da86"
+    },
+    {
+      "source": "packages/retrieval-strategies/rewrite-acceptance.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/rewrite-acceptance.svg",
+      "sha256": "197366958348eb37e1baf93d87d52ec9421c3dac486e86ccd3788b97f64adb73"
+    },
+    {
+      "source": "packages/retrieval-strategies/retriever-evidence.svg",
+      "destination": "public/assets/interactive/retrieval-strategies/retriever-evidence.svg",
+      "sha256": "f3ab5b26d5bfae3c5bf79ea1295539c641b82c6ac169a7a35bcd0d0cfc88bff6"
+    },
+    {
+      "source": "packages/retrieval-strategies/diagrams.mjs",
+      "destination": "public/assets/interactive/retrieval-strategies/diagrams.mjs",
+      "sha256": "9c8e8ecb1270cb430088ae6622dcb2366808f946bfad7ff29d0d499afffbc59d"
+    },
+    {
+      "source": "packages/reranking-grounding/explorer.html",
+      "destination": "public/assets/interactive/reranking-grounding/explorer.html",
+      "sha256": "7dbe53cce4be207c28b0856bbe43cbfac9febfdbfab9717fb7c4dc0ae4c51cc2"
+    },
+    {
+      "source": "packages/reranking-grounding/explorer.mjs",
+      "destination": "public/assets/interactive/reranking-grounding/explorer.mjs",
+      "sha256": "761c2df8345be1c75fb3d421a87a74f179d88995de66b334f2ab7994efcea0a7"
+    },
+    {
+      "source": "packages/reranking-grounding/source.html",
+      "destination": "public/assets/interactive/reranking-grounding/source.html",
+      "sha256": "1bb2de43fa69fce0e0774fa6d771f7396e428af4bbfd76c629742ce9e92537ef"
+    },
+    {
+      "source": "packages/reranking-grounding/source.mjs",
+      "destination": "public/assets/interactive/reranking-grounding/source.mjs",
+      "sha256": "bc6aef04e9cb3bf4f1c9f3822dd4668c7f684beac6a0bc4a0ea903eb8da1dacb"
+    },
+    {
+      "source": "packages/reranking-grounding/source-data.json",
+      "destination": "public/assets/interactive/reranking-grounding/source-data.json",
+      "sha256": "f0f6ab055c5d32112b8c18ffea5ca2ba7cb685cdd5a51988937aa362743c66f9"
+    },
+    {
+      "source": "packages/reranking-grounding/viewer-data.json",
+      "destination": "public/assets/interactive/reranking-grounding/viewer-data.json",
+      "sha256": "48f8b85add7a22f5cc660d81faa41944a5ecd7996fa9fac1c85ce7a7f6c6af87"
+    },
+    {
+      "source": "packages/reranking-grounding/core.mjs",
+      "destination": "public/assets/interactive/reranking-grounding/core.mjs",
+      "sha256": "05bd6d8512b7075dc0adb87a0cf699cc51ece282cf80b1296c6d357b2201fd30"
+    },
+    {
+      "source": "packages/reranking-grounding/diagrams.mjs",
+      "destination": "public/assets/interactive/reranking-grounding/diagrams.mjs",
+      "sha256": "38c0c68fe6064c0cac6534f07e20929b9fe5a927b5765bf82f98ef3122c28c1b"
+    },
+    {
+      "source": "packages/reranking-grounding/reranker-order.svg",
+      "destination": "public/assets/interactive/reranking-grounding/reranker-order.svg",
+      "sha256": "aa126f53a0efab26a19e6ad6c53b567c78bb5c3d13cda4341400080784acaedc"
+    },
+    {
+      "source": "packages/reranking-grounding/candidate-budgets.svg",
+      "destination": "public/assets/interactive/reranking-grounding/candidate-budgets.svg",
+      "sha256": "7c59a73fdcac2758202381cf579dc6723a5733dc195e0bf35eadf532e7be2521"
+    },
+    {
+      "source": "packages/reranking-grounding/context-budgets.svg",
+      "destination": "public/assets/interactive/reranking-grounding/context-budgets.svg",
+      "sha256": "20f95adc425de48fd10f8d0a3ff492a522cd21d19776240536ef7cacdae953a7"
+    },
+    {
+      "source": "packages/reranking-grounding/format-failures.svg",
+      "destination": "public/assets/interactive/reranking-grounding/format-failures.svg",
+      "sha256": "147864e1d31c7bc5452816540dde82d3ae3de389fb40869a2a46463755fb20b1"
+    },
+    {
+      "source": "packages/reranking-grounding/grounding-example.svg",
+      "destination": "public/assets/interactive/reranking-grounding/grounding-example.svg",
+      "sha256": "110bb1219be56d5b3ee14dfc8492c8d85e9ec9ac00826d683aa878d68e2806e6"
+    },
+    {
+      "source": "packages/reranking-grounding/citation-controls.svg",
+      "destination": "public/assets/interactive/reranking-grounding/citation-controls.svg",
+      "sha256": "4aa55bf6a04c4f2e8e07b3a8a222b109169c6b0fbf6cbbbe5f796f937c3b35d9"
+    },
+    {
+      "source": "packages/reranking-grounding/no-answer.svg",
+      "destination": "public/assets/interactive/reranking-grounding/no-answer.svg",
+      "sha256": "d9e6dc480ba3e52fdbd1e3cf76230c9bd657c0b9854ce3880be32689d7fc4e86"
+    },
+    {
+      "source": "packages/reranking-grounding/answers-comparison.svg",
+      "destination": "public/assets/interactive/reranking-grounding/answers-comparison.svg",
+      "sha256": "1ceebd32566f56e527f15ff5911062e3d1484e54b6adc5b4eb4aead4b61e74e0"
+    },
+    {
+      "source": "packages/rag-architecture/explorer.html",
+      "destination": "public/assets/interactive/rag-architecture/explorer.html",
+      "sha256": "17d1d096fbd0a4e115bc16faaa956b28cbd117f8e42bbb1bef80b6f8b7e44bfd"
+    },
+    {
+      "source": "packages/rag-architecture/explorer.mjs",
+      "destination": "public/assets/interactive/rag-architecture/explorer.mjs",
+      "sha256": "7fd1ea3f12a1ea4320df626071c5cc2b8cd1d0c9dd0055e90adcbc521236091e"
+    },
+    {
+      "source": "packages/rag-architecture/diagrams.mjs",
+      "destination": "public/assets/interactive/rag-architecture/diagrams.mjs",
+      "sha256": "9376eb91496f7d311c12ddd513890baa0f2ac1fc70a943f5a2ef35f86d006dea"
+    },
+    {
+      "source": "packages/rag-architecture/viewer-data.json",
+      "destination": "public/assets/interactive/rag-architecture/viewer-data.json",
+      "sha256": "b18a998318aed4b8bb4d2d94efce2d48dc07ffe96fa617e9a458a97c5137359c"
+    },
+    {
+      "source": "packages/rag-architecture/request-counts.svg",
+      "destination": "public/assets/interactive/rag-architecture/request-counts.svg",
+      "sha256": "bc76c7cd448ccf609d2398b3534e726cd698ee21b5ff9ec51b2aaf7706219442"
+    },
+    {
+      "source": "packages/rag-architecture/visible-counts.svg",
+      "destination": "public/assets/interactive/rag-architecture/visible-counts.svg",
+      "sha256": "378b15ec3a04c928ed00685306a5ff32635423ae4a7a0a26012cac8299836169"
+    },
+    {
+      "source": "packages/rag-architecture/index-storage.svg",
+      "destination": "public/assets/interactive/rag-architecture/index-storage.svg",
+      "sha256": "963c897319f7483fe11b1ed65ec6d41c91473522db22cf6ee8b605610e3b7007"
+    },
+    {
+      "source": "packages/rag-architecture/conversation.html",
+      "destination": "public/assets/interactive/rag-architecture/conversation.html",
+      "sha256": "bfbbfdd399c14cbcf9e24b32ac4bf881c6d1c0e442990e2d74f88e4ee7de1c10"
+    },
+    {
+      "source": "packages/rag-architecture/conversation.mjs",
+      "destination": "public/assets/interactive/rag-architecture/conversation.mjs",
+      "sha256": "c884b4e41a269c514c06bf0f09d8eadfa8ee319334bcd33ea2c6708bab2b0b70"
+    },
+    {
+      "source": "packages/rag-architecture/conversation-data.json",
+      "destination": "public/assets/interactive/rag-architecture/conversation-data.json",
+      "sha256": "9d8fe4481635ea08da4c9133164afd60aed75282454444c96ec49db480312117"
+    },
+    {
+      "source": "packages/rag-architecture/conversation-outcomes.svg",
+      "destination": "public/assets/interactive/rag-architecture/conversation-outcomes.svg",
+      "sha256": "e3986a14e5892cfbeded81370f2c12e3bd816871a2dce0122c03bb142b57d155"
+    },
+    {
+      "source": "packages/rag-architecture/multistep.html",
+      "destination": "public/assets/interactive/rag-architecture/multistep.html",
+      "sha256": "0e5292de90f461836572eca7c84d4eb0df5c1dcde1b2905791e37df9680dd605"
+    },
+    {
+      "source": "packages/rag-architecture/multistep-view.mjs",
+      "destination": "public/assets/interactive/rag-architecture/multistep-view.mjs",
+      "sha256": "ebdac886fd4f520d2ae131eb63291cf89b8daa2efedf0e4a5da70fd7fa047568"
+    },
+    {
+      "source": "packages/rag-architecture/multistep-data.json",
+      "destination": "public/assets/interactive/rag-architecture/multistep-data.json",
+      "sha256": "03d5e9295a9c4f22849d76ed5538ecf2e5e1be3cad63f45473fd0975f3349c5c"
+    },
+    {
+      "source": "packages/rag-architecture/multistep-stops.svg",
+      "destination": "public/assets/interactive/rag-architecture/multistep-stops.svg",
+      "sha256": "6393f6455ffd00f4471d06b427bdda028a02b1304e958a3cfb4cc070907d157e"
+    },
+    {
+      "source": "packages/rag-architecture/cache.html",
+      "destination": "public/assets/interactive/rag-architecture/cache.html",
+      "sha256": "bc3536addf689afd1d2db90efa07e47677b376e76a1cf92cc6ed7f6e86ed7c05"
+    },
+    {
+      "source": "packages/rag-architecture/cache-view.mjs",
+      "destination": "public/assets/interactive/rag-architecture/cache-view.mjs",
+      "sha256": "2c0f9c149a0f1db2db3fc941dbf6b2943f67fd5afb6b62bdda096471f8bda26a"
+    },
+    {
+      "source": "packages/rag-architecture/cache-data.json",
+      "destination": "public/assets/interactive/rag-architecture/cache-data.json",
+      "sha256": "10596f0f2968498ad85cd4627731d2973b3cc0e16f0c132fd925f855c2275e07"
+    },
+    {
+      "source": "packages/rag-architecture/cache-lookups.svg",
+      "destination": "public/assets/interactive/rag-architecture/cache-lookups.svg",
+      "sha256": "688263b6dff4d25b2a4d3413543a05152e468bd7ed4cb6ffa8c379168c00000b"
+    },
+    {
+      "source": "packages/rag-architecture/updates.html",
+      "destination": "public/assets/interactive/rag-architecture/updates.html",
+      "sha256": "c8ce288d9ba678f13a3b462d2c5cbeaf4819bbe920118c6f9dc4b41bb578d89d"
+    },
+    {
+      "source": "packages/rag-architecture/updates-view.mjs",
+      "destination": "public/assets/interactive/rag-architecture/updates-view.mjs",
+      "sha256": "8265fdc7827cbb81cec4bb52b001b6ed85db4e7f99d4df99ad3030ed82384a2d"
+    },
+    {
+      "source": "packages/rag-architecture/updates-data.json",
+      "destination": "public/assets/interactive/rag-architecture/updates-data.json",
+      "sha256": "bf491eda89a0c6c8969a960f3ab598e0d6c45d8684c417c3351fbf885b99cb69"
+    },
+    {
+      "source": "packages/rag-architecture/updates-promotions.svg",
+      "destination": "public/assets/interactive/rag-architecture/updates-promotions.svg",
+      "sha256": "2513889e02c4b99a867f52a0358933b162d16de6ac31a30e995ca92634e6483e"
+    },
+    {
+      "source": "packages/rag-architecture/updates-views.svg",
+      "destination": "public/assets/interactive/rag-architecture/updates-views.svg",
+      "sha256": "0d549473ec0ac2050080a4f564f87edcebefb326db032e981c2c7922ab2c9e35"
+    },
+    {
+      "source": "packages/rag-architecture/context.html",
+      "destination": "public/assets/interactive/rag-architecture/context.html",
+      "sha256": "19a4ebcdc76665a1ecec54e2bf3fa57891d5999ee57f7e375527da9b1107a350"
+    },
+    {
+      "source": "packages/rag-architecture/context-view.mjs",
+      "destination": "public/assets/interactive/rag-architecture/context-view.mjs",
+      "sha256": "5d4dd85e99915545d681c507213a12845b1ee36e4e7dee7b1ab71605b3e84893"
+    },
+    {
+      "source": "packages/rag-architecture/context-data.json",
+      "destination": "public/assets/interactive/rag-architecture/context-data.json",
+      "sha256": "02ca0e4543aab5d74a3b27fe7ae4dd3d4bb236c81e9a5ceeb00e909eb1a1de61"
+    },
+    {
+      "source": "packages/rag-architecture/context-priorities.svg",
+      "destination": "public/assets/interactive/rag-architecture/context-priorities.svg",
+      "sha256": "fff73ec1411ad4d4af6b2370c51fd3874c1b4ed85f7462ce15a95e6eb1fd67fa"
+    },
+    {
+      "source": "packages/rag-architecture/context-statuses.svg",
+      "destination": "public/assets/interactive/rag-architecture/context-statuses.svg",
+      "sha256": "6ac4554c1b94867f736494f7bc7628a08cfbdb15a1abb19ac27beee2d3a7232e"
+    },
+    {
+      "source": "packages/rag-architecture/architecture.html",
+      "destination": "public/assets/interactive/rag-architecture/architecture.html",
+      "sha256": "15bc4e8903210a526e76ca064f7c8733818c3a97b08c68d176300834f2e44fde"
+    },
+    {
+      "source": "packages/rag-architecture/architecture-view.mjs",
+      "destination": "public/assets/interactive/rag-architecture/architecture-view.mjs",
+      "sha256": "017d7546a4a0a7d539c8bf7f647eef7f3e76704e9d106f7e6855bb371b1e081e"
+    },
+    {
+      "source": "packages/rag-architecture/architecture-data.json",
+      "destination": "public/assets/interactive/rag-architecture/architecture-data.json",
+      "sha256": "2c3c3e09e26a99e58c81b82ab783653e53dabc10adaa36b676b1e26c04de554c"
+    },
+    {
+      "source": "packages/rag-architecture/architecture-interventions.svg",
+      "destination": "public/assets/interactive/rag-architecture/architecture-interventions.svg",
+      "sha256": "e83463b981fd6f51f4b3b03e9da80318c53e3bedf9d2f94a1a5bfacd5e1011c9"
+    },
+    {
+      "source": "packages/rag-evaluation/viewer.html",
+      "destination": "public/assets/interactive/rag-evaluation/viewer.html",
+      "sha256": "8dbf9647e562bc67d175de2be73f08c51dca16e803c13506a7f4116df23242a7"
+    },
+    {
+      "source": "packages/rag-evaluation/viewer.mjs",
+      "destination": "public/assets/interactive/rag-evaluation/viewer.mjs",
+      "sha256": "fa1b2db1c4d4eb4ad0e16b89b8aebcc0c375438d3b6dd1a1d73576ec64e7b99f"
+    },
+    {
+      "source": "packages/rag-evaluation/viewer-data.json",
+      "destination": "public/assets/interactive/rag-evaluation/viewer-data.json",
+      "sha256": "bb7e18e46b59ab044e807b4efcfeff75747dc302bd8de6cb293b9b3d3cd14fd7"
+    },
+    {
+      "source": "packages/rag-evaluation/split-counts.svg",
+      "destination": "public/assets/interactive/rag-evaluation/split-counts.svg",
+      "sha256": "e3a9ebed9a639a7c1fc5263c15774c0949825a2a2818163e2b94968c3c07b686"
+    },
+    {
+      "source": "packages/rag-evaluation/ranking.html",
+      "destination": "public/assets/interactive/rag-evaluation/ranking.html",
+      "sha256": "6ac4bfe7f719d6b5068942ad3900b41047c15792d7ebf19bb4a8882203eccf37"
+    },
+    {
+      "source": "packages/rag-evaluation/ranking-view.mjs",
+      "destination": "public/assets/interactive/rag-evaluation/ranking-view.mjs",
+      "sha256": "1c5bf3bf93d8c558c1ef4da8ebbebf7eba4e7dd8611bbab09bda62d02fa20782"
+    },
+    {
+      "source": "packages/rag-evaluation/ranking-data.json",
+      "destination": "public/assets/interactive/rag-evaluation/ranking-data.json",
+      "sha256": "9bed5e9191e083b9a0c98eed7c0eb4e81fa9dae035e96e6baa00f3d93a583426"
+    },
+    {
+      "source": "packages/rag-evaluation/precision-recall.svg",
+      "destination": "public/assets/interactive/rag-evaluation/precision-recall.svg",
+      "sha256": "3a32c7d3a8de757852c49c3ff572f30f317f63d2fd18b6fe16f9f1ae6ff7348b"
+    },
+    {
+      "source": "packages/rag-evaluation/mrr-coverage.svg",
+      "destination": "public/assets/interactive/rag-evaluation/mrr-coverage.svg",
+      "sha256": "ec80e0e7fb6199a635e792afc3549cbfec1d57b532131bf4a879523bb904f8d9"
+    },
+    {
+      "source": "packages/rag-evaluation/ndcg-controls.svg",
+      "destination": "public/assets/interactive/rag-evaluation/ndcg-controls.svg",
+      "sha256": "03da33a79611a928c17b10be71ca3945ad258530bf6757c22dd90afd2921ad5b"
+    },
+    {
+      "source": "packages/rag-evaluation/context.html",
+      "destination": "public/assets/interactive/rag-evaluation/context.html",
+      "sha256": "e70f33d687910d1f81bd3d37ae89d36e664438480fe373e3568fe9df01ee0ed3"
+    },
+    {
+      "source": "packages/rag-evaluation/context-view.mjs",
+      "destination": "public/assets/interactive/rag-evaluation/context-view.mjs",
+      "sha256": "cfedf348f447b26657afb6f38424fb1e24510f1a292078912ea52d10e13eaa02"
+    },
+    {
+      "source": "packages/rag-evaluation/context-data.json",
+      "destination": "public/assets/interactive/rag-evaluation/context-data.json",
+      "sha256": "5c53ad26115fb0e4a26a24dab15ce63ed6669411d478307fe989b8aefe0e5bfc"
+    },
+    {
+      "source": "packages/rag-evaluation/context-budgets.svg",
+      "destination": "public/assets/interactive/rag-evaluation/context-budgets.svg",
+      "sha256": "f7741f8728fd3a020a96724eaefb1f288629ffb1f74c194a85c35a6a23b4d300"
+    },
+    {
+      "source": "packages/rag-evaluation/context-docs-facts.svg",
+      "destination": "public/assets/interactive/rag-evaluation/context-docs-facts.svg",
+      "sha256": "1601f75220977129440b5e6fac94eee025caf03a302ec17307633a071f350875"
     }
   ]
 }

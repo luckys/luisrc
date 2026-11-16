@@ -2698,5 +2698,271 @@
     "labs": [
       "vector-retrieval"
     ]
+  },
+  {
+    "locale": "es",
+    "slug": "ingesta-documental-extraer-texto-pdf-html-rag",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "ocr-documentos-escaneados-confidence-cer",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "document-layout-orden-lectura-columnas-pdf",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "provenance-documentos-ids-versiones-offsets-citas",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "deduplicacion-documentos-hashes-texto-normalizado-near-duplicates",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "chunking-tamano-ventanas-unidades-tokens-contexto",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "chunking-semantico-embeddings-fronteras-presupuesto",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "overlap-chunks-ventanas-contexto-coste",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-chunking-bm25-cobertura-evidencia-rag",
+    "labs": [
+      "document-ingestion"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "retrieval-lexico-bm25-chunks-evidencia",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "retrieval-denso-embeddings-consultas-coseno",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rrf-fusion-rankings-bm25-vectores",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "retrieval-filtros-metadata-antes-despues-top-k",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "multi-query-retrieval-parafrasis-fusion",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "query-rewriting-intencion-restricciones-retrieval",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-retrievers-lexico-denso-hibrido-gold",
+    "labs": [
+      "retrieval-strategies"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "cross-encoder-reranking-consulta-fragmento",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "reranking-presupuesto-candidatos-recall",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "seleccionar-evidencia-contexto-presupuesto-tokens",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "validar-respuestas-llm-formato-contrato",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "grounding-afirmaciones-evidencia-respuestas",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "citas-rag-identidad-version-rango-fuente",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "no-answer-abstencion-incertidumbre-rag",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-respuestas-reranking-grounding-citas",
+    "labs": [
+      "reranking-grounding"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "arquitectura-rag-requisitos-contratos-limites",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-multi-tenant-permisos-row-level-security",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-indice-global-bases-separadas-aislamiento",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-conversaciones-historial-referencias-permisos",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-multi-step-retrieval-referencias-presupuestos",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-cache-ambito-permisos-revisiones-ttl",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-actualizar-indice-validar-activar-versiones",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "context-design-rag-presupuesto-tokens-historial-evidencia",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-fine-tuning-datos-comportamiento-arquitectura",
+    "labs": [
+      "rag-architecture"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "evaluar-rag-gold-dataset-splits-etiquetas",
+    "labs": [
+      "rag-evaluation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-recall-precision-evidencia-cutoff-k",
+    "labs": [
+      "rag-evaluation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-mrr-primer-acierto-cobertura",
+    "labs": [
+      "rag-evaluation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-ndcg-orden-grados-ideal",
+    "labs": [
+      "rag-evaluation"
+    ]
+  },
+  {
+    "locale": "es",
+    "slug": "rag-context-relevance-evidencia-seleccionada",
+    "labs": [
+      "rag-evaluation"
+    ]
   }
 ]
