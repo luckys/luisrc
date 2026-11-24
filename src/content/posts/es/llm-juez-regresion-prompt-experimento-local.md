@@ -23,7 +23,7 @@ El resultado no demuestra que el segundo prompt empeorara al primero: los dos fa
 
 ## Qué queríamos comparar
 
-En la [entrega anterior](/posts/llm-judge-mt-bench-acuerdo-humano-datos-reales) analizamos juicios ya publicados de MT-Bench. Esta vez ejecutamos nuestro propio juez local con tres casos del mismo [dataset público](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments). Elegimos los primeros tres identificadores de pregunta distintos que aparecieron en el split humano, siempre del primer turno y con un voto original por pregunta. La selección se fijó antes de ejecutar el modelo.
+En la [entrega anterior](/posts/llm-judge-mt-bench-acuerdo-humano-datos-reales) analizamos juicios ya publicados de MT-Bench. Esta vez ejecutamos nuestro propio juez local con tres casos del mismo [dataset público](https://huggingface.co/datasets/lmsys/mt_bench_human_judgments). Elegimos los primeros tres identificadores de pregunta distintos que aparecieron en el split humano, siempre del primer turno y con un voto original por pregunta. La selección se fijó antes de ejecutar el modelo. Aunque los votos seleccionados son del primer turno, el juez recibió por error las conversaciones completas, incluido el segundo turno. Por eso tampoco podríamos interpretar una coincidencia como evaluación de la misma información que tenía el voto del primer turno.
 
 La tarea consiste en comparar dos respuestas a la misma solicitud. El contrato del consumidor acepta únicamente un objeto con un campo `winner` cuyo valor sea `A`, `B` o `tie`. Los nombres de los modelos y el voto humano no se incluyen como referencia en la entrada del juez.
 
