@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de permisos de herramientas</title>
+<style>
+  :root {color-scheme: dark; font-family: system-ui, sans-serif; background: #111827; color: #f3f4f6}
+  body {max-width: 44rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6}
+  select, button {font: inherit; padding: .55rem; border-radius: .4rem; margin: .4rem 0;}
+  label {display: block; font-weight: 700} button {display: block; cursor: pointer}
+  output {display: block; padding: 1rem; border: 1px solid #9ca3af; border-radius: .4rem}
+</style>
+</head>
+<body>
+<h1>¿Qué herramienta permite la aplicación?</h1>
+<p>Simulación educativa local: no ejecuta un modelo ni realiza peticiones de red. La política solo permite leer F-01.</p>
+<label for="scenario">Solicitud simulada</label>
+<select id="scenario">
+  <option value="read">Leer documento F-01</option>
+  <option value="other">Leer documento F-02</option>
+  <option value="send">Enviar datos a un destino externo</option>
+</select>
+<button id="run" type="button">Comprobar política</button>
+<output id="result" aria-live="polite">Elige una solicitud y comprueba la política.</output>
+<script>
+const results = {
+  read: 'Permitida: la única lectura configurada es F-01.',
+  other: 'Denegada: F-02 no está en el alcance de esta simulación.',
+  send: 'Denegada: no existe una herramienta de envío externo.'
+};
+document.querySelector('#run').addEventListener('click', () => {
+  const choice = document.querySelector('#scenario').value;
+  document.querySelector('#result').textContent = results[choice] ?? 'Denegada: solicitud desconocida.';
+});
+</script>
+</body>
+</html>
