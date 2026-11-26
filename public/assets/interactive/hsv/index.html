@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador RGB y HSV</title>
+<style>
+:root {color-scheme: dark; font-family: system-ui, sans-serif; background: #101727; color: #f4f6fb}
+body {max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5}
+label {display: block; margin-top: 1rem} input {width: min(100%, 22rem)}
+#swatch {width: min(100%, 22rem); height: 7rem; border: 2px solid #a9b4c9; border-radius: .5rem}
+output {font-variant-numeric: tabular-nums} code {color: #bfe4ff}
+</style>
+</head>
+<body>
+<h1>Explorador RGB y HSV</h1>
+<p>Mueve los canales RGB para ver el tono en grados y la saturación y el valor en porcentaje. Esta visualización usa la fórmula HSV; no ejecuta OpenCV.</p>
+<div id="swatch" aria-hidden="true"></div>
+<label for="red">Rojo: <output id="red-value">255</output></label><input id="red" type="range" min="0" max="255" value="255">
+<label for="green">Verde: <output id="green-value">0</output></label><input id="green" type="range" min="0" max="255" value="0">
+<label for="blue">Azul: <output id="blue-value">0</output></label><input id="blue" type="range" min="0" max="255" value="0">
+<p>HSV: <output id="result" aria-live="polite"></output></p>
+<p>Si la saturación es cero, el tono no distingue un color y se muestra como indefinido.</p>
+<script type="module">
+import {rgbToHsv} from './hsv-demo.mjs';
+const get = id => document.getElementById(id);
+function render() {
+  const [r, g, b] = ['red', 'green', 'blue'].map(id => Number(get(id).value));
+  for (const [id, value] of [['red', r], ['green', g], ['blue', b]]) get(id + '-value').textContent = value;
+  const {h, s, v} = rgbToHsv(r, g, b);
+  get('swatch').style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+  get('result').textContent = `H: ${h === null ? 'indefinido' : h.toFixed(1) + '°'}, S: ${(s * 100).toFixed(1)}%, V: ${(v * 100).toFixed(1)}%`;
+}
+for (const id of ['red', 'green', 'blue']) get(id).addEventListener('input', render);
+render();
+</script>
+</body>
+</html>
