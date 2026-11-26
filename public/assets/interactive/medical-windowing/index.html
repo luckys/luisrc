@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explorar windowing</title>
+<style>body{font:16px system-ui;background:#101828;color:#f1f5f9;margin:0;padding:1rem;line-height:1.5}main{max-width:760px;margin:auto}label{display:block;margin:.7rem 0}input{width:min(100%,32rem);accent-color:#67e8f9}canvas{display:block;width:100%;max-width:700px;height:auto;background:#1e293b;border:1px solid #64748b;border-radius:.4rem}output{font-weight:bold;color:#a5f3fc}p{margin:.7rem 0}.note{color:#cbd5e1}noscript{color:#fda4af}</style></head>
+<body><main><h1>Explorar centro y anchura</h1><p>Figura sintética, sin datos de pacientes. Los valores originales no cambian.</p><label for="center">Centro: <output id="centerValue" for="center">100</output></label><input id="center" type="range" min="0" max="200" step="1" value="100"><label for="width">Anchura: <output id="widthValue" for="width">201</output></label><input id="width" type="range" min="1" max="401" step="1" value="201"><p id="summary" aria-live="polite"></p><canvas id="image" width="700" height="150" role="img" aria-label="Cinco bloques de intensidades sintéticas después de aplicar la ventana"></canvas><p class="note">Valores de izquierda a derecha: 20, 60, 100, 140 y 180. La salida se muestra como gris con negro = 0 y blanco = 255.</p><canvas id="graph" width="700" height="210" role="img" aria-label="Curva de salida para valores de entrada de cero a doscientos"></canvas><p class="note">Gráfico: entrada horizontal de 0 a 200; salida vertical de 0 a 255. Se usa la función LINEAR de DICOM; este ejemplo no interpreta ni muestra archivos médicos.</p><noscript>Activa JavaScript para usar los controles.</noscript></main>
+<script type="module">
+import {linearWindow} from './windowing.mjs';
+const center=document.querySelector('#center'), width=document.querySelector('#width');
+const image=document.querySelector('#image').getContext('2d'), graph=document.querySelector('#graph').getContext('2d');
+const values=[20,60,100,140,180];
+function draw(){
+ const c=Number(center.value), w=Number(width.value);
+ document.querySelector('#centerValue').value=c; document.querySelector('#widthValue').value=w;
+ const outputs=values.map(v=>Math.round(255*linearWindow(v,c,w)));
+ document.querySelector('#summary').textContent=`Grises resultantes: ${outputs.join(', ')}.`;
+ outputs.forEach((v,i)=>{image.fillStyle=`rgb(${v},${v},${v})`;image.fillRect(i*140,0,140,150)});
+ graph.fillStyle='#1e293b';graph.fillRect(0,0,700,210); graph.strokeStyle='#94a3b8';graph.beginPath();graph.moveTo(30,10);graph.lineTo(30,185);graph.lineTo(680,185);graph.stroke();
+ graph.strokeStyle='#67e8f9';graph.lineWidth=3;graph.beginPath();for(let x=0;x<=200;x++){const px=30+x*650/200,py=185-linearWindow(x,c,w)*175;if(x===0)graph.moveTo(px,py);else graph.lineTo(px,py)}graph.stroke();
+}
+center.addEventListener('input',draw);width.addEventListener('input',draw);draw();
+</script></body></html>
