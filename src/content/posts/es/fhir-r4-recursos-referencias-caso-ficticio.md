@@ -17,7 +17,7 @@ tags: ["healthcare", "fhir", "interoperability", "data-modeling"]
 
 Dos aplicaciones intercambian un JSON con los campos `patient`, `visit` y `result`. Ambas pueden leerlo, pero ¿significa `result` un diagnóstico, una observación o el texto de un informe? El formato JSON garantiza una sintaxis compartida; no define por sí solo el significado de los datos.
 
-**FHIR**, de HL7, proporciona modelos y reglas para representar e intercambiar información sanitaria. En esta entrega usaremos la versión **R4**, 4.0.1, para recorrer recursos y referencias con un caso ficticio. El ejemplo no contiene datos de pacientes y todavía no ha pasado un validador FHIR independiente.
+**FHIR**, de HL7, proporciona modelos y reglas para representar e intercambiar información sanitaria. En esta entrega usaremos la versión **R4**, 4.0.1, para recorrer recursos y referencias con un caso ficticio. El ejemplo no contiene datos de pacientes. En la siguiente entrega lo validaremos con la herramienta oficial y documentaremos sus advertencias y límites.
 
 ## Qué aporta un recurso FHIR
 
