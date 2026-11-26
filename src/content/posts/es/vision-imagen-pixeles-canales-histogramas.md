@@ -128,4 +128,4 @@ Las pruebas comprueban la forma `[2, 3, 3]`, el cambio de orden del primer píxe
 
 No todas las imágenes usan 8 bits por canal ni tres canales. Una imagen puede ser de escala de grises, incluir alfa o usar una profundidad distinta. Convertir valores de mayor profundidad a 8 bits requiere decidir cómo se escalan o recortan; reducirlos sin esa decisión puede perder diferencias relevantes.
 
-Cambiar la resolución también modifica la información disponible. Al reducir una imagen hay que combinar o descartar muestras; al ampliarla se estiman valores nuevos mediante interpolación. En la próxima entrega compararemos esos cambios, la relación de aspecto y la representación HSV con ejemplos que se puedan inspeccionar.
+Cambiar la resolución también modifica la información disponible. Al reducir una imagen hay que combinar o descartar muestras; al ampliarla se estiman valores nuevos mediante interpolación. En la [siguiente entrega](/posts/vision-redimensionar-imagenes-interpolacion-aspecto) compararemos esos cambios y la relación de aspecto. Más adelante veremos la representación HSV.
