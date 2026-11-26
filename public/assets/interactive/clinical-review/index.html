@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisar una extracción ficticia</title>
+<style>
+:root {color-scheme: dark; font-family: system-ui, sans-serif; background: #101727; color: #f4f6fb}
+body {max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.55}
+label {display: block; margin-top: 1rem; font-weight: 700} select, button {font: inherit; padding: .55rem; margin: .35rem .3rem .35rem 0}
+section, pre {padding: 1rem; border: 1px solid #8290a9; border-radius: .5rem} pre {white-space: pre-wrap; overflow-wrap: anywhere}
+button {cursor: pointer} mark {background: #f5d67b; color: #111}
+</style>
+</head>
+<body>
+<h1>Revisar una extracción ficticia</h1>
+<p>Los ejemplos son inventados. Las decisiones se guardan solo en memoria y desaparecen al recargar. No es una herramienta clínica ni una auditoría real.</p>
+<label for="case">Caso</label><select id="case"></select>
+<section aria-labelledby="case-title">
+  <h2 id="case-title"></h2>
+  <p>Fuente: <mark id="source"></mark></p>
+  <p>Campo: <strong id="field"></strong></p>
+  <p>Propuesta: <strong id="proposed"></strong></p>
+  <label for="correction">Valor corregido</label><select id="correction"></select>
+  <div><button id="confirm" type="button">Confirmar propuesta</button><button id="correct" type="button">Guardar corrección</button><button id="abstain" type="button">No decidir</button></div>
+  <p id="message" role="status" aria-live="polite"></p>
+</section>
+<h2>Registro de esta sesión</h2>
+<pre id="events">[]</pre>
+<script type="module">
+import {CASES, createReview} from './review-demo.mjs';
+const review = createReview();
+const element = id => document.getElementById(id);
+for (const item of CASES) element('case').add(new Option(item.title, item.id));
+function render() {
+  const item = CASES.find(entry => entry.id === element('case').value);
+  element('case-title').textContent = item.title;
+  element('source').textContent = item.source;
+  element('field').textContent = item.field;
+  element('proposed').textContent = item.proposed;
+  element('correction').replaceChildren(...item.choices.map(value => new Option(value, value)));
+  element('message').textContent = '';
+}
+element('case').addEventListener('change', render);
+for (const action of ['confirm', 'correct', 'abstain']) {
+  element(action).addEventListener('click', () => {
+    try {
+      review.decide(element('case').value, action, element('correction').value);
+      element('events').textContent = JSON.stringify(review.events(), null, 2);
+      element('message').textContent = 'Decisión registrada en memoria.';
+    } catch {
+      element('message').textContent = 'Selecciona un valor diferente para corregir la propuesta.';
+    }
+  });
+}
+render();
+</script>
+</body>
+</html>
