@@ -41,6 +41,28 @@ La conversión facilita separar el entorno de entrenamiento del de inferencia, p
 
 Cambiar de runtime también puede cambiar las optimizaciones disponibles y el tiempo de ejecución. Por eso no podemos atribuir una mejora a ONNX solo por cambiar varias piezas a la vez. La [introducción oficial de ONNX](https://onnx.ai/onnx/intro/) explica el formato y sus operadores.
 
+## Una exportación ONNX comprobada
+
+Para observar la diferencia entre formato y runtime, trasladamos a ONNX el clasificador Iris registrado en la [entrega de MLflow](/posts/mlflow-experimentos-registro-modelos). Su pipeline estandariza cuatro medidas y calcula tres puntuaciones lineales. En el [ejemplo reproducible](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/onnx-export) construimos **manualmente** un grafo FP32 con cuatro operaciones:
+
+```text
+medidas → Sub(media) → Div(escala) → MatMul(pesos) → Add(sesgo) → puntuaciones
+```
+
+Los parámetros proceden del modelo de scikit-learn; el grafo usa opset 13 y se ejecuta con **ONNX Runtime** en CPU. Sobre las mismas 30 filas de test usadas anteriormente, las 30 clases predichas coinciden con el original y el modelo ONNX acierta 28. La mayor diferencia absoluta entre puntuaciones fue aproximadamente `0,00000291`, por debajo de la tolerancia `0,0001` fijada para el ejemplo.
+
+```js
+const session = await ort.InferenceSession.create(modelBytes, {
+  executionProviders: ['cpu'],
+});
+const input = new ort.Tensor('float32', features, [30, 4]);
+const { logits } = await session.run({ features: input });
+```
+
+`features` contiene las cuatro medidas de cada fila; `logits` contiene tres puntuaciones por fila. El laboratorio verifica las 90 puntuaciones y las clases, además de comprobar los hashes de los datos y del artefacto original al regenerar los parámetros. El artefacto de scikit-learn usa pickle y solo debe cargarse si su procedencia es confiable.
+
+Esta es una traducción manual para entender el grafo, no una prueba de un conversor automático ni del checker oficial de ONNX. Comprobar 30 filas conocidas no demuestra equivalencia para cualquier entrada; tampoco hemos cuantizado este archivo ONNX ni medido su latencia. La cuantización y el benchmark que vienen a continuación usan otro modelo y PyTorch.
+
 ## FP32, FP16 e INT8: qué cambia al representar números
 
 **FP32** y **FP16** representan números en coma flotante con 32 y 16 bits, respectivamente. FP16 ocupa menos por valor, pero tiene menos precisión y rango. **INT8** representa enteros de 8 bits; en cuantización se usa una escala y, según el esquema, un punto cero para aproximar los valores originales.
@@ -86,7 +108,7 @@ with torch.inference_mode():
     quantized_predictions = quantized(x_test).argmax(dim=1)
 ```
 
-La API usada en esta medición pertenece a `torch.ao.quantization` y está marcada como obsoleta por PyTorch, que recomienda migrar a TorchAO. La mantenemos para que el ejemplo reproduzca lo medido con esa versión, no como elección para un proyecto nuevo. Aquí no hemos exportado el modelo a ONNX ni medido ONNX Runtime.
+La API usada en esta medición pertenece a `torch.ao.quantization` y está marcada como obsoleta por PyTorch, que recomienda migrar a TorchAO. La mantenemos para que el ejemplo reproduzca lo medido con esa versión, no como elección para un proyecto nuevo. Este clasificador de dígitos no se exportó a ONNX ni se comparó con ONNX Runtime; la exportación de Iris anterior es un experimento separado.
 
 Medimos llamadas locales y secuenciales al modelo con **batch 1**, un hilo de PyTorch, 40 llamadas de calentamiento y 400 llamadas cronometradas por variante. La precisión se calcula sobre todo el test; los tiempos no incluyen cargar el modelo ni una petición HTTP. El tamaño es solo el `state_dict` serializado, no el paquete de despliegue completo.
 
