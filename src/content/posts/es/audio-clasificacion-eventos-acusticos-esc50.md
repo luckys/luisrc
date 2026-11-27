@@ -1,0 +1,93 @@
+---
+id: "P149-ESC50"
+title: "Clasificar eventos acústicos: de un espectrograma a una predicción"
+published: "2026-11-29T14:00:00Z"
+locale: "es"
+translationKey: "audio-event-classification-esc50"
+slug: "audio-clasificacion-eventos-acusticos-esc50"
+draft: true
+status: "draft"
+level: "intermedio"
+prerequisites: ["P093", "P147-MFCC"]
+description: "Entrena una CNN pequeña sobre sonidos ambientales y aprende a leer sus errores y las limitaciones del experimento."
+author: "Luis Ramírez Calle"
+series: "Audio, vídeo e IA multimodal"
+tags: ["audio", "clasificacion", "esc50", "cnn"]
+---
+
+Una grabación de cinco segundos puede contener un ladrido, lluvia, una alarma o varios sonidos a la vez. Un clasificador de eventos acústicos recibe una señal y asigna una o varias etiquetas según la tarea. Antes de usar su predicción para tomar una decisión necesitamos saber con qué sonidos se entrenó y qué pasa cuando se equivoca.
+
+En este laboratorio entrenamos una CNN pequeña con **ESC-50**, un conjunto público de sonidos ambientales. El objetivo es recorrer una evaluación reproducible, no construir un detector listo para producción. Los audios del conjunto tienen licencia de uso no comercial; no se incluyen en el repositorio de ejemplos.
+
+## Del audio a una clase
+
+Una opción es convertir cada grabación en un **espectrograma** o en bandas **Mel**, como vimos en la [entrega sobre Mel y MFCC](/posts/audio-mel-mfcc-filtros-caracteristicas). Una CNN puede procesar esa matriz para aprender patrones locales en tiempo y frecuencia, antes de producir una puntuación por clase.
+
+```text
+WAV → remuestreo → STFT → potencia → bandas Mel → logaritmo → CNN → 50 puntuaciones
+```
+
+También hay modelos que trabajan con formas de onda y otros basados en **audio transformers**, que procesan secuencias de representaciones o fragmentos. Su comportamiento depende del entrenamiento, los datos y la arquitectura. Una representación Mel no convierte el sonido en una fotografía: la geometría de tiempo y frecuencia tiene un significado propio y las transformaciones deben respetar la tarea.
+
+ESC-50 plantea una etiqueta principal por fragmento. Eso no significa que todos los sonidos reales tengan una sola fuente: una aplicación que deba detectar una alarma mientras alguien habla puede necesitar un planteamiento multietiqueta o detecciones con límites temporales.
+
+## Qué contiene ESC-50 y qué permite su licencia
+
+El [repositorio oficial de ESC-50](https://github.com/karoldvl/ESC-50) describe `2.000` grabaciones mono de cinco segundos, `50` clases y `40` ejemplos por clase. El audio está a `44,1 kHz` y los metadatos incluyen clase, fold e identificador del archivo de origen.
+
+El conjunto completo se distribuye bajo **CC BY-NC 3.0**, con atribuciones individuales en su archivo `LICENSE`. La restricción no comercial importa para cualquier reutilización del dataset o sus derivados: hay que revisar las condiciones concretas y obtener los derechos necesarios antes de un uso comercial. El subconjunto ESC-10 tiene condiciones de atribución diferentes según el repositorio oficial; no hay que asumir que cubren todo ESC-50.
+
+## Separar las fuentes antes de entrenar
+
+El conjunto ofrece cinco folds para facilitar la evaluación. La intención es mantener agrupados los fragmentos del mismo archivo original. En la revisión `33c8ce9…` del laboratorio comprobamos los metadatos y encontramos cuatro identificadores `src_file` presentes en más de un fold: `131943`, `134049`, `209698` y `234879`.
+
+Para evitar que una misma fuente aparezca en distintas particiones, excluimos los **nueve fragmentos** asociados a esos identificadores. Después usamos los folds 1–3 para entrenamiento, el 4 para validación y el 5 para test. Esta decisión cambia el protocolo publicado y afecta a algunas clases: las cifras resultantes no se deben comparar directamente con un resultado estándar obtenido con todos los archivos.
+
+La comprobación por identificador reduce una vía concreta de **data leakage**. No garantiza que no haya grabaciones relacionadas con identificadores distintos ni que el test represente cámaras, lugares o condiciones futuras. Es importante definir qué constituye una fuente independiente en cada proyecto.
+
+## El modelo del laboratorio
+
+Convertimos cada archivo de `44,1 kHz` a `8 kHz` mediante remuestreo con filtrado y calculamos 40 bandas Mel HTK entre `0` y `4 kHz`. La STFT utiliza ventana Hann de 512 muestras y hop de 256; aplicamos un logaritmo con suelo `10⁻¹⁰`. El remuestreo descarta información por encima de la nueva frecuencia de Nyquist, una limitación relevante si un sonido depende de esas frecuencias.
+
+La red tiene tres capas convolucionales, funciones ReLU, pooling y una salida de 50 clases. Se entrena desde cero con entropía cruzada. El experimento fija semillas, diez épocas y el optimizador antes de evaluar el test. La validación se registra por época; para mantener el protocolo sencillo se evalúa el modelo de la última época, sin elegir el mejor checkpoint a partir de ella.
+
+## Resultados y matriz de confusión
+
+Tras las exclusiones quedan `1.196` fragmentos de entrenamiento, `398` de validación y `397` de test. El modelo de la última época acertó **74 de 397** ejemplos de test, aproximadamente un **18,6 %**. La accuracy de validación de esa época fue `24,9 %`; son particiones distintas y el resultado de una sola división no demuestra cuál sería la diferencia general entre ellas.
+
+![Matriz de confusión de 50 clases de ESC-50: filas con etiquetas reales y columnas con predicciones](/assets/visuals/esc50/confusion.png)
+
+[Ampliar la matriz de confusión](/assets/visuals/esc50/confusion.png).
+
+Cada fila representa la clase real y cada columna la clase predicha. Los valores de la diagonal son aciertos. Entre las confusiones más frecuentes de esta ejecución, `hen` se predijo como `pig` en 7 fragmentos y `hand_saw` también se predijo como `pig` en otros 7; `helicopter` se predijo como `airplane` en 6. Estos recuentos son pequeños y describen este test y este modelo, no la similitud general entre esas fuentes de sonido.
+
+El resultado es una línea de base limitada. Reducimos el sample rate, utilizamos una red pequeña y diez épocas, no aplicamos aumentos de datos y no usamos modelos preentrenados. No hemos medido incertidumbre, calidad en grabaciones largas ni rendimiento por dispositivo. Tampoco hemos realizado las cinco rotaciones completas del benchmark.
+
+## Aumentos, ruido y clases desequilibradas
+
+El **data augmentation** puede crear variaciones de entrenamiento mediante cambios de nivel, recortes o mezcla con ruido. Debe aplicarse solo en entrenamiento y con cuidado: un recorte podría eliminar el evento que justifica la etiqueta, y una mezcla podría añadir otro evento audible. Los niveles, la relación señal-ruido y las etiquetas deben seguir siendo coherentes con la tarea. En este experimento no se aplicó aumento, de modo que no afirmamos que mejore sus resultados.
+
+ESC-50 se diseñó con 40 ejemplos por clase, aunque nuestras exclusiones modifican algunos recuentos de los folds. En aplicaciones reales puede haber clases mucho más raras que otras. Además de accuracy conviene revisar los errores por clase, la cantidad de ejemplos y métricas como **recall** o **precision** según el coste de cada fallo. Una matriz de confusión ayuda a formular preguntas, pero no explica por sí sola por qué el modelo confundió dos sonidos.
+
+Si se emplean los errores del test para cambiar el modelo o elegir hiperparámetros, ese test deja de ser una evaluación final independiente. Para una nueva iteración harían falta datos reservados adicionales o un protocolo de validación apropiado, siempre separando fuentes relacionadas.
+
+## Reproducir la prueba
+
+El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/esc50-classifier) conserva el informe, los nombres de las clases, la matriz y el código, pero no distribuye las grabaciones. Consulta primero la licencia y las atribuciones del conjunto original. La documentación del laboratorio indica cómo descargar y verificar la revisión fijada y ejecutar el contenedor sin red.
+
+El núcleo del entrenamiento aplica la pérdida a las puntuaciones y las etiquetas de cada lote:
+
+```python
+logits = model(features)
+loss = F.cross_entropy(logits, labels)
+loss.backward()
+optimizer.step()
+```
+
+El informe recoge las semillas, las particiones, las fuentes excluidas, la configuración de características y el historial de entrenamiento. Las pruebas verifican la exclusión de una fuente compartida entre folds y la forma de la salida del modelo. El experimento conserva las dependencias de preprocesado en el repositorio de ejemplos; cambiar versiones o hardware puede cambiar las cifras.
+
+## Para seguir aprendiendo
+
+- [ESC-50: descripción, licencia y atribuciones](https://github.com/karoldvl/ESC-50).
+- [Piczak: ESC, dataset for environmental sound classification](https://doi.org/10.1145/2733373.2806390), publicación asociada al conjunto.
+- [Código, protocolo y resultados del laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/esc50-classifier).
