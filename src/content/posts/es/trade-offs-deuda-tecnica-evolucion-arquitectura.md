@@ -1,0 +1,109 @@
+---
+id: "P172-TRADEOFFS"
+title: "Trade-offs y deuda técnica: decidir cómo evolucionar una arquitectura"
+published: "2026-12-10T13:00:00Z"
+locale: "es"
+translationKey: "tradeoffs-technical-debt-architecture-evolution"
+slug: "trade-offs-deuda-tecnica-evolucion-arquitectura"
+draft: true
+status: "draft"
+level: "intermedio"
+prerequisites: ["P046", "P171-ARCH-REVIEW"]
+description: "Compara alternativas con costes explícitos y prepara una evolución incremental con criterios de revisión."
+author: "Luis Ramírez Calle"
+series: "Producto, liderazgo y comunicación técnica"
+tags: ["arquitectura", "deuda-tecnica", "trade-offs", "modernizacion"]
+---
+
+El despliegue de una aplicación tarda demasiado y alguien propone dividirla en microservicios. La idea podría resolver un problema de autonomía, pero también podría añadir llamadas de red, despliegues y datos que mantener coordinados.
+
+Antes de elegir una arquitectura conviene identificar el obstáculo concreto y comparar el coste de las alternativas durante un periodo relevante. En esta entrega utilizaremos un caso ficticio para decidir si mantener un módulo dentro de un monolito o extraerlo a un servicio independiente.
+
+## Cada alternativa cambia los costes y los riesgos
+
+Un **trade-off** aparece cuando una decisión mejora algo a cambio de otro coste o limitación. Un servicio independiente puede permitir desplegar o escalar una parte por separado. A cambio, el equipo debe operar otra unidad, definir contratos y manejar fallos de comunicación y consistencia entre procesos.
+
+Un **monolito modular** mantiene una aplicación desplegable con límites internos definidos. Puede facilitar cambios y transacciones locales, pero un despliegue sigue afectando a toda la unidad y es posible que partes distintas compitan por los mismos recursos. La modularidad no aparece automáticamente por tener carpetas separadas: necesita responsabilidades, contratos y reglas de dependencia. La [entrega sobre ownership en un monolito modular](/posts/monolito-modular-ownership-datos-api-publica) desarrolla esos límites.
+
+Tampoco debemos concluir que una distribución en servicios es incorrecta. Si existe una necesidad real de desplegar de forma independiente, aislar un fallo o escalar una función con un perfil distinto, puede merecer su coste. La [guía de arquitectura de Microsoft](https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices) describe beneficios y dificultades de esta opción.
+
+## Qué llamamos deuda técnica
+
+La **deuda técnica** es una metáfora para describir el coste futuro asociado a una solución que facilita algo ahora y hará más caro cambiar o mantener el sistema después. Puede surgir de una decisión consciente bajo presión o de conocimiento que aparece más tarde.
+
+No todo código que no nos gusta es deuda. Para priorizarla ayuda formular un problema observable: «cada cambio en facturación requiere modificar cinco módulos y coordinar dos equipos» es más útil que «la arquitectura está mal». Después podemos estimar la frecuencia de ese trabajo adicional, el riesgo que introduce y cuánto costaría reducirlo.
+
+Pagar deuda también consume capacidad que podría destinarse a otras necesidades. La pregunta es cuándo el beneficio esperado de reducirla compensa el esfuerzo y el riesgo del cambio. Si no sabemos la respuesta, podemos empezar por medir o acotar una intervención pequeña.
+
+## Laboratorio: mantener el módulo o extraerlo
+
+Imaginemos una aplicación de gestión documental que genera informes. El equipo conoce bien el proceso, pero sospecha que algunas dependencias internas dificultan sus cambios. No hay evidencia de que necesite despliegue independiente ni una capacidad distinta del resto. Estas condiciones son **hipótesis del caso**, no datos de una empresa real.
+
+Comparamos dos opciones durante seis meses:
+
+- **A. Mantener y modularizar:** clarificar contratos internos, responsables de datos y pruebas, conservando un despliegue común.
+- **B. Extraer un servicio:** trasladar la generación de informes a una unidad desplegable independiente y operar sus comunicaciones y datos.
+
+```text
+A: aplicación ── módulo de informes ── datos del módulo
+B: aplicación ── contrato de red ── servicio de informes ── datos propios
+```
+
+El segundo dibujo no implica que mover datos sea automático ni que todas las operaciones deban ser asíncronas. La propiedad de las escrituras y la compatibilidad con consumidores deben diseñarse para cada migración.
+
+## Una estimación de costes, con sus límites
+
+El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/architecture-tradeoffs) utiliza un coste hipotético de **80 €/hora** y estos valores inventados:
+
+| Concepto | A: modularizar | B: extraer |
+| --- | ---: | ---: |
+| Trabajo inicial | 90 horas | 260 horas |
+| Trabajo recurrente | 12 horas/mes | 24 horas/mes |
+| Infraestructura adicional | 500 €/mes | 900 €/mes |
+| Total estimado a seis meses | 15.960 € | 37.720 € |
+
+La operación es la misma para ambas opciones:
+
+```python
+engineering = (initial_hours + months * monthly_hours) * hourly_cost
+infrastructure = months * monthly_infrastructure
+total = engineering + infrastructure
+```
+
+Con estas hipótesis, B cuesta **21.760 €** más en el periodo. La calculadora y sus pruebas permiten cambiar los valores. El resultado solo prueba la aritmética de estos supuestos: no demuestra que una arquitectura sea más barata en otra organización.
+
+Una evaluación de **total cost of ownership** (**TCO**) debería incluir también formación, licencias, soporte, observabilidad, operación, transición en paralelo, incidentes y retirada del sistema antiguo, además de los beneficios esperados. Aquí no hemos cuantificado esos conceptos ni ingresos, impacto de caídas o autonomía de despliegue; por tanto, la tabla no es un TCO completo.
+
+El **coste de oportunidad** pregunta qué dejamos de hacer al dedicar el equipo a esta iniciativa. Si las horas de ingeniería ya se han convertido en euros en la tabla, no debemos sumarlas de nuevo como otro gasto monetario sin explicar qué concepto adicional estamos valorando.
+
+## Una decisión condicionada, no una regla universal
+
+Para este escenario preferimos **reforzar primero los límites del módulo dentro del monolito**. La razón es que, con los datos propuestos, la extracción añade trabajo y operación sin un beneficio independiente demostrado. No tenemos una medición que permita afirmar que el monolito cumplirá cualquier carga futura.
+
+Revisaríamos la decisión si, por ejemplo, una necesidad medible de escalado independiente no pudiera atenderse razonablemente dentro de la aplicación, si los despliegues compartidos incumplieran objetivos de forma sostenida o si el coste real de mantener los límites superara el previsto. Antes de extraer, convendría comprobar que esos problemas se deben a la arquitectura y no a una prueba lenta, una consulta ineficiente o falta de automatización.
+
+El [caso completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/architecture-tradeoffs) incluye preguntas y pasos para esa revisión. Como en el [artículo sobre RFC y ADR](/posts/rfc-adr-design-review-decisiones-arquitectura), la decisión debe registrar contexto, alternativas, incertidumbre y quién la revisará.
+
+## Build vs buy: compara responsabilidades, no solo licencias
+
+Otra decisión frecuente es construir una capacidad o contratarla. Una solución propia da control sobre comportamiento y evolución, pero exige desarrollo, soporte y seguridad continuos. Una solución externa puede reducir parte de ese trabajo, aunque añade dependencia contractual, integración, posibles límites de datos y un camino de salida que hay que entender.
+
+Para comparar, usa el mismo horizonte y carga esperada. Incluye costes de integración, migración, operación y salida; revisa si el producto cubre los requisitos imprescindibles y cómo se gestionan sus fallos. El precio de una licencia es solo una parte del coste, igual que el esfuerzo inicial es solo una parte de construir.
+
+## Modernizar sin perder compatibilidad
+
+Si más adelante se decide extraer el módulo, una migración gradual permite aprender antes de mover todo el tráfico:
+
+1. Medir el comportamiento actual e identificar consumidores, contratos y propietario de cada dato.
+2. Introducir una interfaz estable y pruebas de contrato; definir quién puede escribir durante cada fase.
+3. Probar con datos sintéticos y mover un subconjunto de solicitudes nuevas, con observabilidad y límites acordados.
+4. Vigilar errores, latencia, reconciliación y costes; detener la entrada de trabajo nuevo si se incumplen los criterios.
+5. Drenar o conciliar trabajos en curso y retirar el camino antiguo solo después de verificar el resultado.
+
+Escribir simultáneamente en dos sistemas no hace que ambas escrituras sean atómicas. Hay que diseñar recuperación, idempotencia y reconciliación. Si se revierte el tráfico, las operaciones ya realizadas en el servicio nuevo siguen existiendo y necesitan tratamiento explícito. La [guía de evaluación de microservicios de Microsoft](https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/microservices-assessment) señala los retos de propiedad y sincronización de datos.
+
+## Qué evidencia revisaría el equipo
+
+Antes de comprometer una migración, reuniría tiempos reales de despliegue, frecuencia y causa de incidentes, carga por función, dependencias entre módulos y estimaciones revisadas por quienes operarían ambas opciones. Después acordaría un responsable, un presupuesto y una fecha o condición para reconsiderar la decisión.
+
+La arquitectura evoluciona mejor cuando la decisión puede revisarse con nueva información. Elegir hoy el monolito modular no impide extraer mañana una capacidad que tenga un beneficio demostrado; también evita pagar una complejidad cuyo valor todavía no conocemos.
