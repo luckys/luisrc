@@ -81,6 +81,16 @@ git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples/packages/reliable-services
 ```
 
+## Cien solicitudes HTTP con la misma clave
+
+El laboratorio también dispone de una [prueba HTTP local](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/idempotency-http). Arranca una API y un proveedor simulado en loopback, dentro del mismo proceso, y envía 100 solicitudes concurrentes con la misma clave y fingerprint. Las 100 respuestas fueron `200` con el mismo resultado y el proveedor registró un único efecto simulado. Una solicitud posterior con la misma clave y otro fingerprint devolvió `409` sin añadir efectos.
+
+```bash
+node --test packages/idempotency-http/lab.test.mjs
+```
+
+Esta prueba añade el transporte HTTP a la observación, pero sigue usando coordinación y proveedor en memoria. No verifica persistencia, varios procesos, recuperación tras caídas ni garantías de un proveedor de pagos real. El fingerprint se envía como cabecera solo para controlar el ejercicio; en un servicio real hay que calcularlo a partir de datos validados y una representación canónica. Tampoco hay autenticación ni dinero real.
+
 ## Garantías y límites
 
 La deduplicación ofrece garantías dentro de un scope, una ventana y un almacenamiento concretos. No asegura **exactly once** global para efectos externos. Tampoco evita que un cliente cree dos intenciones con claves distintas para la misma compra si no existe una regla comercial adicional.
