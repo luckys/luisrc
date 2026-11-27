@@ -1,0 +1,25 @@
+{
+  "query": {
+    "visual": "a red circle",
+    "phrase": "pelota roja"
+  },
+  "expectedSceneIds": [
+    0
+  ],
+  "predictedSceneIds": [
+    0
+  ],
+  "results": [
+    {
+      "scene": 0,
+      "start": 0.4,
+      "end": 1.16525,
+      "visualScore": 0.9928256273269653,
+      "frame": "frame-0.png",
+      "spokenText": "pelota roja"
+    }
+  ],
+  "precision": 1,
+  "recall": 1,
+  "rankingMetric": "precision and recall over 4 synthetic scenes, not a benchmark"
+}
