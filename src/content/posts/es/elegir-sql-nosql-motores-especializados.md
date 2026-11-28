@@ -19,7 +19,7 @@ El equipo quiere añadir una base documental porque la API devuelve JSON. Otro p
 
 Elegir almacenamiento empieza por accesos, reglas y fallos aceptables. Las etiquetas **SQL** y **NoSQL** agrupan productos muy distintos; no sustituyen a esa descripción.
 
-Cerramos el bloque de fundamentos después de [modelado](/posts/modelado-relacional-integridad-datos), [índices](/posts/indices-postgresql-fundamentos) y [caché](/posts/redis-cache-consistencia). Vamos a comparar opciones y construir una ficha de decisión. La comparación entre motores será conceptual: el laboratorio ejecuta PostgreSQL y Redis, no MongoDB ni DynamoDB.
+Cerramos el bloque de fundamentos después de [modelado](/posts/modelado-relacional-integridad-datos), [índices](/posts/indices-postgresql-fundamentos) y [caché](/posts/redis-cache-consistencia). Vamos a comparar opciones y construir una ficha de decisión. Además de la comparación de diseño, un laboratorio separado ejecuta accesos concretos en PostgreSQL, MongoDB, DynamoDB Local y Redis con datos ficticios.
 
 ## Escribe los accesos antes de escoger el modelo
 
@@ -111,6 +111,31 @@ Esta tabla es una comparación de diseño, **no un benchmark** ni una clasificac
 
 La alternativa más sencilla puede ser conservar PostgreSQL, mejorar consultas y añadir una proyección solo cuando exista una necesidad comprobada. **Polyglot persistence** añade opciones, pero también sincronización, backups, observabilidad, permisos y personal capaz de operar cada pieza.
 
+## Cuatro motores, un pedido ficticio
+
+El [laboratorio de patrones de acceso](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/storage-engines) crea un pedido con una línea y verifica comportamientos distintos en cuatro instancias locales. En la ejecución observada se usaron PostgreSQL 17.12, MongoDB 8.0.38, DynamoDB Local 3.3.2 y Redis 7.4.12.
+
+| Operación comprobada | Resultado observado |
+| --- | --- |
+| PostgreSQL: insertar cliente, pedido y línea; consultar con `JOIN` | Devuelve la línea y rechaza un pedido que referencia un cliente inexistente. |
+| MongoDB: guardar y leer el pedido con la línea embebida | Devuelve la línea y rechaza otro documento con el mismo `_id`. |
+| DynamoDB Local: guardar y leer por clave | Devuelve la línea y rechaza una segunda escritura con condición de ausencia de clave. |
+| Redis como caché de PostgreSQL | Conserva `pending` tras actualizar el origen a `confirmed`; tras invalidar y recargar devuelve `confirmed`. |
+
+Por ejemplo, PostgreSQL expresa la referencia con una clave foránea:
+
+```sql
+CREATE TABLE orders (
+  id text PRIMARY KEY,
+  customer_id text NOT NULL REFERENCES customers(id),
+  status text NOT NULL
+);
+```
+
+En DynamoDB Local, la condición que usamos para impedir una segunda inserción de la misma clave es `attribute_not_exists(pk)`. En MongoDB el documento incluye las líneas; comprobar el `_id` duplicado no equivale a demostrar una clave foránea entre colecciones. Cada ejemplo expresa una garantía concreta, no una equivalencia completa entre modelos.
+
+La ejecución de Redis fuerza secuencialmente la lectura obsoleta antes de invalidar; no es una prueba de concurrencia. DynamoDB Local es un emulador local, no el servicio gestionado ni una medición de sus costes o distribución. Los contenedores usan datos y credenciales ficticios, y el script elimina los recursos temporales al terminar.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/db-storage/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
@@ -124,7 +149,7 @@ cd luisrc-blog-examples/packages/database-fundamentals
 
 Ninguna familia garantiza escalabilidad, disponibilidad o consistencia únicamente por su etiqueta. Describe qué ocurre si una escritura se confirma, si una lectura llega después y si la red separa componentes. Un timeout puede dejar un resultado desconocido; cambiar de motor no elimina ese problema.
 
-El laboratorio verifica la proyección JSON y los ejemplos de Redis de la serie. **No hemos ejecutado una comparativa de rendimiento entre PostgreSQL, MongoDB, DynamoDB y Redis.** Para hacerla harían falta implementaciones equivalentes, datasets, configuración y medidas reproducibles, incluyendo operaciones y recuperación, no solo lecturas exitosas.
+El laboratorio original verifica la proyección JSON y los ejemplos de Redis de la serie; el laboratorio adicional compara los accesos funcionales descritos arriba. **No hemos ejecutado una comparativa de rendimiento entre PostgreSQL, MongoDB, DynamoDB y Redis.** Para hacerla harían falta implementaciones equivalentes, datasets, configuración y medidas reproducibles, incluyendo operaciones y recuperación, no solo lecturas exitosas.
 
 ## Ejercicio: escribe una decisión que pueda discutirse
 
