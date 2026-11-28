@@ -75,6 +75,22 @@ Después marcamos la Outbox como publicada y comprobamos que no quedan pendiente
 
 Otra prueba provoca un error tras insertar en Inbox y comprueba que el rollback permite volver a intentar. Ambas usan PostgreSQL real, no un mock de transacciones.
 
+## Una caída real del relay después de publicar
+
+El [laboratorio de caída del relay](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/outbox-crash) amplía ese experimento con dos procesos relay, PostgreSQL y Redis Streams locales. La operación y la fila Outbox se guardan juntas en una transacción. El primer relay publica el evento con `XADD`; cuando recibe la confirmación, un controlador lo termina con `SIGKILL` antes de que marque la fila como enviada.
+
+```text
+commit operación + outbox → relay A publica → SIGKILL → outbox pendiente
+                                                        ↓
+                       relay B publica otra vez → marca outbox enviada
+                                                        ↓
+                       inbox deduplica → proyección aplicada una vez
+```
+
+En la ejecución observada, la fila seguía pendiente tras la caída. El segundo relay publicó una nueva entrada con el mismo identificador de evento y marcó la Outbox. Redis contenía dos entradas; al procesarlas, la inserción en Inbox y la actualización de la proyección compartieron una transacción PostgreSQL. La proyección se aplicó una vez y no quedaron filas Outbox pendientes.
+
+Este escenario usa un relay a la vez y el controlador simula el consumidor después de las publicaciones. Inbox y proyección comparten la misma base de datos local; Redis se ejecuta en memoria y no se reinicia. No hay correo, cobro ni otro efecto externo. La prueba muestra una ventana de duplicación y su deduplicación **local**, no `exactly once` global ni recuperación ante una caída del broker.
+
 ## El relay también necesita coordinación y operación
 
 Para varios relays, puedes reclamar filas con una estrategia transaccional y leases, o utilizar `FOR UPDATE SKIP LOCKED` dentro de un protocolo bien definido. Mantener locks durante llamadas lentas introduce sus propios costes; soltar un lock requiere guardar una reclamación recuperable.
