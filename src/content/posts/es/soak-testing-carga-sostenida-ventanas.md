@@ -112,6 +112,18 @@ El visor permite elegir una fase y consultar sus resultados archivados. En la fa
 
 Los p95 se mantienen cerca de cuarenta y un milisegundos en esos grupos. Podemos afirmarlo sobre esta ejecución. No hay base para concluir que no aparecería degradación al repetirla durante ocho horas o con un dataset creciente.
 
+## Una segunda ejecución local de cinco minutos
+
+Para observar una ventana más larga sin sustituir la evidencia anterior, ejecutamos otra prueba sobre el mismo tipo de fixture local: **25 solicitudes por segundo durante 300 segundos**, con k6 y un servidor que espera aproximadamente 40 ms por trabajo. Completó **7.500 solicitudes**, sin errores HTTP ni iteraciones descartadas por el generador.
+
+Las ventanas se agrupan según el instante de finalización, tomando la primera finalización observada como origen. Los p95 de las cuatro ventanas completas de 60 segundos fueron **41,75; 41,65; 41,58 y 41,68 ms**. La quinta ventana quedó parcial respecto a ese origen y se conserva en el informe, pero no aparece en esta gráfica.
+
+![P95 de solicitudes exitosas por ventana completa de 60 segundos; valores entre 41,58 y 41,75 milisegundos](/assets/visuals/performance-soak/p95.svg)
+
+El proceso del servidor también proporcionó muestras puntuales de memoria: el RSS pasó de **81,50 MiB** al inicio a **91,68 MiB** alrededor del final. Las dos últimas lecturas quedaron prácticamente simultáneas y con los mismos valores porque se solaparon el temporizador y la lectura final. Se conservan en el informe, pero no son dos observaciones independientes. No se forzó el recolector de basura: estas cifras no demuestran una fuga ni su ausencia.
+
+El [código y resultado de esta segunda prueba](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/performance-soak) registran las condiciones y hashes de las fuentes. Son datos de una sola ejecución local, con una espera sintética y sin base de datos, carga creciente ni aislamiento de la máquina. Cinco minutos aportan más contexto que uno, pero no permiten concluir qué sucederá durante varias horas o en producción.
+
 ## Qué faltaría para un soak test de servicio
 
 Necesitaríamos una carga representativa, duración justificada y condiciones de parada. También series de memoria, conexiones, descriptores, colas y almacenamiento, según el servicio.
