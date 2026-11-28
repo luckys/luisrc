@@ -84,6 +84,22 @@ cd luisrc-blog-examples/packages/reliable-services
 node --test --test-name-pattern="lease:" tests/core.test.mjs
 ```
 
+## Matar un worker y recuperar el mensaje con Redis Streams
+
+El [laboratorio de recuperación](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/redis-worker-recovery) añade una prueba con Redis real y dos procesos Node. El primer worker recibe un mensaje con `XREADGROUP`; el controlador espera la confirmación de esa recepción y termina el proceso con `SIGKILL` antes de que envíe `XACK`.
+
+Después, `XPENDING` muestra una entrada pendiente. Un segundo worker la reclama con `XAUTOCLAIM`, comprueba el mismo identificador y confirma el mensaje con `XACK`. La ejecución observada pasó de **1 pendiente a 0** y verificó que el proceso anterior terminó por `SIGKILL`.
+
+```text
+XREADGROUP → worker A recibe → SIGKILL → 1 pendiente
+                                  ↓
+                 worker B: XAUTOCLAIM → XACK → 0 pendientes
+```
+
+La [documentación de Redis](https://redis.io/docs/latest/commands/xautoclaim/) explica cómo reclamar entradas pendientes según su tiempo de inactividad. Aquí usamos un umbral de `0` para controlar el experimento. En un sistema real habría que elegirlo según la duración del trabajo y considerar que un worker lento podría seguir ejecutándose cuando otro reclame el mensaje. `XACK` opera sobre ID y grupo; no comprueba un token de fencing del consumidor anterior.
+
+Redis se ejecutó en memoria y no se reinició. Tampoco simulamos un efecto externo, persistencia del broker, DLQ o una caída de red. La prueba muestra recuperación tras terminar un worker, no una garantía general de entrega o de efecto único.
+
 ## Ejercicio: caída después del efecto
 
 Añade un contador de efecto lógico y ejecuta el mismo trabajo tras vencer su lease. Primero reproduce dos efectos; después introduce deduplicación y exige uno. No uses el token de entrega como identidad de negocio.
