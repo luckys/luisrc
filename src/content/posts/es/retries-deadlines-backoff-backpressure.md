@@ -64,6 +64,24 @@ Un **bulkhead** limita el número de llamadas activas a una dependencia. El del 
 
 Un **circuit breaker** deja de intentar durante un periodo tras un patrón de fallos y permite sondas controladas. No sustituye timeout ni idempotencia. Un **rate limit** limita una tasa; el bulkhead limita simultaneidad. Puedes necesitar ambos porque protegen magnitudes diferentes.
 
+## Una caída real de un proveedor simulado
+
+El [laboratorio de degradación](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/provider-outage) arranca un proveedor HTTP ficticio como proceso independiente y una API local que consulta un precio. Tras una respuesta correcta, la prueba termina el proveedor con `SIGKILL`.
+
+La siguiente consulta devuelve `503` y abre un circuit breaker local. Otras tres peticiones también reciben `503`, pero el contador confirma que no se hicieron nuevas llamadas al proveedor. Mientras tanto, `/health` responde `200`: esa ruta solo indica que la API responde, no que su dependencia esté sana.
+
+```text
+proveedor disponible → consulta correcta
+       ↓ SIGKILL
+fallo → circuito abierto → 503 sin llamar al proveedor
+       ↓ termina el enfriamiento
+una sonda → proveedor recuperado → circuito cerrado
+```
+
+La prueba vuelve a arrancar el proveedor y adelanta un reloj inyectado para simular el final del enfriamiento. Una sonda obtiene respuesta y cierra el circuito; otra prueba verifica que no entren dos sondas a la vez. El timeout HTTP es real, de 500 ms; el reloj del breaker es simulado.
+
+Este breaker didáctico abre con un solo error y vive en un proceso. No clasifica fallos, no coordina réplicas ni prueba cómo reaccionan clientes reales al `Retry-After`. Tampoco protege frente a todas las carreras de peticiones que ya estaban en curso. La prueba ilustra el mecanismo; no es una implementación lista para producción. La [guía de Azure](https://learn.microsoft.com/en-gb/azure/architecture/patterns/circuit-breaker) describe las transiciones entre estados.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/dist-retries/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
@@ -77,7 +95,7 @@ cd luisrc-blog-examples/packages/reliable-services
 
 El helper `retry` no mata una promesa ni detiene por la fuerza trabajo remoto. Sin una operación que respete el tiempo restante, puede superar la deadline. El reloj de producción para duraciones debe evitar saltos del reloj civil; el del test es controlado.
 
-Solo se implementan retry budget y bulkhead local. Circuit breaker y límites distribuidos se explican como alternativas, no se presentan como código ya construido.
+El laboratorio original implementa retry budget y bulkhead local. El ejemplo HTTP adicional implementa un breaker didáctico separado; ninguno proporciona límites distribuidos.
 
 [Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/reliable-services/src/distributed.ts). Desde `reliable-services/`:
 
