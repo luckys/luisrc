@@ -98,6 +98,23 @@ Calcular al leer evita mantener una copia, pero repite trabajo. Mantener un resu
 
 No afirmaremos una mejora de rendimiento a partir de tres líneas ficticias. Para decidir por rendimiento, mide con volumen representativo el tiempo de lectura, el coste de escritura y el de reconciliación. Una lectura rápida que devuelve una cifra inapropiada para el negocio no es una optimización completa.
 
+## Medir una copia materializada sin olvidar su actualización
+
+Para ver el compromiso con más datos, el [laboratorio de medición](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/denormalization-measure) crea **1.000 clientes, 10.000 pedidos y 50.000 líneas** sintéticas en PostgreSQL. Compara calcular los totales por cliente mediante `JOIN` y `GROUP BY` con leer una vista materializada que contiene esos mismos totales. Antes de medir, comprueba que las 1.000 filas de ambos resultados coinciden.
+
+Para cada alternativa ejecuta una lectura previa y siete `EXPLAIN ANALYZE`, alternando el orden. Estas son las medianas del `Execution Time` del servidor en dos ejecuciones locales con contenedores nuevos:
+
+| Ejecución | Calcular el agregado | Leer la vista materializada | Un refresh, reloj del cliente |
+| --- | ---: | ---: | ---: |
+| Primera | 18,460 ms | 0,217 ms | 14,32 ms |
+| Segunda | 17,854 ms | 0,206 ms | 14,04 ms |
+
+Las dos primeras columnas son tiempos del ejecutor obtenidos con `EXPLAIN ANALYZE`; la tercera mide una sola operación de refresh desde el cliente e incluye la espera local. **No son mediciones directamente equivalentes** y el refresh no se ejecutó siete veces. Las cifras dependen de los datos, la configuración y la máquina; no son una velocidad garantizada para otra consulta ni incluyen el envío del resultado completo al cliente.
+
+Después de actualizar una línea en **99 céntimos**, el total calculado desde las tablas pasó de `200` a `299`, mientras la vista seguía mostrando `200`. Tras `REFRESH MATERIALIZED VIEW`, ambas lecturas devolvieron `299`. El código comprueba esos valores y conserva las muestras de las dos ejecuciones.
+
+Este ejercicio muestra una lectura más barata en las condiciones medidas y una copia que necesita actualizarse. No mide contención, coste por escritura, refresh concurrente ni el coste operativo de programar y vigilar actualizaciones. Si el producto exige un dato inmediato, la antigüedad observada puede hacer inadecuada la vista aunque su lectura sea rápida.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/db-normalization/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
