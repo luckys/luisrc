@@ -81,6 +81,26 @@ El **backfill** rellena registros existentes. Con dos filas basta un `UPDATE`; c
 
 Una paginación por `OFFSET` sobre datos que cambian puede saltarse o repetir trabajo. Un rango de clave y una condición idempotente ofrecen un punto de partida más claro. Idempotente no significa correcto si sigues copiando desde una fuente que otro proceso modifica sin el protocolo acordado.
 
+## Dos versiones de aplicación conviviendo
+
+El [laboratorio de coexistencia](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/migration-coexistence) amplía la simulación SQL con dos procesos HTTP distintos conectados al mismo PostgreSQL. La versión antigua escribe solo `name`; la nueva escribe las dos columnas y lee `COALESCE(display_name, name)`.
+
+Tras añadir la columna nueva, la prueba ejecuta esta secuencia con datos ficticios:
+
+1. La aplicación antigua guarda `Ana` y se rellena `display_name` mediante un backfill.
+2. La antigua cambia `name` a `Alicia`. La antigua lee `Alicia`, pero la nueva sigue leyendo `Ana`: `display_name` ya no es nulo y `COALESCE` lo prefiere.
+3. Se detiene la versión antigua y se reconcilia `display_name` desde `name`. La nueva pasa a leer `Alicia`.
+4. Se añade y valida un `CHECK`, se aplica `NOT NULL` y se comprueba que una inserción sin `display_name` falla mientras la versión nueva sigue escribiendo ambas columnas.
+
+```text
+vieja: name = Alicia ─┐
+                      ├─ antes de reconciliar: display_name = Ana
+nueva: lee display_name ┘
+       después de retirar la vieja y reconciliar: Alicia
+```
+
+Esta prueba muestra por qué rellenar solo los nulos no resuelve cambios posteriores del escritor antiguo. Las peticiones están coordinadas en secuencia y no hay escrituras simultáneas durante la reconciliación. Tampoco se elimina la columna antigua ni se mide un despliegue gradual, locks o disponibilidad bajo carga. En un sistema real hay que verificar que todos los escritores antiguos se hayan retirado antes de cerrar esa ventana.
+
 ## NOT VALID no significa que la regla quede desactivada
 
 Un `CHECK ... NOT VALID` evita inicialmente el examen completo de las filas antiguas, pero exige la regla a nuevas filas y actualizaciones. Por eso añadirlo mientras la versión antigua sigue insertando sin `display_name` podría romperla.
