@@ -60,6 +60,22 @@ Con **orquestación**, un componente mantiene el progreso y decide el siguiente 
 
 Para una demo pequeña elegimos primero una coordinación visible. No hace falta una plataforma de workflows para cuatro pasos, aunque un motor como Temporal puede aportar timers, retries y recuperación bajo sus reglas. Su replay determinista tampoco vuelve reversibles los efectos externos: las actividades necesitan identidades y contratos apropiados.
 
+## Recuperar una compra simulada tras una caída
+
+El [laboratorio de recuperación](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/saga-recovery) amplía el ejemplo con un coordinador que guarda su estado en PostgreSQL. Los participantes de reserva, cargo y factura son tablas ficticias en la **misma instancia local**; cada paso se escribe por separado. No hay dinero ni proveedores reales.
+
+En el primer escenario, el coordinador registra una reserva y un cargo simulado. Un controlador espera a que el cargo esté guardado y termina el proceso con `SIGKILL` antes de que actualice el estado de la saga. Al reanudar, el estado sigue en `reserved`, así que el nuevo proceso intenta registrar el cargo con la misma clave. Una restricción única impide duplicar esa fila y el proceso crea una factura.
+
+```text
+reserva guardada → cargo ficticio guardado → SIGKILL
+                                              ↓
+                 reanudar con misma clave → factura → completado
+```
+
+La prueba observó **un cargo, una factura y estado completado** después de la recuperación. En un segundo escenario se simula un rechazo definitivo: el coordinador registra que debe liberar la reserva y después ejecuta esa compensación. La prueba comprobó reserva liberada, estado rechazado y ningún cargo para esa saga.
+
+Una clave única en esta base no demuestra que un proveedor externo acepte la misma identidad ni que sus efectos sean idempotentes. Tampoco se han probado varios coordinadores concurrentes, una caída de PostgreSQL o el resultado desconocido de una llamada de red. Para ese último caso haría falta consultar o conciliar antes de decidir si compensar. El laboratorio no ejecuta Temporal ni demuestra replay determinista.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/dist-sagas/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
