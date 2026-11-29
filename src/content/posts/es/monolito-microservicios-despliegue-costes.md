@@ -19,7 +19,7 @@ Shipping y Reporting ya tienen contratos separados. ¿El siguiente paso debería
 
 Tener una frontera lógica permite discutir el despliegue con más información. No convierte la distribución en la fase obligatoria de madurez de una aplicación.
 
-Después de [CQRS y modelos de lectura](/posts/cqrs-modelos-lectura-consistencia), cerramos la serie comparando qué cambia cuando una llamada local pasa a ser una conversación entre procesos.
+Después de [CQRS y modelos de lectura](/posts/cqrs-modelos-lectura-consistencia), continuamos la serie comparando qué cambia cuando una llamada local pasa a ser una conversación entre procesos.
 
 ## Módulo, proceso y despliegue independiente son decisiones distintas
 
@@ -137,7 +137,7 @@ La ADR justifica la estructura educativa actual. No demuestra una estrategia de 
 
 Escribe una propuesta para separar Reporting. Define quién posee sus datos, cómo recibiría eventos, qué mostraría mientras va por detrás, cómo toleraría versiones distintas y cómo reconstruirías su estado. Identifica una señal medible que justificaría el cambio y un coste que podría hacerlo innecesario.
 
-Usa la guía de [ADR y evidencia](/posts/adr-decisiones-arquitectura-evidencia) para registrar la decisión. Si la propuesta solo enumera tecnologías, todavía falta describir qué problema resuelve.
+Puedes contrastar tu propuesta con [un plan gradual para extraer Reporting](/posts/extraer-reporting-monolito-migracion-gradual). Usa la guía de [ADR y evidencia](/posts/adr-decisiones-arquitectura-evidencia) para registrar la decisión. Si la propuesta solo enumera tecnologías, todavía falta describir qué problema resuelve.
 
 ## Referencias
 
