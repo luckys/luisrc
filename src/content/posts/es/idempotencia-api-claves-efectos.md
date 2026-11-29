@@ -91,6 +91,43 @@ node --test packages/idempotency-http/lab.test.mjs
 
 Esta prueba añade el transporte HTTP a la observación, pero sigue usando coordinación y proveedor en memoria. No verifica persistencia, varios procesos, recuperación tras caídas ni garantías de un proveedor de pagos real. El fingerprint se envía como cabecera solo para controlar el ejercicio; en un servicio real hay que calcularlo a partir de datos validados y una representación canónica. Tampoco hay autenticación ni dinero real.
 
+## Cien solicitudes repartidas entre dos procesos
+
+Para comprobar un paso más, el [segundo laboratorio HTTP](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/idempotency-persistent) inicia dos procesos de API que comparten PostgreSQL. El proveedor sigue siendo ficticio y cuenta cuántas veces recibe la operación.
+
+Cada instancia valida importe y moneda, calcula el fingerprint en el servidor y trata de reclamar la clave mediante una inserción protegida por la primary key:
+
+```sql
+INSERT INTO idem_lab.requests (key, fingerprint, state)
+VALUES ($1, $2, 'pending')
+ON CONFLICT (key) DO NOTHING
+RETURNING key;
+```
+
+Si devuelve una fila, esa instancia obtuvo la reclamación. Las demás consultan el registro: devuelven `409` si el fingerprint difiere, esperan mientras está pendiente y reutilizan el resultado cuando aparece como completado. Aquí la clave es global dentro de un único espacio ficticio; una API real necesita definir su ámbito por cuenta y operación. [PostgreSQL: INSERT y ON CONFLICT](https://www.postgresql.org/docs/17/sql-insert.html).
+
+La prueba envía 100 POST, 50 a cada instancia. Una barrera mantiene al proveedor detenido hasta que **ambas** han observado el estado pendiente. Después libera la respuesta y verifica:
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Respuestas de las 100 solicitudes | `200` con la misma referencia ficticia |
+| Registros y llamadas al proveedor | Una fila y una llamada simulada |
+| Misma clave con otro importe | `409` |
+| Repetición tras reiniciar una API | Recupera el resultado con PostgreSQL todavía en marcha |
+
+Para reproducirlo en Linux con Docker Compose, Node.js y pnpm:
+
+```bash
+git clone https://github.com/luckys/luisrc-blog-examples.git
+cd luisrc-blog-examples/packages/idempotency-persistent
+pnpm install --ignore-workspace --ignore-scripts --frozen-lockfile
+./run.sh
+```
+
+El script crea una base aislada y la elimina al finalizar. Necesita acceso del host a la red bridge de Docker; en Docker Desktop puede requerir otra configuración.
+
+La prueba **no** mata el proceso entre la llamada al proveedor y el guardado del resultado. Si eso ocurre, o si el proveedor falla, esta implementación puede dejar la fila pendiente sin recuperación automática. El proveedor ficticio tampoco deduplica por su cuenta. Para un efecto real habría que definir referencias estables, recuperación, retención y el contrato del proveedor; la fila local no demuestra un efecto externo exactly once. No hay autenticación, scope multi-tenant ni dinero real.
+
 ## Garantías y límites
 
 La deduplicación ofrece garantías dentro de un scope, una ventana y un almacenamiento concretos. No asegura **exactly once** global para efectos externos. Tampoco evita que un cliente cree dos intenciones con claves distintas para la misma compra si no existe una regla comercial adicional.
