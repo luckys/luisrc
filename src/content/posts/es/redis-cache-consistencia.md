@@ -77,6 +77,39 @@ docker compose exec -T redis redis-cli TTL db-series:product:1
 
 Redis devuelve 1000 mientras PostgreSQL tiene 1200. `node --test tests/lab.test.mjs` comprueba exactamente esa secuencia sin sleeps. Es una prueba de un intercalado posible, no una medida de la frecuencia del problema.
 
+## Observa la misma carrera desde una API
+
+El [laboratorio de la API](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tools/cache-api.mjs) expone un endpoint local para consultar y actualizar un precio. En la lectura usa este flujo simplificado:
+
+```js
+let price = await cacheGet()
+let source = 'cache'
+
+if (price === null) {
+  price = await readProduct()
+  await afterRead() // Barrera que controla el test; no es parte del patrón.
+  await cacheSet(price)
+  source = 'database'
+}
+```
+
+La escritura actualiza PostgreSQL y, una vez confirmada, elimina la clave de Redis. La prueba inicia la API, hace peticiones HTTP y usa la barrera para detener una lectura justo después de consultar la base de datos:
+
+| Paso | Operación | Resultado observado |
+| --- | --- | --- |
+| 1 | Dos `GET` iniciales | El primero obtiene 1000 de PostgreSQL y lo guarda; el segundo obtiene 1000 de Redis. |
+| 2 | Se vacía la caché y comienza otro `GET` | El lector obtiene 1000 de PostgreSQL y espera antes de guardarlo. |
+| 3 | Un `PUT` actualiza e invalida | PostgreSQL guarda 1200 y la API elimina la clave. |
+| 4 | Se reanuda el lector | El lector guarda el 1000 antiguo; el siguiente `GET` lo recibe de Redis. |
+
+La prueba también comprueba que PostgreSQL contiene 1200 y que la clave tiene TTL. Para ejecutarla desde `packages/database-fundamentals`, con los contenedores del apartado anterior en marcha:
+
+```bash
+node --test --test-name-pattern='API cache-aside' tests/lab.test.mjs
+```
+
+Es una secuencia provocada para estudiar una carrera posible, no una estimación de cuántas veces ocurrirá. La API y la barrera son material didáctico: no incluyen autenticación, límites de entrada, supervisión ni la gestión de fallos necesaria para producción. El resultado tampoco demuestra que otra estrategia de invalidación resuelva todos los problemas de coherencia.
+
 ## TTL limita la vida de una entrada, no la antigüedad absoluta del dato
 
 **Time to live** establece cuándo expira esa entrada. `SET ... EX 60` escribe el valor y su expiración juntos. Separar `SET` y `EXPIRE` puede dejar una clave sin caducidad si el proceso cae entre ambos. [SET](https://redis.io/docs/latest/commands/set/), [EXPIRE](https://redis.io/docs/latest/commands/expire/).
