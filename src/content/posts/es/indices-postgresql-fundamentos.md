@@ -90,6 +90,36 @@ La gráfica procede de `results/benchmark.json`, incluido en la descarga. Para r
 
 Es un experimento sintético local, con datos en condiciones de caché caliente y sin carga concurrente. No mide latencia de una API ni percentiles bajo tráfico. El orden de ejecución y las cachés del sistema pueden influir. Úsalo para observar el mecanismo, no para anunciar que todos los endpoints mejorarán en la misma proporción.
 
+## Tener un índice no significa que sirva para esta consulta
+
+Imagina que añadimos un B-tree sobre `status`, pero la consulta solo filtra por `tenant_id`. El índice existe y ocupa espacio, aunque no proporciona una búsqueda directa por el campo que estamos usando. Para comprobarlo, el [experimento reproducible](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tools/index-comparison.mjs) ejecuta la misma consulta con tres configuraciones:
+
+```sql
+SELECT id FROM db_perf.events WHERE tenant_id = 42;
+
+-- Alternativa A: no hay índice sobre tenant_id ni status.
+-- Alternativa B: CREATE INDEX events_status ON db_perf.events(status);
+-- Alternativa C: CREATE INDEX events_tenant ON db_perf.events(tenant_id);
+```
+
+El script conserva la clave primaria en los tres casos. Comprueba que cada variante devuelve 100 filas y que su suma de identificadores es 4 954 200. Después de un calentamiento, recoge siete ejecuciones con `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` y guarda el plan correspondiente a la mediana.
+
+| Configuración | Plan observado | Mediana del servidor | Tamaño del índice adicional |
+| --- | --- | ---: | ---: |
+| Sin índice adicional | Sequential scan | 14,970 ms | — |
+| Índice en `status` | Sequential scan | 14,866 ms | 712 704 bytes |
+| Índice en `tenant_id` | Bitmap heap scan con bitmap index scan | 1,310 ms | 704 512 bytes |
+
+Son resultados de **una ejecución local** en PostgreSQL 18.4, con 100 000 filas, `shared_buffers` de 128 MB y `work_mem` de 4 MB, sin carga concurrente ni control de las cachés del sistema. El índice de `status` no ayudó a esta consulta concreta; eso no implica que sea inútil para otra que filtre por estado. PostgreSQL decide si usa un índice según la consulta, las estadísticas y los costes estimados, y puede elegir un recorrido secuencial incluso cuando existe uno aplicable. [Documentación de PostgreSQL: introducción a los índices](https://www.postgresql.org/docs/18/indexes-intro.html).
+
+Puedes consultar [las siete muestras y los planes completos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/results/index-comparison.json) o repetir el experimento desde `packages/database-fundamentals`, con el Compose en marcha:
+
+```bash
+node tools/index-comparison.mjs
+```
+
+El resultado nuevo sustituye el JSON local y puede ser distinto por hardware, caché y estadísticas. Las mediciones no incluyen toda la latencia HTTP ni demuestran un rendimiento bajo carga. El coste de escritura y WAL se estudia por separado en el siguiente experimento.
+
 ## Cada índice también se escribe
 
 Al insertar una fila no basta con añadirla al heap: hay que mantener los índices correspondientes. Las actualizaciones pueden requerir mantenimiento adicional según las columnas modificadas y el tipo de actualización. También ocupan espacio y generan trabajo de WAL.
