@@ -95,7 +95,7 @@ node --test --test-name-pattern="denominador" tests/core.test.mjs
 
 Escribe tres invariantes y tres hipótesis de carga para una API de reservas. Define para cada una una prueba y una condición de fallo. Si «procesar dos veces el mismo mensaje» no tiene un resultado esperado explícito, el contrato está incompleto.
 
-Seguimos con [un monolito modular y dependencias pequeñas](/posts/monolito-modular-solid-sin-sobreingenieria).
+Para practicar estas decisiones de principio a fin, continúa con [el diseño de una API de pagos ficticia](/posts/disenar-api-pagos-requisitos-estimaciones). Después, seguimos con [un monolito modular y dependencias pequeñas](/posts/monolito-modular-solid-sin-sobreingenieria).
 
 ## Referencias
 
