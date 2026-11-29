@@ -126,7 +126,7 @@ pnpm install --ignore-workspace --ignore-scripts --frozen-lockfile
 
 El script crea una base aislada y la elimina al finalizar. Necesita acceso del host a la red bridge de Docker; en Docker Desktop puede requerir otra configuración.
 
-La prueba **no** mata el proceso entre la llamada al proveedor y el guardado del resultado. Si eso ocurre, o si el proveedor falla, esta implementación puede dejar la fila pendiente sin recuperación automática. El proveedor ficticio tampoco deduplica por su cuenta. Para un efecto real habría que definir referencias estables, recuperación, retención y el contrato del proveedor; la fila local no demuestra un efecto externo exactly once. No hay autenticación, scope multi-tenant ni dinero real.
+Una segunda prueba mata la API después del efecto ficticio y antes de guardar el resultado. El proveedor simulado permite consultar por clave para reconciliar la fila; explicamos el recorrido y sus límites en [resultado incierto y reconciliación](/posts/idempotencia-reconciliacion-resultado-incierto). No hay recuperación automática, autenticación, scope multi-tenant ni dinero real. La fila local no demuestra un efecto externo exactly once.
 
 ## Garantías y límites
 
