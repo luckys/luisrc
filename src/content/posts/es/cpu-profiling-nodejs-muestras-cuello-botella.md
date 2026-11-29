@@ -27,7 +27,7 @@ El **wall time**, o tiempo de pared, transcurre mientras esperamos que termine l
 
 Una espera de red puede aumentar mucho el primero sin necesitar la misma cantidad de CPU. A la inversa, un proceso con trabajo en varios hilos puede acumular más tiempo de CPU que tiempo de pared. No debemos leer esa relación como un porcentaje de todos los núcleos del equipo sin definir el denominador.
 
-El fixture de admisión de la serie esperaba con un timer. Este cálculo sí consume CPU. Son experimentos separados: el perfil del cálculo no diagnostica retroactivamente el timer del endpoint `/work`.
+El fixture de admisión de la serie esperaba con un timer. Este cálculo sí consume CPU. Son experimentos separados: el perfil del cálculo no diagnostica retroactivamente el timer del endpoint `/work`. En [carga HTTP y perfil de CPU](/posts/carga-http-perfil-cpu-misma-prueba) ejecutamos después este cálculo en un endpoint y recogemos ambas señales durante la misma campaña.
 
 ## El profiler toma muestras, no observa cada entrada y salida
 
