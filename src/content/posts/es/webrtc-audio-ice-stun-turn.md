@@ -91,7 +91,7 @@ cd luisrc-blog-examples/packages/realtime-frontend
 
 [Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/media.ts). Desde `realtime-frontend/`: `pnpm test:browser --grep WebRTC`.
 
-Se prueban transporte local de audio sintético y cierre de llamada. No se prueban STUN, TURN, redes remotas, calidad perceptiva o latencia extremo a extremo. No es un servicio de llamadas listo para publicar.
+Se prueban transporte local de audio sintético y cierre de llamada. No se prueban STUN, TURN, redes remotas, calidad perceptiva o latencia extremo a extremo. No es un servicio de llamadas listo para publicar. La siguiente entrega amplía el experimento a [dos pestañas y una medida de ida y vuelta](/posts/webrtc-dos-pestanas-audio-rtt).
 
 ## Ejercicio: conceder permiso después de colgar
 
