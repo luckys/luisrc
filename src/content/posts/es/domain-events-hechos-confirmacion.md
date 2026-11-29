@@ -143,7 +143,7 @@ Un ID de solicitud repetido se rechaza, no se reutiliza su resultado. No hay gar
 
 Añade una reacción de prueba que cuente solicitudes aceptadas únicamente después del commit. Ante el fallo, el contador debe seguir a cero; después de confirmar un intento debe valer uno. Documenta qué ocurriría al caer entre commit y reacción, sin afirmar que el contador resuelve esa ventana.
 
-Seguimos con [C4 y niveles de arquitectura](/posts/c4-contexto-contenedores-componentes): podemos dibujar las responsabilidades existentes y los mecanismos que todavía son una propuesta.
+Para reunir estos conceptos en un flujo, continúa con [el caso de pedido, pago y devolución](/posts/modelar-pedido-pago-devolucion). Después, [C4 y niveles de arquitectura](/posts/c4-contexto-contenedores-componentes) ayuda a dibujar las responsabilidades y los mecanismos que todavía son una propuesta.
 
 ## Referencias
 
