@@ -88,6 +88,24 @@ Coordinar renovaciones en el cliente o en un backend puede reducir duplicados, p
 
 Además, `rotate` es síncrona y no contiene `await`. Las operaciones no se intercalan dentro de este proceso Node. Dos promesas no equivalen a dos servidores con una base compartida. Allí la transición necesitaría una actualización condicional o transacción que impida consumir el mismo registro dos veces.
 
+## Probar la carrera con dos procesos y una sesión
+
+Un [laboratorio adicional](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/session-rotation) conecta una sesión opaca local con una familia de tokens almacenada en PostgreSQL. Dos procesos HTTP distintos comparten ese estado. La prueba genera credenciales ficticias y la base conserva sus hashes.
+
+La renovación bloquea las filas de la sesión, la familia y el refresh dentro de una transacción. Si el token sigue sin usar, lo marca consumido y guarda sus sucesores. Si ya se había usado, revoca la familia y la sesión antes de responder con error.
+
+```text
+R0 → proceso A: consume R0 y crea R1 → 200
+R0 → proceso B: detecta reutilización → revoca familia → 401
+R1 y access sucesor → rechazados después de la revocación
+```
+
+En la prueba de dos solicitudes simultáneas hubo una respuesta `200` y otra `401`; después, tanto el access como el refresh sucesores se rechazaron. Una familia independiente permaneció activa. Otro escenario comprobó la reutilización secuencial y un logout invalidó las credenciales de la otra sesión.
+
+La respuesta `200` de la carrera no garantiza que esas credenciales sigan vigentes cuando lleguen al cliente: la otra petición puede haber revocado ya la familia. La política estricta tampoco distingue un robo de una respuesta perdida seguida de un reintento legítimo. Esta decisión requiere coordinar clientes y estudiar el riesgo antes de añadir tolerancias.
+
+Es un ejercicio local, **no un proveedor OAuth/OIDC**. La identidad se crea directamente para la prueba y las credenciales viajan por HTTP solo en loopback. No hay TLS, CSRF, expiración, controles de acceso, un navegador ni una integración con el RP del artículo anterior. El bloqueo SQL muestra lo ocurrido en estos escenarios compartidos; no demuestra la seguridad de un sistema de autenticación completo ni cancela peticiones que ya estaban en curso.
+
 ## Expirar y revocar no son la misma decisión
 
 La expiración aplica un límite temporal. La revocación cambia el estado antes de que llegue ese límite, por logout, sospecha de robo u otra política.
@@ -116,7 +134,7 @@ pnpm install --frozen-lockfile
 node --test tests/state.test.mjs
 ```
 
-Los seis tests de estado cubren sesiones y familias. La rotación se prueba como modelo de estado, no por un endpoint OAuth expuesto al navegador. El RP HTTPS del bloque anterior no usa estos refresh tokens ni afirma renovar el access token de su OP.
+Los seis tests originales cubren sesiones y familias en memoria. El laboratorio adicional prueba dos procesos con PostgreSQL, pero no expone un endpoint OAuth al navegador. El RP HTTPS del bloque anterior no usa estos refresh tokens ni afirma renovar el access token de su OP.
 
 No hay almacenamiento persistente, recolector completo de registros, sender-constrained tokens, rotación distribuida ni protocolo de recuperación ante respuestas perdidas. Las consultas de autenticación revisan estado en memoria. Este laboratorio no debe convertirse en proveedor de identidad de producción copiando sus clases.
 
