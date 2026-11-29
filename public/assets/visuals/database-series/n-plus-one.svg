@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="360" viewBox="0 0 1000 360" role="img" aria-labelledby="title desc">
+<title id="title">Comparación de consultas N más uno y por lotes</title><desc id="desc">Para veinticinco clientes, N más uno hace una consulta de clientes y veinticinco de pedidos. La lectura por lotes hace una consulta de clientes y otra de pedidos.</desc>
+<rect width="1000" height="360" rx="18" fill="#101827"/><text x="40" y="49" font-size="26" font-family="sans-serif" fill="#f8fafc">La misma página de 25 clientes</text>
+<rect x="40" y="76" width="430" height="235" rx="14" fill="#263248"/><rect x="530" y="76" width="430" height="235" rx="14" fill="#263248"/>
+<text x="65" y="115" font-size="23" font-family="sans-serif" fill="#fbbf24">N + 1</text><text x="65" y="154" font-size="20" font-family="sans-serif" fill="#f8fafc">1 consulta de clientes</text><text x="65" y="191" font-size="20" font-family="sans-serif" fill="#f8fafc">+ 25 consultas de pedidos</text><text x="65" y="257" font-size="30" font-family="sans-serif" fill="#fbbf24">26 consultas</text>
+<text x="555" y="115" font-size="23" font-family="sans-serif" fill="#5eead4">Por lotes</text><text x="555" y="154" font-size="20" font-family="sans-serif" fill="#f8fafc">1 consulta de clientes</text><text x="555" y="191" font-size="20" font-family="sans-serif" fill="#f8fafc">+ 1 consulta de pedidos</text><text x="555" y="257" font-size="30" font-family="sans-serif" fill="#5eead4">2 consultas</text>
+<text x="40" y="340" font-size="15" font-family="sans-serif" fill="#cbd5e1">El número de consultas no es una medición de latencia ni garantiza consistencia entre lecturas.</text>
+</svg>

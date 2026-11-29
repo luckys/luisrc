@@ -89,7 +89,7 @@ Si la aplicación consulta una lista de cien clientes y luego hace una consulta 
 
 Un join que devuelve el conjunto necesario o dos consultas por lotes pueden reducir viajes. Un join gigantesco también puede repetir datos y transferir demasiado. Compara filas, bytes, número de consultas y latencia completa, no únicamente el tiempo del servidor de una sentencia.
 
-Para descubrirlo necesitas trazas o un contador de consultas en la aplicación. `EXPLAIN` de una consulta aislada no informa de las otras cien que ejecutaste alrededor.
+Para descubrirlo necesitas trazas o un contador de consultas en la aplicación. `EXPLAIN` de una consulta aislada no informa de las otras cien que ejecutaste alrededor. Puedes reproducirlo y comparar dos estrategias en [consultas N+1 y lecturas por lotes](/posts/consultas-n-mas-uno-postgresql-batching).
 
 ## Código del artículo
 
