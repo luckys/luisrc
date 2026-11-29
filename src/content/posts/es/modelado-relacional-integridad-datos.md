@@ -23,7 +23,7 @@ Este es el tercer artículo de **Fundamentos de bases de datos**. Después de [A
 
 ## Antes de crear tablas, escribe las reglas
 
-Usaremos una tienda ficticia que vende exclusivamente en euros. Un cliente puede tener varios pedidos; cada pedido pertenece a un cliente. Un producto puede aparecer en muchos pedidos y un pedido puede contener varios productos.
+Usaremos una tienda ficticia que vende exclusivamente en euros. Un cliente puede tener varios pedidos; cada pedido pertenece a un cliente. Un producto puede aparecer en muchos pedidos y un pedido puede contener varios productos. Un pedido puede tener cero o varios registros de pago; cada registro pertenece a un único pedido.
 
 Es una relación **many-to-many** entre pedidos y productos. La tabla intermedia `order_items` representa cada línea y contiene datos de esa relación: cantidad y precio acordado.
 
@@ -73,6 +73,12 @@ CREATE TABLE orders (
   currency text NOT NULL CHECK (currency = 'EUR'),
   created_at date NOT NULL
 );
+CREATE TABLE payments (
+  id integer PRIMARY KEY,
+  order_id integer NOT NULL REFERENCES orders(id),
+  amount_minor bigint NOT NULL CHECK (amount_minor > 0),
+  status text NOT NULL CHECK (status IN ('pending', 'confirmed', 'failed'))
+);
 CREATE TABLE order_items (
   order_id integer NOT NULL REFERENCES orders(id),
   sku text NOT NULL REFERENCES products(sku),
@@ -85,6 +91,7 @@ INSERT INTO customers VALUES
 INSERT INTO products VALUES ('BOOK','Libro',1000),('PEN','Bolígrafo',500);
 INSERT INTO orders VALUES (10,1,'EUR','2026-01-05'),(11,1,'EUR','2026-02-02');
 INSERT INTO order_items VALUES (10,'BOOK',2,1000),(10,'PEN',2,500),(11,'PEN',1,500);
+INSERT INTO payments VALUES (1,10,2500,'confirmed'),(2,10,500,'pending');
 ```
 
 La **primary key** identifica una fila. La clave compuesta de `order_items` identifica una combinación de pedido y producto. Una clave artificial por sí sola no impediría repetir esa combinación.
@@ -92,6 +99,21 @@ La **primary key** identifica una fila. La clave compuesta de `order_items` iden
 Las **foreign keys** impiden referencias inexistentes. No elegimos `ON DELETE CASCADE`: borrar un cliente con pedidos debe rechazarse hasta que exista una política explícita. Borrar historial como efecto secundario de eliminar un perfil sería una decisión importante, no un detalle de sintaxis.
 
 `price_minor` y `unit_price_minor` parecen duplicados, pero describen hechos distintos. El primero es el precio actual del catálogo; el segundo es el precio histórico acordado en la compra. Cambiar el catálogo no debe reescribir una factura antigua.
+
+## Un pedido puede tener varios registros de pago
+
+La relación `customers → orders → payments` tiene dos tramos de **uno a muchos**. La clave `payments.order_id` apunta a un pedido existente y `NOT NULL` impide que el registro quede sin esa referencia. No hay `UNIQUE` sobre `order_id`: un pedido puede tener varios registros, por ejemplo, dos intentos o un pago dividido. También puede no tener ninguno; la foreign key no obliga a crear una fila hija.
+
+```sql
+SELECT o.id AS order_id, p.id AS payment_id, p.amount_minor, p.status
+FROM db_model.orders AS o
+LEFT JOIN db_model.payments AS p ON p.order_id = o.id
+ORDER BY o.id, p.id;
+```
+
+El pedido 10 aparece dos veces, una por registro; el 11 aparece con columnas de pago nulas. Si después sumas el importe del pedido, recuerda que un `JOIN` puede multiplicar filas: lo veremos al estudiar [JOIN y agregaciones](/posts/sql-joins-null-agregaciones).
+
+El `CHECK` exige un importe positivo y limita los estados admitidos. No verifica que un proveedor haya cobrado, que los importes sumen el total del pedido ni que una operación no se duplique. `confirmed` es solo un dato de este modelo ficticio. Esas reglas necesitan un diseño y una integración explícitos; añadir una fila no confirma un movimiento externo.
 
 ## CHECK, NOT NULL y UNIQUE no son intercambiables
 
