@@ -117,6 +117,63 @@ El ejemplo produce una persona activa en enero y una en febrero, ambas de la coh
 
 Para calcular retención, divide clientes activos de cada mes por el tamaño inicial de la misma cohorte. Debes representar también meses con cero actividad, fijar zona horaria si usas timestamps y distinguir meses aún no observados de abandono real. La cohorte reciente no ha tenido el mismo tiempo para volver que una antigua.
 
+## Practica los empates y los meses sin actividad
+
+El [segundo archivo del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/sql/05b-ranking-cohortes.sql) añade pedidos ficticios de otros dos clientes. Reinicia el modelo y fija el corte al **31 de marzo de 2026**: así marzo es un mes completo observado, no una predicción sobre el futuro.
+
+```bash
+docker compose exec -T postgres psql -X -U lab -d series_lab -v ON_ERROR_STOP=1 -f /lab/sql/05b-ranking-cohortes.sql
+node --test --test-name-pattern='analítica: rankings' tests/lab.test.mjs
+```
+
+Para clasificar pedidos por importe, calculamos las posiciones sin añadir el identificador al criterio de empate:
+
+```sql
+SELECT order_id AS id, total_minor,
+  rank() OVER (ORDER BY total_minor DESC) AS rank_position,
+  dense_rank() OVER (ORDER BY total_minor DESC) AS dense_position
+FROM db_model.order_totals
+ORDER BY total_minor DESC, id;
+```
+
+El pedido de 3000 céntimos ocupa el puesto 1. Los cuatro pedidos de 500 empatan en el puesto 2. Para el pedido de 300, `RANK` devuelve 6 y `DENSE_RANK`, 3. El `id` ordena la salida para leerla; si lo incluyéramos dentro de las ventanas, los importes iguales dejarían de empatar.
+
+Para la retención, primero necesitamos los miembros de cada cohorte, la actividad sin duplicados y una lista de meses, también cuando nadie compre:
+
+```sql
+WITH members AS (
+  SELECT customer_id, date_trunc('month', min(created_at))::date AS cohort
+  FROM db_model.orders GROUP BY customer_id
+), activity AS (
+  SELECT DISTINCT customer_id,
+    date_trunc('month', created_at)::date AS activity_month
+  FROM db_model.orders
+), months AS (
+  SELECT generate_series(date '2026-01-01', date '2026-03-01',
+                         interval '1 month')::date AS activity_month
+)
+SELECT m.cohort, months.activity_month,
+  count(DISTINCT a.customer_id) AS active_customers,
+  count(DISTINCT m.customer_id) AS cohort_size,
+  round(100.0 * count(DISTINCT a.customer_id)
+        / count(DISTINCT m.customer_id), 1) AS retention_percent
+FROM members m
+JOIN months ON months.activity_month >= m.cohort
+LEFT JOIN activity a ON a.customer_id = m.customer_id
+                    AND a.activity_month = months.activity_month
+GROUP BY m.cohort, months.activity_month
+ORDER BY m.cohort, months.activity_month;
+```
+
+El `LEFT JOIN` conserva a los miembros sin compras en el mes. El denominador cuenta los clientes de la cohorte; el numerador cuenta los que tuvieron actividad ese mes. El `DISTINCT` evita contar dos veces a quien realizó más de un pedido. Con estos datos, la cohorte de enero tiene dos personas activas en enero y febrero, y ninguna en marzo. La de febrero tiene una persona activa en febrero y ninguna en marzo:
+
+| Cohorte | Enero | Febrero | Marzo |
+| --- | --- | --- | --- |
+| Enero | 2 de 2: 100 % | 2 de 2: 100 % | 0 de 2: 0 % |
+| Febrero | Aún no existe | 1 de 1: 100 % | 0 de 1: 0 % |
+
+Esta definición cuenta actividad en cada mes de forma independiente: una persona podría volver en marzo aunque no comprara en febrero. No mide retención continua. La cuadrícula fija y los tamaños diminutos sirven para aprender; un informe real necesita definir la ventana observada, fechas, zona horaria y reglas de devolución antes de interpretar la tasa.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/db-analytics/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
@@ -130,11 +187,11 @@ cd luisrc-blog-examples/packages/database-fundamentals
 
 El cálculo conserva una fila por pedido y un acumulado por cliente. No garantiza eficiencia sin índices y un plan apropiado. Tampoco demuestra una tendencia con dos compras ficticias.
 
-Las pruebas automáticas del laboratorio comprueban que se conservan las filas y que el último acumulado es 3500. Los rankings y cohortes son definiciones analíticas que debes validar con ejemplos de empates, meses vacíos y clientes nuevos antes de usarlas en producto.
+Las pruebas automáticas comprueban el acumulado de 3500 y, con el segundo dataset, los empates y los meses sin actividad. Estos casos no sustituyen la validación de la definición analítica y de los datos reales antes de usarla en producto.
 
 ## Ejercicio: empates y un mes sin compras
 
-Añade dos compras en la misma fecha y comprueba que `created_at,id` produce un orden repetible. Después construye una cuadrícula de meses desde enero hasta marzo: marzo debe figurar con cero actividad, no desaparecer.
+Añade una compra en abril para un cliente de la cohorte de enero y amplía el corte a finales de ese mes. Comprueba que marzo sigue mostrando cero y que abril cuenta al cliente que volvió. Añade otra compra el mismo día y verifica que sigue contando como una sola persona activa.
 
 Acepta el ejercicio cuando puedas explicar por qué contar filas de pedidos no equivale a contar clientes. Si los mismos datos empiezan a repetirse entre tablas, continúa con [normalización y desnormalización](/posts/normalizacion-desnormalizacion-datos).
 
