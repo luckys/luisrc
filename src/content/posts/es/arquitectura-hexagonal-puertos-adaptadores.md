@@ -107,6 +107,40 @@ Así verificamos traducción y transporte reales contra un contrato que controla
 
 El adaptador solo permite configurar un origen HTTP de loopback IPv4. Es una restricción del harness para no salir de la máquina, no una política SSRF general ni una configuración de producción con TLS.
 
+## Un segundo ejemplo: fake y simulador oficial de Stripe
+
+Para ver la misma idea en otra frontera, el [laboratorio de pagos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/stripe-port-adapter) ofrece un caso de uso que recibe un proveedor. La operación crea un `PaymentIntent` **sin método de pago ni confirmación**; no ejecuta un cobro.
+
+```js
+export async function startPayment(provider, request) {
+  if (!request || !Number.isSafeInteger(request.amountMinor)
+      || request.amountMinor < 50 || request.amountMinor > 1_000_000
+      || request.currency !== 'EUR') throw new Error('invalid request')
+
+  const intent = await provider.createIntent(request)
+  if (!intent || typeof intent.reference !== 'string'
+      || !/^pi_[A-Za-z0-9_]+$/.test(intent.reference)
+      || intent.state !== 'awaiting_method') {
+    throw new Error('invalid provider response')
+  }
+  return intent
+}
+```
+
+Un fake devuelve una respuesta local. Otro adaptador envía un `POST` con el importe en céntimos y `currency=eur`, y traduce el estado externo `requires_payment_method` al estado interno `awaiting_method`. El caso de uso no cambia al recibir uno u otro. Los importes y estados admitidos son una simplificación del ejercicio, no el contrato completo de Stripe.
+
+```bash
+git clone https://github.com/luckys/luisrc-blog-examples.git
+cd luisrc-blog-examples/packages/stripe-port-adapter
+./run.sh
+```
+
+La prueba arranca **stripe-mock**, el simulador oficial, con un puerto efímero accesible desde `127.0.0.1`. Comprueba que acepta la petición y que el adaptador interpreta su respuesta. También prueba el fake, la validación de entrada y el rechazo de claves live. Se ejecutó localmente sin credenciales de una cuenta.
+
+**stripe-mock no es Stripe testmode**: no mantiene estado y sus respuestas son fixtures. Sirve para una comprobación básica de la forma de la petición, no para verificar cobros, idempotencia o comportamiento real. El propio proyecto recomienda probar integraciones contra testmode. [Limitaciones de stripe-mock](https://github.com/stripe/stripe-mock).
+
+El repositorio incluye un adaptador opcional para testmode que exige una clave `sk_test_` y utiliza el destino HTTPS fijo de Stripe. **No se ha ejecutado con una cuenta de prueba**, por lo que esa integración sigue pendiente de verificación. Al ejecutarlo se crea un objeto en la cuenta test; la clave debe permanecer en el entorno seguro del usuario y nunca incorporarse al código o a los registros. No hay reintentos, reconciliación ni webhooks en este ejemplo.
+
 ## Cuándo aporta esta frontera y cuándo no
 
 Tiene sentido cuando queremos probar la aplicación sin el servicio externo, cuando la traducción tiene reglas propias o cuando hay formas distintas de iniciar la misma operación.
@@ -131,7 +165,7 @@ pnpm --dir packages/architecture-boundaries typecheck
 
 Se sustituye un proveedor de fixture por un adaptador HTTP local sin cambiar el caso de uso. Se comprueban sus errores y traducciones. No hay SQL, credenciales, TLS, proveedor comercial, autenticación del usuario ni persistencia entre reinicios.
 
-El laboratorio no cumple la parte de P045 que exige sustituir Stripe sandbox. Demuestra el mecanismo con un proveedor ficticio y deja esa aceptación pendiente, sin equiparar ambas integraciones.
+El ejemplo adicional prueba un fake y stripe-mock, pero todavía no verifica el adaptador con Stripe testmode. La parte de P045 que exige esa integración sigue pendiente; no se equipara el simulador con el sandbox.
 
 ## Ejercicio: otro formato remoto, mismo contrato interno
 
