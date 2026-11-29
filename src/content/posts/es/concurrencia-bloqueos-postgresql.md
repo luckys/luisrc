@@ -62,7 +62,33 @@ RETURNING available;
 
 En **READ COMMITTED**, la primera reserva obtiene una fila con cero. Si la otra espera una modificación concurrente, PostgreSQL reevalúa la condición sobre la versión actualizada: ya no hay stock y devuelve cero filas. **Cero filas no es una reserva exitosa**; la aplicación tiene que tratarlo como tal. [Comportamiento de UPDATE bajo READ COMMITTED](https://www.postgresql.org/docs/18/transaction-iso.html).
 
-Si además necesitas insertar una reserva, agrupa descuento e inserción en una transacción y confirma solo si el descuento tuvo éxito. No añadas una escritura dependiente después del commit esperando que pertenezca a la misma operación.
+Si además necesitas insertar una reserva, agrupa descuento e inserción en una transacción y confirma solo si el descuento tuvo éxito. En el laboratorio, cada cliente sigue este flujo con una conexión independiente:
+
+```js
+await client.query('BEGIN ISOLATION LEVEL READ COMMITTED')
+const remaining = await client.query(`
+  UPDATE db_concurrency.stock
+  SET available = available - 1
+  WHERE id = 1 AND available > 0
+  RETURNING available
+`)
+
+if (remaining === '') {
+  await client.query('ROLLBACK')
+  return false
+}
+
+await client.query(`
+  INSERT INTO db_concurrency.reservations (resource_id, user_id)
+  VALUES (1, ${userId})
+`)
+await client.query('COMMIT')
+return true
+```
+
+El cliente de prueba devuelve una cadena vacía cuando la consulta no encuentra filas. Un driver de PostgreSQL suele ofrecer otra forma de consultar las filas afectadas; usa la de tu biblioteca. El identificador de este ejemplo procede de constantes del test: en una aplicación, pasa los valores mediante consultas parametrizadas, no con interpolación. También debes gestionar errores y hacer `ROLLBACK` antes de reutilizar la conexión.
+
+La prueba mantiene bloqueada la plaza hasta que ambas transacciones están esperando y después libera el bloqueo. Con una plaza disponible, observa una reserva confirmada, una rechazada y stock cero. En otro caso fuerza un error de unicidad al insertar: después del `ROLLBACK`, el descuento desaparece. Así se comprueba tanto la competencia como la atomicidad del flujo. Son sesiones SQL locales, no peticiones HTTP ni una prueba de carga. No añadas una escritura dependiente después del commit esperando que pertenezca a la misma operación.
 
 ## Para una inserción única, declara la unicidad
 
