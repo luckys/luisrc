@@ -131,7 +131,7 @@ La entrada se valida en ejecución; las anotaciones TypeScript no sustituyen ese
 
 Añade otro formateador que produzca un objeto con `label` y `formattedAmount`. Conserva `preview` y sus ocho casos anteriores. Comprueba que ambos formateadores reciben exactamente el mismo importe para un subtotal de 4999 y otro de 5000.
 
-Si necesitas editar `standardRate` para conseguirlo, revisa qué dependencia se ha colado. Después sigue con [OCP y composición](/posts/ocp-composicion-extension-tarifas): ahora sí aparece una variación del cálculo.
+Si necesitas editar `standardRate` para conseguirlo, revisa qué dependencia se ha colado. Puedes seguir con [acoplamiento y dependencias circulares](/posts/acoplamiento-circular-refactor-modulos) y después con [OCP y composición](/posts/ocp-composicion-extension-tarifas), donde aparece una variación del cálculo.
 
 ## Referencias
 

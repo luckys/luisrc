@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320" viewBox="0 0 1000 320" role="img" aria-labelledby="title desc">
+<title id="title">Dependencias antes y después del refactor</title><desc id="desc">Antes, descuento y envío se importan mutuamente. Después, cotización coordina las dos reglas, sin imports entre ellas.</desc>
+<rect width="1000" height="320" rx="18" fill="#101827"/><g font-family="sans-serif" fill="#f8fafc"><text x="45" y="52" font-size="24">Antes: imports circulares</text><text x="540" y="52" font-size="24">Después: coordinación explícita</text>
+<rect x="40" y="120" width="175" height="65" rx="12" fill="#364155"/><text x="71" y="160" font-size="19">Descuento</text><rect x="310" y="120" width="140" height="65" rx="12" fill="#364155"/><text x="350" y="160" font-size="19">Envío</text>
+<rect x="700" y="80" width="180" height="60" rx="12" fill="#245447"/><text x="733" y="117" font-size="19">Cotización</text><rect x="535" y="213" width="175" height="60" rx="12" fill="#364155"/><text x="566" y="250" font-size="19">Descuento</text><rect x="850" y="213" width="120" height="60" rx="12" fill="#364155"/><text x="876" y="250" font-size="19">Envío</text></g>
+<g fill="none" stroke="#fbbf24" stroke-width="3"><path d="M215 138h88m-8-7 8 7-8 7M310 169h-88m8-7-8 7 8 7"/></g><g fill="none" stroke="#5eead4" stroke-width="3"><path d="M735 140 635 207m4-11-4 11 12-1M845 140l55 67m-11-5 11 5v-12"/></g>
+</svg>
