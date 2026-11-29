@@ -97,7 +97,7 @@ Repite desde el setup con **SERIALIZABLE** en ambas sesiones. El sistema detecta
 
 Después de un **serialization failure**, la operación debe comenzar otra transacción, volver a consultar cuántas personas siguen activas y decidir de nuevo. Repetir únicamente el último `UPDATE` conservaría una decisión basada en datos anteriores.
 
-El protocolo de la aplicación sería: abrir transacción, leer, validar la regla, actualizar, confirmar. Ante `40001`, descartar ese intento y repetir la unidad completa, con un presupuesto limitado. Si en el nuevo intento queda una sola persona, la respuesta correcta es rechazar la baja, no insistir hasta desconectarla. [Tratamiento de errores de serialización](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html).
+El protocolo de la aplicación sería: abrir transacción, leer, validar la regla, actualizar, confirmar. Ante `40001`, descartar ese intento y repetir la unidad completa, con un presupuesto limitado. Si en el nuevo intento queda una sola persona, la respuesta correcta es rechazar la baja, no insistir hasta desconectarla. Puedes seguir el código y reproducir el conflicto en [reintentos de transacciones serializables](/posts/reintentos-transacciones-serializables-postgresql). [Tratamiento de errores de serialización](https://www.postgresql.org/docs/18/mvcc-serialization-failure-handling.html).
 
 En el laboratorio, `node --test tests/lab.test.mjs` automatiza las lecturas y el write skew. Las sesiones se coordinan esperando respuestas, no añadiendo pausas para intentar acertar con el scheduling.
 
