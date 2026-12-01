@@ -99,7 +99,7 @@ El laboratorio distingue ranking, calibración y grupos con números verificable
 
 Añade el número de observaciones a cada punto de la curva de calibración. Compara cinco y diez bins. Explica qué puedes sostener si un bin con probabilidad media 0,9 solo contiene dos casos, aunque ambos resulten positivos.
 
-Cerramos la serie con [un protocolo de experimentos reproducibles](/posts/experimentos-ml-reproducibles-baselines).
+La [solución del ejercicio](/posts/calibracion-bins-recuentos-muestras-pequenas) compara recuentos con cinco y diez bins, tanto en este conjunto como en otro ejemplo más pequeño. Después cerramos la serie con [un protocolo de experimentos reproducibles](/posts/experimentos-ml-reproducibles-baselines).
 
 ## Referencias
 
