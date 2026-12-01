@@ -56,7 +56,7 @@ await admin.createTopics({ waitForLeaders: true, topics: [{ topic: name,
 
 **`cleanup.policy=delete`** selecciona borrado de segmentos según la política de retención. **`retention.ms=3600000`** configura una hora. El test consulta después esa configuración al broker para comprobar el valor aplicado.
 
-No espera una hora ni comprueba el instante exacto del borrado. La configuración observada y la expiración temporal observada serían evidencias distintas. La [referencia de topics](https://kafka.apache.org/39/configuration/topic-level-configs/) define esas propiedades y el funcionamiento por segmentos.
+No espera una hora ni comprueba el instante exacto del borrado. En una [prueba separada de retención temporal](/posts/kafka-retencion-temporal-segmentos-offsets) observamos la limpieza de otro topic con un plazo de cuatro segundos; no demuestra la expiración de esta configuración de una hora. La [referencia de topics](https://kafka.apache.org/39/configuration/topic-level-configs/) define esas propiedades y el funcionamiento por segmentos.
 
 La **replication factor** es uno porque solo hay un broker. `acks=all` en el productor no crea copias adicionales: en este entorno no probamos failover ni durabilidad ante pérdida del nodo.
 
@@ -107,11 +107,11 @@ Consulta el [índice del post](https://github.com/luckys/luisrc-blog-examples/bl
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
+pnpm --dir packages/kafka-streaming install --ignore-workspace --ignore-scripts --frozen-lockfile
 docker pull apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
-pnpm --dir packages/kafka-streaming broker:up
-pnpm --dir packages/kafka-streaming test:integration
-pnpm --dir packages/kafka-streaming broker:down
+node packages/kafka-streaming/scripts/broker.mjs up
+node --test packages/kafka-streaming/tests/broker.test.mjs
+node packages/kafka-streaming/scripts/broker.mjs down
 ```
 
 `broker:up` no descarga imágenes automáticamente y publica únicamente `127.0.0.1:19092`. `broker:down` detiene solo el contenedor etiquetado del laboratorio; es desechable y se pierde su contenido. No monta datos del usuario.
@@ -120,7 +120,7 @@ pnpm --dir packages/kafka-streaming broker:down
 
 Se ejecuta **Apache Kafka 3.9.1**, KRaft de un nodo, con **KafkaJS 2.2.4** y Node.js 24.19.0. Son versiones fijadas para reproducir este ejercicio, no una afirmación de que sean las últimas ni una configuración recomendada para producción.
 
-Observamos consumo independiente y reconstrucción de dos envíos, política configurada y lectura tras DeleteRecords. Sin TLS/SASL, varios brokers, failover, prueba de retención por tiempo o compaction. El archivo `evidence/broker.json` conserva los resultados de las pruebas que pasan.
+Observamos consumo independiente y reconstrucción de dos envíos, política configurada y lectura tras DeleteRecords. Sin TLS/SASL, varios brokers, failover o compaction. La prueba de retención por tiempo se documenta por separado. El archivo `evidence/broker.json` conserva los resultados de las pruebas que pasan.
 
 ## Ejercicio: definir una ventana de reconstrucción
 
