@@ -97,7 +97,7 @@ Observamos CPU y memoria de un hijo propio y reproducimos un bloqueo del event l
 
 Sustituye el cálculo por una espera asíncrona de duración parecida y conserva eventos, tiempo transcurrido y CPU. El criterio no es que tarde menos: debes explicar por qué puede consumir menos CPU aunque siga terminando después, y qué callbacks pudieron ejecutarse durante la espera.
 
-Seguimos con [cómo diagnosticar procesos y puertos en Linux](/posts/linux-diagnosticar-procesos-puertos-senales).
+La [comparación de cálculo y espera](/posts/node-event-loop-cpu-espera-asincrona) desarrolla el ejercicio con medidas de reloj y CPU. Después seguimos con [cómo diagnosticar procesos y puertos en Linux](/posts/linux-diagnosticar-procesos-puertos-senales).
 
 ## Referencias
 
