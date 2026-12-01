@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explorar log loss</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#111827;color:#f1f5f9;margin:0;padding:1.2rem}main{max-width:42rem;margin:auto}h1{font-size:1.25rem}label{display:block;font-weight:600}input{width:100%;accent-color:#38bdf8}output{display:block;font-size:1.15rem;margin:.5rem 0}svg{width:100%;height:auto;background:#1e293b;border-radius:.5rem}small{color:#cbd5e1}</style></head>
+<body><main><h1>¿Cuánto cuesta asignar poca probabilidad a la clase correcta?</h1><label for="prob">Probabilidad asignada a la clase que ocurrió</label><input id="prob" type="range" min="1" max="100" value="40" step="1" aria-describedby="result"><output id="result" aria-live="polite"></output><svg viewBox="0 0 400 180" role="img" aria-labelledby="graph-title"><title id="graph-title">Curva de pérdida logarítmica: aumenta al acercarse la probabilidad a cero</title><path d="M40 10 V150 H390" fill="none" stroke="#94a3b8"/><polyline id="curve" fill="none" stroke="#7dd3fc" stroke-width="3"/><circle id="point" r="5" fill="#fbbf24"/><g fill="#f1f5f9" font-family="sans-serif" font-size="12"><text x="43" y="170">1 %</text><text x="365" y="170">100 %</text><text x="4" y="18">4,6</text><text x="15" y="150">0</text></g></svg><p><small>La curva representa −ln(p) para un solo resultado. En p = 0 la pérdida teórica es infinita; el control empieza en 1 %. No mide calibración ni accuracy.</small></p></main>
+<script type="module">
+const input = document.querySelector('#prob');
+const result = document.querySelector('#result');
+const curve = document.querySelector('#curve');
+const point = document.querySelector('#point');
+const x = p => 40 + (p - 1) / 99 * 350;
+const y = p => 150 - (-Math.log(p / 100)) / Math.log(100) * 140;
+curve.setAttribute('points', Array.from({length: 100}, (_, i) => `${x(i + 1)},${y(i + 1)}`).join(' '));
+function update() {
+  const p = Number(input.value);
+  result.textContent = `Probabilidad: ${p} %. Pérdida: ${(-Math.log(p / 100)).toLocaleString('es-ES', {minimumFractionDigits: 3, maximumFractionDigits: 3})} nats.`;
+  point.setAttribute('cx', x(p));
+  point.setAttribute('cy', y(p));
+}
+input.addEventListener('input', update);
+update();
+</script></body></html>

@@ -106,7 +106,7 @@ El cálculo desde logits muestra una decisión de estabilidad concreta, no garan
 
 Compara dos predicciones sobre la misma clase correcta con probabilidades 0,4 y 0,01. Pueden producir la misma etiqueta ganadora incorrecta en un problema binario, pero la segunda debe tener mayor NLL. Calcula ambas antes de consultar la función.
 
-Cerramos la serie con [otra representación de datos: muestras de una señal y sus frecuencias](/posts/fourier-fft-convolucion-errores-numericos).
+En [accuracy y log loss](/posts/accuracy-log-loss-clasificadores-confianza) comparamos dos clasificadores ficticios con los mismos aciertos y probabilidades distintas. Después cerramos la serie con [muestras de una señal y sus frecuencias](/posts/fourier-fft-convolucion-errores-numericos).
 
 ## Referencias
 
