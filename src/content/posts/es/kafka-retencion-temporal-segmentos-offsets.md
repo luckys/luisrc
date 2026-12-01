@@ -91,7 +91,7 @@ La instalación aislada evita ejecutar scripts de preparación de otros paquetes
 
 Antes de reanudar, una aplicación que necesite historia completa debe saber qué posición requiere y cuál es el inicio todavía disponible. Si su checkpoint quedó por debajo de ese inicio, comenzar desde el primer registro restante puede producir una vista incompleta. Según el caso, puede detenerse y alertar, restaurar un snapshot compatible o aceptar una reconstrucción parcial de forma explícita.
 
-Esta prueba no conecta un consumidor atrasado, no mide su comportamiento de reinicio y no comprueba compaction, réplicas o failover. Solo observa los límites de una partición de un broker local. La política de recuperación necesita pruebas adicionales para el sistema concreto.
+Esta prueba no conecta un consumidor atrasado, no mide su comportamiento de reinicio y no comprueba compaction, réplicas o failover. En una [prueba separada de checkpoint fuera de rango](/posts/kafka-checkpoint-fuera-retencion-recuperacion) observamos el comportamiento de KafkaJS después de truncar el historial con `DeleteRecords`. Solo observa los límites de una partición de un broker local. La política de recuperación necesita pruebas adicionales para el sistema concreto.
 
 ## Referencias
 
