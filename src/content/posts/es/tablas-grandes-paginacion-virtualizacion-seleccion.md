@@ -69,17 +69,37 @@ export type Selection =
   | { kind: 'all'; filter: string; excluded: Set<string> }
 ```
 
-El helper probado solo considera seleccionado un registro si coincide el fingerprint del filtro y no está excluido. Al cambiar de filtro no arrastramos silenciosamente «todo» a otra consulta.
+El helper considera seleccionado un registro de la selección global si coincide la clave del filtro y no está excluido. En la vista, cambiar el filtro descarta la selección anterior: no arrastramos silenciosamente «todo» a otra consulta.
 
 Para ejecutar una acción masiva real, el servidor debe volver a autorizar y definir el conjunto: ¿evaluación al iniciar el trabajo o snapshot congelado con IDs? Una cadena `pending@v1` no implementa ese snapshot. Aquí representa una identidad didáctica; el contrato de backend queda por construir.
 
 Si llegan **streaming updates**, mover filas bajo el cursor puede ser molesto. Una alternativa es avisar de cambios disponibles y dejar que el usuario refresque. Para acciones destructivas conviene mostrar cantidad, alcance y confirmación antes de encolar trabajo.
 
+## Prueba la selección con 100.000 entregas ficticias
+
+La vista paginada permite elegir todas las filas visibles o todas las que coinciden con el filtro. Si seleccionas el conjunto completo y después desmarcas una fila, guarda esa excepción en lugar de enumerar los 50.000 IDs del filtro «Pendientes»:
+
+```typescript
+// Al seleccionar todas las coincidencias del filtro actual:
+setSelection({ kind: 'all', filter, excluded: new Set() })
+
+// Al desmarcar una fila de esa selección:
+const excluded = new Set(current.excluded)
+excluded.add(id)
+return { ...current, excluded }
+```
+
+Con los datos fijos del laboratorio, los identificadores impares representan pendientes y los pares, entregadas; así «Pendientes» encuentra 50.000 filas. Al seleccionar todas y excluir `d1`, el contador muestra 49.999; al pasar de página, las demás siguen seleccionadas. Al cambiar a «Entregadas», la selección se limpia y el contador vuelve a cero. La prueba también selecciona solo las 20 filas de la nueva página.
+
+El filtro y la página se consultan en el servidor de fixtures, que conserva la colección en memoria. Si una respuesta anterior llega después de cambiar el filtro, la vista la ignora mediante cancelación y una versión de solicitud. El test de navegador fuerza ese orden para comprobar que no aparece el resultado antiguo.
+
+Este comportamiento funciona sobre una colección **fija**. El filtro guardado en el cliente no congela una consulta real ni autoriza acciones: si los registros cambian, hay que definir en el servidor qué conjunto se selecciona y cuándo. El laboratorio muestra selección, pero no ejecuta una acción masiva.
+
 ## La tabla no tiene que convertirse en una hoja de cálculo
 
 El componente utiliza `caption`, cabeceras y filas normales. Un patrón ARIA **grid** exige otra interacción. WAI distingue el [patrón table](https://www.w3.org/WAI/ARIA/apg/patterns/table/) de los widgets que gestionan navegación entre celdas.
 
-Al completar una navegación hacia delante, enfocamos el título de la nueva página. Un estado de carga y un mensaje de error explican qué ocurre. No añadimos controles de selección masiva al ejemplo: el modelo de selección se prueba por separado para no insinuar que ya existe una operación de backend.
+Al completar una navegación hacia delante, enfocamos el título de la nueva página. Un estado de carga y un mensaje de error explican qué ocurre. Cada checkbox tiene una etiqueta con el identificador de su fila y el contador anuncia la selección. Los controles modifican solo el estado de la interfaz; no disparan una operación de backend.
 
 ## Código del artículo
 
@@ -92,13 +112,13 @@ cd luisrc-blog-examples/packages/realtime-frontend
 
 ## Garantías y límites
 
-[El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/data.ts) prueba DOM acotado con 100.000 posiciones, páginas de 20 y alcance de selección por filtro. No implementa cursor persistente, acciones masivas, filtros SQL o una lista virtual apta para cualquier tecnología de asistencia.
+[El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/data.ts) prueba DOM acotado con 100.000 posiciones, páginas de 20 y selección por filtro en Chromium. No implementa cursor persistente, acciones masivas, filtros SQL o una lista virtual apta para cualquier tecnología de asistencia.
 
-Desde `realtime-frontend/`: `pnpm test` y `pnpm test:browser --grep "virtualización|paginación"`.
+Desde `realtime-frontend/`: `pnpm test` y `pnpm test:browser --grep "virtualización|paginación|selección masiva|filtro ignora"`.
 
 ## Ejercicio: cambiar el filtro sin cambiar la intención
 
-Selecciona `pending@v1`, excluye `d2` y consulta después `done@v1`. Ninguna fila de la segunda consulta debe heredar la selección global anterior. Define además si regresar al primer filtro recupera la selección o la descarta, y escribe el test que fija esa decisión.
+Después de seleccionar todas las entregas pendientes, excluye dos filas de páginas distintas y vuelve a seleccionar la página actual. Comprueba qué exclusiones desaparecen y que la otra se conserva. Explica qué debería cambiar si el servidor permitiera insertar o modificar entregas mientras dura la selección.
 
 La siguiente lectura trata de [extraer componentes sin esconder estos contratos](/posts/componentes-design-system-contratos-estados).
 
