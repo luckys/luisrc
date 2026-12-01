@@ -101,7 +101,7 @@ Con floats, comprobar una identidad mediante igualdad exacta puede fallar por re
 
 Cambia 5 Hz por 5,5 Hz y compara el espectro. El resultado no debe concentrarse en un único bin. Conserva duración y muestreo, identifica leakage y explica qué cambiaría al observar dos segundos en vez de rellenar con ceros el mismo segundo.
 
-Con esta base podemos abordar Machine Learning sin tratar shapes, gradientes o métricas como detalles que decide automáticamente una biblioteca.
+La [solución del ejercicio](/posts/fft-resolucion-zero-padding-spectral-leakage) compara con una gráfica la ventana original, el zero padding y una observación más larga. Con esta base podemos abordar Machine Learning sin tratar shapes, gradientes o métricas como detalles que decide automáticamente una biblioteca.
 
 ## Referencias
 
