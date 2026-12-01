@@ -93,7 +93,7 @@ Los tests comprueban orden temporal, tamaños y ausencia de IDs compartidos. No 
 
 Supón que un resultado solo se confirma siete días después de salir. Dibuja qué filas podrían entrar realmente en train al predecir el 1 de julio. No basta con reservar las del propio julio: las últimas de junio tampoco tienen todavía una etiqueta disponible.
 
-Seguimos con [métricas y costes de los errores](/posts/metricas-ml-precision-recall-auc-errores).
+La [solución del ejercicio](/posts/validacion-temporal-etiquetas-retrasadas) compara fechas de evento y de disponibilidad. Después seguimos con [métricas y costes de los errores](/posts/metricas-ml-precision-recall-auc-errores).
 
 ## Referencias
 
