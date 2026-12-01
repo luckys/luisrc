@@ -94,7 +94,7 @@ Ejecuta `python3 -m unittest discover -s tests -v`. La semilla reproduce el expe
 
 Imagina veinte usuarios con diez predicciones cada uno. Diseña un bootstrap que remuestree usuarios completos y conserve sus diez resultados. Explica qué dependencia intenta respetar y por qué no puedes asumir que su intervalo será siempre más ancho en cualquier realización.
 
-La siguiente lectura utiliza una asignación controlada para [comparar alternativas sin confundir efecto y significación](/posts/experimentos-ab-p-value-efecto-potencia).
+Puedes consultar la solución paso a paso en [bootstrap por usuario](/posts/bootstrap-observaciones-agrupadas-por-usuario). Después, una asignación controlada permite [comparar alternativas sin confundir efecto y significación](/posts/experimentos-ab-p-value-efecto-potencia).
 
 ## Referencias
 
