@@ -127,7 +127,7 @@ Antes de particionar, compara una tabla con buenos índices y retención control
 
 Crea marzo, inserta un evento de su primer día y verifica dónde queda. Después separa enero e intenta insertar un evento tardío de enero: documenta si debe rechazarse, ir a cuarentena o reabrir el periodo.
 
-Acepta el ejercicio cuando esa política no dependa de improvisar durante un incidente. El siguiente artículo aborda otra copia de datos con ciclo de vida propio: [Redis y caché](/posts/redis-cache-consistencia).
+La [solución del ejercicio](/posts/postgresql-particiones-eventos-tardios-default) prueba una política de cuarentena y explica qué ocurre al adjuntar de nuevo el rango. El siguiente artículo aborda otra copia de datos con ciclo de vida propio: [Redis y caché](/posts/redis-cache-consistencia).
 
 ## Referencias
 
