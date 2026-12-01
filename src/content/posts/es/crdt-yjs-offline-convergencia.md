@@ -62,7 +62,7 @@ Eso comprueba ese escenario, no todas las operaciones. Tampoco valida reglas de 
 
 Guardamos un snapshot en **localStorage** para probar recarga después de sincronizar. Las pestañas comparten esa clave y pueden sobrescribir snapshots todavía no combinados. No prometemos conservar ambas ediciones si caen antes de intercambiarlas.
 
-Para persistencia offline, Yjs documenta un [proveedor basado en IndexedDB](https://docs.yjs.dev/getting-started/allowing-offline-editing). Seguirían pendientes retención, borrado, recuperación y almacenamiento fuera del dispositivo. Guardar bytes localmente no crea un backup remoto.
+Para persistencia offline, Yjs documenta un [proveedor basado en IndexedDB](https://docs.yjs.dev/getting-started/allowing-offline-editing). Seguirían pendientes retención, borrado, recuperación y almacenamiento fuera del dispositivo. Guardar bytes localmente no crea un backup remoto. La siguiente entrega prueba [recuperar ediciones locales con Yjs e IndexedDB](/posts/yjs-indexeddb-recuperar-ediciones-locales).
 
 La identidad interna de la réplica no autentica a una persona. Los permisos de lectura y edición deben comprobarse aparte. Un cursor o «está escribiendo» pertenece a **presence**, normalmente efímera, no al contenido persistido. Yjs separa ese papel mediante [awareness](https://docs.yjs.dev/api/about-awareness).
 
