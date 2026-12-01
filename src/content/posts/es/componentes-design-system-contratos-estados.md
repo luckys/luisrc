@@ -102,7 +102,7 @@ Desde `realtime-frontend/`, ejecuta `pnpm test:browser --grep "teclado|optimismo
 
 Añade una variante visual de acción secundaria sin cambiar el `type` por defecto ni eliminar el nombre accesible. El botón de navegación no debe enviar el formulario y Guardar debe seguir enviándolo una vez. Documenta cuándo se usa cada variante antes de añadir una tercera.
 
-Hasta aquí hemos controlado cambios iniciados en esta pestaña. Ahora veremos [cómo mantener la vista al recibir eventos y perder la conexión](/posts/sse-websockets-reconexion-eventos-perdidos).
+Para ampliar el catálogo, continúa con [una tabla en Storybook y sus pruebas visuales](/posts/storybook-tablas-pruebas-regresion-visual). Después veremos [cómo mantener la vista al recibir eventos y perder la conexión](/posts/sse-websockets-reconexion-eventos-perdidos).
 
 ## Referencias
 
