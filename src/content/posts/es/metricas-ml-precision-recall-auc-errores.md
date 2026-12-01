@@ -104,7 +104,7 @@ El [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packag
 
 Asigna coste uno a FP y diez a FN. Con la matriz a 0,5 el coste ficticio es $5+10\times17=175$. A 0,2 es $20+10\times7=90$. Explica por qué elegirías otro umbral si solo pudieras revisar treinta envíos, aunque el coste calculado favorezca 0,2.
 
-Seguimos con [calibración, explicaciones y errores por grupo](/posts/calibracion-interpretabilidad-equidad-modelos).
+La [siguiente entrega](/posts/umbrales-costes-capacidad-revision-ml) desarrolla otro ejemplo de umbrales con capacidad limitada y trata los empates. Después seguimos con [calibración, explicaciones y errores por grupo](/posts/calibracion-interpretabilidad-equidad-modelos).
 
 ## Referencias
 
