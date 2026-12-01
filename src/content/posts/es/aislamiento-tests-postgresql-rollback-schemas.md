@@ -123,8 +123,9 @@ Consulta [los archivos del post](https://github.com/luckys/luisrc-blog-examples/
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/integration-contracts test:integration
+pnpm --dir packages/integration-contracts install --ignore-workspace --ignore-scripts --frozen-lockfile
+docker pull postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+node packages/integration-contracts/scripts/verify.mjs
 ```
 
 Necesitas Docker local y la imagen fijada en el [primer artículo](/posts/testcontainers-postgresql-integracion-ciclo-vida). La evidencia registra las dos conexiones, la invisibilidad de lo no confirmado, la supervivencia del cambio ajeno al rollback y los importes separados por schema.

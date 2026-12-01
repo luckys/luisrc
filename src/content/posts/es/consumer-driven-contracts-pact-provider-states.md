@@ -137,9 +137,10 @@ Consulta [los archivos del post](https://github.com/luckys/luisrc-blog-examples/
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/integration-contracts test:consumer
-pnpm --dir packages/integration-contracts test:integration
+pnpm --dir packages/integration-contracts install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/integration-contracts/tests/consumer.test.mjs
+docker pull postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+node packages/integration-contracts/scripts/verify.mjs
 ```
 
 El primer comando de tests no necesita Docker. El segundo regenera el contrato y verifica PostgreSQL/HTTP con los requisitos del [artículo de Testcontainers](/posts/testcontainers-postgresql-integracion-ciclo-vida). La suite completa pasa cuatro tests del núcleo, dos del consumidor y nueve de integración. La telemetría de Pact se desactiva en el laboratorio.

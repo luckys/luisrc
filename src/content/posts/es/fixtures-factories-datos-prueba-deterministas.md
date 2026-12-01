@@ -114,9 +114,9 @@ Consulta [el índice de este post](https://github.com/luckys/luisrc-blog-example
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/integration-contracts test
-pnpm --dir packages/integration-contracts typecheck
+pnpm --dir packages/integration-contracts install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/integration-contracts/tests/core.test.mjs
+node packages/integration-contracts/node_modules/typescript/bin/tsc --noEmit -p packages/integration-contracts/tsconfig.json
 ```
 
 Son cuatro tests del núcleo: preparación, lectura compatible, rechazos y límite temporal. Para el lifecycle real de las fixtures de base de datos se ejecuta `test:integration`, con los requisitos del artículo anterior.

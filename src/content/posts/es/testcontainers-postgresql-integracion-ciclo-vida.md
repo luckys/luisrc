@@ -103,9 +103,9 @@ Consulta [los archivos del artículo](https://github.com/luckys/luisrc-blog-exam
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
+pnpm --dir packages/integration-contracts install --ignore-workspace --ignore-scripts --frozen-lockfile
 docker pull postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
-pnpm --dir packages/integration-contracts test:integration
+node packages/integration-contracts/scripts/verify.mjs
 ```
 
 Docker debe ser local. El verificador rechaza un daemon remoto y no utiliza una URL de base de datos externa. Se ejecutaron cuatro tests del núcleo, dos del consumidor y nueve con PostgreSQL/HTTP/Pact. La evidencia se guarda solo después de pasar la suite y comprobar el cleanup.
@@ -126,4 +126,4 @@ Seguiremos con [fixtures y factories que dejan visible el escenario](/posts/fixt
 - [Testcontainers Node: contenedores, recursos y cleanup](https://node.testcontainers.org/features/containers/).
 - [PostgreSQL 18: códigos de error](https://www.postgresql.org/docs/18/errcodes-appendix.html).
 
-Fuentes consultadas el 22 de octubre de 2026. Versiones del laboratorio: Node 24.19.0 y Testcontainers 12.2.1.
+Fuentes consultadas el 22 de octubre de 2026. Versiones del laboratorio: Node 26.13.1 en la comprobación actual y Testcontainers 12.2.1.

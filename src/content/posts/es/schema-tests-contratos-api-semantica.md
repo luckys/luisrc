@@ -132,8 +132,9 @@ Consulta [los archivos del post](https://github.com/luckys/luisrc-blog-examples/
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/integration-contracts test:integration
+pnpm --dir packages/integration-contracts install --ignore-workspace --ignore-scripts --frozen-lockfile
+docker pull postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+node packages/integration-contracts/scripts/verify.mjs
 ```
 
 El escenario conserva 1250 en baseline, respuesta aditiva y v2. La variante renombrada devuelve 200 pero falla el schema. La variante monetaria incorrecta pasa el schema y falla la aserción de valor. Los resultados quedan en `evidence/verification.json`, junto con hashes de las fuentes ejecutadas.
