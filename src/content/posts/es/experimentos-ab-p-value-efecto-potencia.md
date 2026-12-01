@@ -69,7 +69,7 @@ Con seis unidades, que una diferencia observada sea grande no implica un p-value
 
 Si probamos muchas métricas y comunicamos solo la que cruza 0,05, hemos seleccionado una excepción. El mismo problema aparece al detener un test fijo justo en la primera lectura favorable.
 
-Predefine métricas, duración o reglas de parada. Si necesitas observar continuamente, utiliza un diseño secuencial apropiado. Para múltiples comparaciones, el ajuste depende del objetivo de control de errores. No implementamos aquí esos procedimientos ni simulamos su potencia.
+Predefine métricas, duración o reglas de parada. Si necesitas observar continuamente, utiliza un diseño secuencial apropiado. Para múltiples comparaciones, el ajuste depende del objetivo de control de errores. No implementamos aquí esos procedimientos ni simulamos su potencia. Puedes explorar el efecto de las miradas repetidas en [la simulación interactiva](/posts/experimentos-ab-miradas-repetidas-simulacion).
 
 ## Código del artículo
 
