@@ -80,7 +80,7 @@ python3 packages/outbox-skip-locked-order/experiment.py
 
 El código comprueba que la segunda selección devuelve 2 y que, tras el rollback, vuelve a obtener 1. No prueba leases, caídas, múltiples brokers, publicación ni carga. El contenedor y sus datos son desechables.
 
-Como ejercicio, añade un tercer evento para otro pedido y diseña un protocolo que permita procesarlo mientras el primer pedido espera, sin permitir que su versión 2 adelante a la 1. Describe cómo recuperaría el trabajo si el relay propietario desaparece antes de terminar.
+Como ejercicio, añade un tercer evento para otro pedido y diseña un protocolo que permita procesarlo mientras el primer pedido espera, sin permitir que su versión 2 adelante a la 1. En [coordinación de Outbox por entidad](/posts/outbox-coordinacion-entidad-locks-recuperacion) probamos una parte de esa selección y explicamos qué queda pendiente para recuperar publicaciones reales.
 
 ## Referencias
 
