@@ -93,7 +93,7 @@ Este escenario usa un relay a la vez y el controlador simula el consumidor despu
 
 ## El relay también necesita coordinación y operación
 
-Para varios relays, puedes reclamar filas con una estrategia transaccional y leases, o utilizar `FOR UPDATE SKIP LOCKED` dentro de un protocolo bien definido. Mantener locks durante llamadas lentas introduce sus propios costes; soltar un lock requiere guardar una reclamación recuperable.
+Para varios relays, puedes reclamar filas con una estrategia transaccional y leases, o utilizar `FOR UPDATE SKIP LOCKED` dentro de un protocolo bien definido. Mantener locks durante llamadas lentas introduce sus propios costes; soltar un lock requiere guardar una reclamación recuperable. En [Outbox y SKIP LOCKED](/posts/outbox-skip-locked-orden-eventos) comprobamos además que omitir una fila bloqueada puede permitir seleccionar una versión posterior de la misma entidad.
 
 **Polling** es sencillo de inspeccionar y suficiente para muchos volúmenes. **CDC**, Change Data Capture, puede evitar parte del sondeo, pero añade componentes y requisitos operativos. No lo elegimos antes de necesitarlo.
 
