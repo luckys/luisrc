@@ -126,10 +126,10 @@ El [índice del post](https://github.com/luckys/luisrc-blog-examples/blob/main/p
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/testing-strategy test
-pnpm --dir packages/testing-strategy test:integration
-pnpm --dir packages/testing-strategy verify
+pnpm --dir packages/testing-strategy install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/testing-strategy/tests/core.test.mjs packages/testing-strategy/tests/service.test.mjs
+node --test packages/testing-strategy/tests/repositories.test.mjs packages/testing-strategy/tests/http.test.mjs
+node packages/testing-strategy/scripts/verify.mjs
 ```
 
 Se ejecutaron 28 tests locales y once de contratos/HTTP. `verify` repite esas suites y registra sus resultados y hashes en `evidence/verification.json`. No son benchmarks ni una certificación del sistema completo.

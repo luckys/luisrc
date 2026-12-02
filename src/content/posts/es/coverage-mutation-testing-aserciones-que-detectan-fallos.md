@@ -48,7 +48,7 @@ El `catch` vacío es parte del contraejemplo, no una recomendación para tratar 
 Desde la raíz del monorepo:
 
 ```bash
-pnpm --dir packages/testing-strategy coverage:weak
+node --test --experimental-test-coverage --test-coverage-include='packages/testing-strategy/src/transitions.ts' packages/testing-strategy/tests/weak.test.mjs
 ```
 
 El resultado observado para **`transitions.ts`** fue:
@@ -132,11 +132,11 @@ Consulta [el índice del post](https://github.com/luckys/luisrc-blog-examples/bl
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/testing-strategy test
-pnpm --dir packages/testing-strategy coverage:weak
-pnpm --dir packages/testing-strategy mutation
-pnpm --dir packages/testing-strategy verify
+pnpm --dir packages/testing-strategy install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/testing-strategy/tests/core.test.mjs packages/testing-strategy/tests/service.test.mjs
+node --test --experimental-test-coverage --test-coverage-include='packages/testing-strategy/src/transitions.ts' packages/testing-strategy/tests/weak.test.mjs
+node packages/testing-strategy/scripts/mutate.mjs
+node packages/testing-strategy/scripts/verify.mjs
 ```
 
 `verify` repite las suites y el informe débil; `mutation` regenera su evidencia por separado. Los artefactos registran la versión de Node y hashes de las fuentes para identificar qué código produjo los resultados. Los números no son medidas de rendimiento.

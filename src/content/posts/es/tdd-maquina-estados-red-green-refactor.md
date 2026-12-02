@@ -126,9 +126,9 @@ Consulta [los archivos del post](https://github.com/luckys/luisrc-blog-examples/
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/testing-strategy test
-pnpm --dir packages/testing-strategy typecheck
+pnpm --dir packages/testing-strategy install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/testing-strategy/tests/core.test.mjs packages/testing-strategy/tests/service.test.mjs
+node packages/testing-strategy/node_modules/typescript/bin/tsc --noEmit -p packages/testing-strategy/tsconfig.json
 ```
 
 La suite local contiene 28 tests del núcleo y del servicio. No requiere Docker o acceso a servicios externos.

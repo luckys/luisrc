@@ -118,12 +118,12 @@ El [índice de este artículo](https://github.com/luckys/luisrc-blog-examples/bl
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/testing-strategy test
-pnpm --dir packages/testing-strategy typecheck
+pnpm --dir packages/testing-strategy install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/testing-strategy/tests/core.test.mjs packages/testing-strategy/tests/service.test.mjs
+node packages/testing-strategy/node_modules/typescript/bin/tsc --noEmit -p packages/testing-strategy/tsconfig.json
 ```
 
-Usamos Node 24.19.0 y TypeScript 5.9.2. El comando `test` ejecuta 28 pruebas del núcleo y del servicio, incluidas las veinte combinaciones. Los tests HTTP y SQLite van en otro comando; no son necesarios para observar esta tabla pura.
+Usamos Node 24.19.0 y TypeScript 5.9.2. El comando de pruebas de núcleo ejecuta 28 pruebas del núcleo y del servicio, incluidas las veinte combinaciones. Los tests HTTP y SQLite van en otro comando; no son necesarios para observar esta tabla pura.
 
 ## Garantías y límites
 
