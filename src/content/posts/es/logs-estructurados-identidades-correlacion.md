@@ -97,8 +97,8 @@ La relación temporal tampoco prueba por sí sola la causa. Un span con error ay
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
 ```
 
 La [implementación de logs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/observability-lab/src/logging.ts) y los tests comprueban campos permitidos, contexto ausente, contexto no muestreado y dos solicitudes concurrentes con trazas distintas.

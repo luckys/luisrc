@@ -104,13 +104,13 @@ Los cinco comparten trace ID. Al perder el carrier aparecen dos trazas sin enlac
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
-pnpm --filter @luisrc-examples/observability-lab build:ui
-pnpm --filter @luisrc-examples/observability-lab start
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
+node packages/observability-lab/scripts/build-ui.mjs
+node packages/observability-lab/src/server.ts
 ```
 
-`start` imprime una URL loopback con puerto libre. Abre esa URL para probar React. `pnpm --filter @luisrc-examples/observability-lab measure` repite la campaña y sobrescribe la evidencia local archivada. Requiere el Chromium de Playwright instalado; el README explica ese paso opcional.
+`start` imprime una URL loopback con puerto libre. Abre esa URL para probar React. `node packages/observability-lab/scripts/measure.mjs` repite la campaña y sobrescribe la evidencia local archivada. Requiere el Chromium de Playwright instalado; el README explica ese paso opcional.
 
 ## Garantías y límites
 

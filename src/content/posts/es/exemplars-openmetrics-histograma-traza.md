@@ -101,8 +101,8 @@ El histograma mostrado es el acumulado final de los cinco escenarios, no una mé
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
 ```
 
 El README describe cómo repetir Chromium y regenerar los assets. Los tests comprueban que una observación sin sampling suma al histograma sin reemplazar el exemplar, que la política conserva la última muestra elegible y que trace ID no aparece como label de bucket.

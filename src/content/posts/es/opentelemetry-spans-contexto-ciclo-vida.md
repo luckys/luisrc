@@ -102,9 +102,9 @@ En `fail`, el servidor devuelve 202 y su status queda `UNSET`, que no significa 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
-pnpm --filter @luisrc-examples/observability-lab typecheck
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
+node packages/observability-lab/node_modules/typescript/bin/tsc --noEmit -p packages/observability-lab/tsconfig.json
 ```
 
 El test de ciclo de vida crea parent y child, provoca un error y comprueba que ambos se exportan, mantienen el mismo trace ID y quedan relacionados por span ID. Los tests HTTP verifican además la separación entre el 202 y el resultado del worker.

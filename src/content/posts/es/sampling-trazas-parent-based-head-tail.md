@@ -94,8 +94,8 @@ Eso tampoco convierte las métricas en infalibles. Un crash antes de registrarla
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
 ```
 
 El README explica cómo repetir la campaña de Chromium. La evidencia archivada conserva el recuento por escenario, los logs y los histogramas, no una estimación comercial del ahorro obtenido.

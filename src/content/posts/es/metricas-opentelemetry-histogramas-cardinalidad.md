@@ -112,8 +112,8 @@ No implementamos aquí una base de series temporales ni consultas PromQL. Enseñ
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/observability-lab test
+pnpm --dir packages/observability-lab install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/observability-lab/tests/*.test.mjs
 ```
 
 El endpoint local `/metrics` expone una representación OpenMetrics construida desde el snapshot del SDK. En el siguiente post veremos por qué sus buckets acumulativos no tienen la misma representación que el array de recuentos internos.
