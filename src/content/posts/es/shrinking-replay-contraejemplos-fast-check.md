@@ -94,8 +94,8 @@ No eliminamos por ello la propiedad. La regresión protege el fallo conocido; la
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing verify
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node packages/property-testing/scripts/verify.mjs
 ```
 
 `verify` ejecuta la suite, repite búsquedas y solo escribe la evidencia después de que pasen las expectativas. El informe no convierte un error de infraestructura en un hallazgo de negocio.

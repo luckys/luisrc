@@ -107,9 +107,9 @@ Un motor como Stryker puede ampliar el conjunto y ofrecer clasificación y métr
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing verify
-pnpm --dir packages/property-testing typecheck
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node packages/property-testing/scripts/verify.mjs
+node packages/property-testing/node_modules/typescript/bin/tsc --noEmit -p packages/property-testing/tsconfig.json
 ```
 
 ## Garantías y límites

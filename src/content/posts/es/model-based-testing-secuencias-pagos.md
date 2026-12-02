@@ -105,8 +105,8 @@ Si compartiéramos estado, la entrada mostrada en el informe podría fallar solo
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing test
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/property-testing/tests/*.test.mjs
 ```
 
 La propiedad de la implementación corregida pasa quinientas secuencias con seed `5702`. La suite conserva además las dos regresiones explícitas y exige que las variantes fallen por aserciones.

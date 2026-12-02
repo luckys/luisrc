@@ -104,9 +104,9 @@ Al mantener separados ambos contratos, el fallo se entiende mejor: o repartimos 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing test
-pnpm --dir packages/property-testing typecheck
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/property-testing/tests/*.test.mjs
+node packages/property-testing/node_modules/typescript/bin/tsc --noEmit -p packages/property-testing/tsconfig.json
 ```
 
 ## Garantías y límites

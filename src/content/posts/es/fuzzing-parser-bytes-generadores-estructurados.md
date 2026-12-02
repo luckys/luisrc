@@ -110,8 +110,8 @@ Podríamos ampliar el generador con mensajes casi válidos que alteren un único
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing test
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/property-testing/tests/*.test.mjs
 ```
 
 ## Garantías y límites

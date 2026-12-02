@@ -114,8 +114,8 @@ Hay una regresión explícita con dos respuestas perdidas y un intento normal. L
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing verify
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node packages/property-testing/scripts/verify.mjs
 ```
 
 ## Garantías y límites

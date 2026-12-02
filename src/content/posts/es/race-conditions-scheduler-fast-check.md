@@ -107,8 +107,8 @@ La traza guardada en `evidence/verification.json` permite revisar ese orden sin 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/property-testing verify
+pnpm --dir packages/property-testing install --ignore-workspace --ignore-scripts --frozen-lockfile
+node packages/property-testing/scripts/verify.mjs
 ```
 
 ## Garantías y límites
