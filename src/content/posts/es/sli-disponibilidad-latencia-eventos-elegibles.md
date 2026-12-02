@@ -114,7 +114,7 @@ Probamos una definición ejecutable de SLI sobre datos ficticios. No hay endpoin
 
 Añade un caso de informe sin permisos. Decide si pertenece a este SLI, qué respuesta sería correcta y cómo impedir que un fallo de autorización cuente como éxito por devolver un status esperado. Escribe la expectativa antes de cambiar el clasificador.
 
-Seguimos con [operaciones asíncronas y cohortes maduras](/posts/sli-asincronos-cohortes-deadline-resolucion).
+La [solución del ejercicio](/posts/sli-autorizacion-respuestas-esperadas) compara un 403 esperado con otros resultados. Después seguimos con [operaciones asíncronas y cohortes maduras](/posts/sli-asincronos-cohortes-deadline-resolucion).
 
 ## Referencias
 
