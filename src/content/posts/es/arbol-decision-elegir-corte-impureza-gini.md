@@ -43,7 +43,7 @@ siendo $p_0$ y $p_1$ las proporciones de cada clase en ese nodo. Cuando todos lo
 En la raíz tenemos cuatro ceros y cuatro unos:
 
 $$
-G_{raíz}=1-(4/8)^2-(4/8)^2=0,5.
+G_{\text{raíz}}=1-(4/8)^2-(4/8)^2=0,5.
 $$
 
 Gini mide mezcla de etiquetas en las muestras del nodo. **No es una tasa de error observada** ni una medida directa de si una predicción futura será correcta.
@@ -63,7 +63,7 @@ Gini mide mezcla de etiquetas en las muestras del nodo. **No es una tasa de erro
 La izquierda es pura. La derecha tiene un cero y cuatro unos, así que $1-(1/5)^2-(4/5)^2=0,32$. Para valorar el corte completo no sumamos las impurezas sin más: ponderamos cada grupo por la fracción de ejemplos que contiene.
 
 $$
-G_{corte}=\frac{3}{8}\cdot 0+\frac{5}{8}\cdot 0,32=0,20.
+G_{\text{corte}}=\frac{3}{8}\cdot 0+\frac{5}{8}\cdot 0,32=0,20.
 $$
 
 La **ganancia de impureza en este nodo** es $0,5-0,20=0,30$. En esta comparación todos los envíos tienen el mismo peso. Si se usan pesos por muestra, las proporciones y ponderaciones deben tenerlos en cuenta.
