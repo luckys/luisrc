@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Convolución circular</title><style>body{font:1.05rem system-ui;max-width:48rem;margin:2rem auto;padding:0 1rem;color:#e8eaf3;background:#101522;line-height:1.5}select{font:inherit;padding:.4rem}table{border-collapse:collapse;width:100%;margin:1rem 0}th,td{text-align:center;border:1px solid #536078;padding:.5rem}th{background:#26334b}code{color:#8ddadd}</style></head><body>
+<h1>¿Dónde termina el último valor?</h1><p>Entrada: <code>[1, 2, 3, 4]</code>. Kernel: <code>[1, 1]</code>. La convolución lineal completa es <code>[1, 3, 5, 7, 4]</code>.</p>
+<label for="size">Longitud de la transformada:</label> <select id="size"><option value="4">4 puntos</option><option value="8">8 puntos</option></select>
+<p id="explanation" aria-live="polite"></p><table><caption>Resultado circular calculado directamente</caption><thead><tr id="indices"><th scope="col">Índice</th></tr></thead><tbody><tr id="values"><th scope="row">Valor</th></tr></tbody></table><p>El visor calcula la convolución circular con sumas directas para mostrar el efecto. El laboratorio Python comprueba los mismos valores mediante FFT.</p>
+<script type="module" src="./viewer.mjs"></script></body></html>
