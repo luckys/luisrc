@@ -62,13 +62,24 @@ Para cada pista prevista y detección calculamos una distancia euclídea entre c
 
 Una distancia pequeña no demuestra identidad: en un cruce dos objetos pueden estar muy cerca. Tampoco todos los trackers usan la misma función de coste. El algoritmo de asignación resuelve el problema que le damos; si los costes o las restricciones no representan bien la situación, puede elegir asociaciones equivocadas.
 
+Por ejemplo, imaginemos estas distancias entre dos pistas previstas y dos detecciones, todas dentro del límite permitido:
+
+| Distancia | Detección 1 | Detección 2 |
+| --- | ---: | ---: |
+| Pista A | 1 | 2 |
+| Pista B | 2 | 4 |
+
+Si asignamos primero la detección más cercana a A, elegimos la detección 1 con coste `1`. Entonces B debe quedarse con la detección 2, con coste `4`: la suma es `5`. En cambio, asignar la detección 2 a A y la 1 a B cuesta `2 + 2 = 4`. La segunda combinación tiene un coste total menor, aunque no empareja A con su detección más cercana. Cada detección se usa como máximo una vez.
+
+Este ejemplo ilustra la decisión global; no afirma que la segunda combinación conserve necesariamente las identidades reales. Para eso necesitaríamos información de referencia, que el tracker no conoce. Una matriz de distancias es solo una forma de expresar qué asociaciones parecen plausibles.
+
 ```python
 distances = np.linalg.norm(predicted[:, None, :] - detections[None, :, :], axis=2)
 cost = np.where(distances <= gate, distances, 1e6)
 track_indices, detection_indices = linear_sum_assignment(cost)
 ```
 
-El [código completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/synthetic-tracking) descarta después las parejas fuera del límite, actualiza las pistas asociadas y crea IDs para detecciones sin pareja.
+En el código, `gate` es la distancia máxima admitida y `1e6` penaliza las parejas fuera de ese límite para esta escena pequeña. El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/synthetic-tracking) descarta después las parejas fuera del límite, actualiza las pistas asociadas y crea IDs para detecciones sin pareja. Esa penalización depende de la escala de los costes: no es una constante universal para cualquier número de objetos o función de coste. En un sistema más general conviene formular explícitamente las asociaciones prohibidas y las opciones de dejar pistas o detecciones sin pareja.
 
 ## Qué aporta ByteTrack
 
