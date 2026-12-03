@@ -43,6 +43,10 @@ Si definimos palabra como una secuencia separada por espacios, hay dos palabras 
 
 Ninguna cifra sustituye a las demás. CER permite seguir cambios pequeños en el texto; WER revela palabras alteradas; el campo muestra si el dato concreto puede utilizarse según la regla de negocio definida.
 
+<iframe src="/assets/visuals/ocr-metrics-demo/ocr-metrics-demo.html" title="Comparar CER, WER y exactitud por campo" loading="lazy" width="100%" height="900" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de métricas OCR](/assets/visuals/ocr-metrics-demo/ocr-metrics-demo.html) para comparar una sustitución, inserciones y un campo extraído incorrectamente aunque el texto sea correcto. Los escenarios son ficticios y utilizan las funciones del laboratorio; no ejecutan un motor OCR.
+
 ## Distancia de edición y denominador
 
 Una forma habitual de calcular CER y WER utiliza la **distancia de Levenshtein**: el número mínimo de inserciones, borrados y sustituciones para transformar una secuencia en otra.
