@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Contar primos con un worker</title><link rel="stylesheet" href="styles.css"></head>
+<body><main><h1>Contar primos con un Web Worker</h1><p>El cálculo cuenta los primos hasta el límite incluido. Es un ejercicio, no un benchmark.</p>
+<form id="form"><label for="limit">Límite (0 a 200 000)</label><input id="limit" type="number" min="0" max="200000" step="1" value="100000" required><div><button type="submit">Calcular</button> <button type="button" id="cancel" disabled>Cancelar cálculo</button></div></form>
+<p id="status" role="status">Introduce un límite y pulsa Calcular.</p><label for="notes">Notas independientes</label><textarea id="notes" rows="3"></textarea><p>Las notas no se envían ni guardan.</p></main><script type="module" src="app.mjs"></script></body></html>

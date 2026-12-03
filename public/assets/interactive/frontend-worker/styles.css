@@ -1,0 +1,4 @@
+:root { font-family: system-ui, sans-serif; line-height: 1.5; background: #f4f6fb; color: #17233a; }
+main { max-width: 42rem; margin: auto; padding: 1.5rem; } label { display: block; font-weight: 700; }
+input, textarea, button { font: inherit; padding: .5rem; margin-block: .4rem; } textarea { box-sizing: border-box; width: 100%; }
+:focus-visible { outline: 3px solid #005ecc; outline-offset: 3px; }

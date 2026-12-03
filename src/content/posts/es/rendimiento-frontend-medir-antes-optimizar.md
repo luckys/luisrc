@@ -94,7 +94,7 @@ En una herramienta operativa, establecería primero una tarea y un presupuesto o
 
 Duplica la longitud de los textos del experimento y repite las siete muestras. Formula antes la hipótesis y registra después si los resultados la apoyan. No cambies a la vez tamaño del dataset, CSS y navegador: ya no sabrías qué produjo la diferencia.
 
-Seguimos con [cómo combinar grandes datasets, navegación accesible y selección masiva](/posts/tablas-grandes-paginacion-virtualizacion-seleccion).
+En la siguiente entrega veremos [cómo mover un cálculo a un Web Worker y gestionar su cancelación](/posts/web-workers-calculo-hilo-principal). Después seguiremos con [grandes datasets, navegación accesible y selección masiva](/posts/tablas-grandes-paginacion-virtualizacion-seleccion).
 
 ## Referencias
 
