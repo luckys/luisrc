@@ -85,6 +85,10 @@ Una ventana más larga observa más ciclos y, con la misma frecuencia de muestre
 
 La separación `fs / N` describe la **rejilla de bins** de una FFT de longitud `N`; no es una garantía de que dos tonos separados por esa cantidad puedan distinguirse en cualquier situación. La duración y forma de la ventana, las amplitudes, el ruido y otros factores afectan a la resolución efectiva. Añadir ceros para calcular una FFT más larga densifica la rejilla, pero por sí solo no incorpora nuevas observaciones de la señal.
 
+<iframe src="/assets/visuals/stft-window-demo/window-demo.html" title="Comparar ventanas y avance de STFT" loading="lazy" width="100%" height="1150" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de ventanas](/assets/visuals/stft-window-demo/window-demo.html) para cambiar su longitud manteniendo el hop de 128 muestras. La tabla muestra intervalos con inicio incluido y fin excluido. El dibujo ilustra tres ventanas sin padding; no calcula un espectrograma ni demuestra por sí solo que dos frecuencias puedan distinguirse.
+
 ## Reproducir el experimento
 
 El [laboratorio de código](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audio-stft) genera los tonos, calcula la FFT global y usa `ShortTimeFFT` de SciPy para la STFT:
