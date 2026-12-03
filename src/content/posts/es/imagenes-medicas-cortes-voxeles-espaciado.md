@@ -83,6 +83,10 @@ La elección de interpolación depende del dato. La interpolación lineal puede 
 
 Cuando el nuevo espaciado solicitado no divide exactamente la extensión, redondear el tamaño de salida obliga a elegir qué conservar. Nuestro ejemplo conserva la distancia entre centros extremos y registra el **espaciado efectivo**, que puede diferir ligeramente del solicitado. Otras bibliotecas utilizan convenciones de rejilla y bordes diferentes: comprueba su documentación antes de comparar resultados.
 
+<iframe src="/assets/visuals/spacing-demo/spacing-demo.html" title="Comparar espaciado solicitado y rejilla efectiva" loading="lazy" width="100%" height="850" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de espaciado](/assets/visuals/spacing-demo/spacing-demo.html) para comparar las posiciones de los centros. Por ejemplo, al solicitar 2 mm, el laboratorio redondea 16,5 intervalos a 16 mediante la regla de empate al entero par de Python: obtiene 17 muestras y un espaciado efectivo de 2,0625 mm. El visor ilustra la geometría del eje z; no interpola imágenes ni lee DICOM.
+
 ## Laboratorio: un elipsoide sintético
 
 El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/medical-imaging-synthetic) crea un array con valores `20` y `180` que forman un elipsoide. No contiene anatomía, no procede de un estudio y no es un archivo DICOM. Esta parte prepara la intuición espacial; en la siguiente entrega trataremos los metadatos y la privacidad de DICOM.
