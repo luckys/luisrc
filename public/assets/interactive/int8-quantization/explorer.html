@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador de cuantización INT8</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;margin:0;padding:1rem}
+h2{font-size:1.2rem;margin:.2rem 0} label{display:block;font-weight:600;margin-top:1rem} input[type=range]{width:100%;margin:.7rem 0} select,button{font:inherit;color:white;background:#25334a;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem} .output{background:#1e293b;padding:.8rem;border-radius:.5rem;margin-top:1rem} .result{font-size:1.2rem;color:#bef3db;font-weight:bold} p{margin:.65rem 0}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style>
+</head>
+<body>
+<h2>Prueba la escala y el redondeo</h2>
+<p>El punto cero es 0. Los valores elegidos permiten observar los empates con precisión binaria exacta.</p>
+<label for="value">Valor de entrada: <output id="input-value" for="value">0,75</output></label>
+<input id="value" type="range" min="-40" max="40" step="0.25" value="0.75">
+<label for="scale">Escala</label>
+<select id="scale"><option value="0.125">0,125</option><option value="0.25">0,25</option><option value="0.5" selected>0,5</option><option value="1">1</option></select>
+<div class="output" id="result" role="status" aria-live="polite"></div>
+<p>El error es «valor reconstruido menos valor original». La saturación se indica cuando el entero redondeado queda fuera de −128 a 127.</p>
+<button type="button" id="reset">Restaurar ejemplo</button>
+<script type="module">
+import {quantize} from './explorer.mjs';
+const input = document.querySelector('#value');
+const scale = document.querySelector('#scale');
+const output = document.querySelector('#result');
+const format = n => new Intl.NumberFormat('es-ES', {maximumFractionDigits: 3}).format(Object.is(n,-0) ? 0 : n);
+function update(){
+ const value=Number(input.value), s=Number(scale.value), r=quantize(value,s);
+ document.querySelector('#input-value').textContent=format(value);
+ output.replaceChildren();
+ const heading=document.createElement('div'); heading.className='result'; heading.textContent=`Entero INT8: ${r.q}`;
+ const detail=document.createElement('p'); detail.textContent=`Reconstruido: ${format(r.reconstructed)} · Error: ${format(r.error)}`;
+ const range=document.createElement('p'); range.textContent=`Rango reconstruible: de ${format(-128*s)} a ${format(127*s)}. ${r.saturated ? 'El entero se ha saturado.' : 'El entero no se ha saturado.'}`;
+ output.append(heading,detail,range);
+}
+input.addEventListener('input',update); scale.addEventListener('change',update);
+document.querySelector('#reset').addEventListener('click',()=>{input.value='.75';scale.value='0.5';update()});
+update();
+</script>
+</body>
+</html>

@@ -74,6 +74,12 @@ En cuantización estática, un proceso de **calibración** usa datos representat
 
 En cuantización dinámica algunos parámetros de activación se calculan durante la inferencia. Esto cambia los costes y evita fijar de antemano esos rangos concretos, pero no garantiza por sí solo mayor precisión ni menor latencia. La [documentación de ONNX Runtime](https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html) describe ambas modalidades.
 
+Puedes experimentar con ese compromiso: cambia la escala y mueve el valor de entrada para ver el entero, el valor reconstruido y el error. El explorador mantiene el punto cero en `0` y utiliza pasos representables exactamente en binario para mostrar los empates de redondeo.
+
+<iframe src="/assets/interactive/int8-quantization/explorer.html" title="Explorador de escala y saturación INT8" loading="lazy" style="width:100%;height:800px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir el explorador en una pestaña](/assets/interactive/int8-quantization/explorer.html).
+
 ## Una operación no es un modelo completo
 
 Un modelo ejecuta muchas operaciones y puede mantener algunas capas o acumulaciones en tipos de mayor precisión. Los errores pueden propagarse de formas distintas según los valores y la arquitectura. Para saber si la cuantización resulta aceptable hay que comparar salidas y métricas de la tarea con un conjunto apropiado, no deducirlo solo del error de un número.
