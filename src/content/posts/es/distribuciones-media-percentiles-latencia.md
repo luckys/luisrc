@@ -99,7 +99,7 @@ Puedes ejecutar `python3 experiments.py` sin instalar paquetes. La biblioteca es
 
 Añade una latencia de 100.000 ms a una copia de la muestra. Compara media, mediana y p95 antes y después. La media debe subir; explica por qué los otros resúmenes responden de otra manera y por qué no deberías borrar ese valor solo para mejorar el panel.
 
-La siguiente lectura aborda [cuánta incertidumbre conservamos al generalizar desde esa muestra](/posts/inferencia-bootstrap-intervalos-confianza).
+En la siguiente entrega veremos [por qué no se pueden promediar p95 locales para obtener el global](/posts/percentiles-locales-globales-histogramas). Después abordaremos [la incertidumbre al generalizar desde una muestra](/posts/inferencia-bootstrap-intervalos-confianza).
 
 ## Referencias
 
