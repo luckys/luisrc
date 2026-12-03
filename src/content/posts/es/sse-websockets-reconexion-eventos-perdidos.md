@@ -97,7 +97,7 @@ Un transporte activo no conserva lo que la aplicación dejó de retener. La recu
 
 Añade una prueba con dos eventos durante el corte. Deben recuperarse sin `reset`. Después repite un ID: no debe aplicar dos veces el efecto lógico. No confundas contar mensajes recibidos con aplicar cambios únicos.
 
-Seguimos con [ediciones desconectadas que deben conservar aportaciones concurrentes](/posts/crdt-yjs-offline-convergencia).
+En la siguiente entrega veremos [cómo evitar el hueco entre snapshot y suscripción SSE](/posts/snapshot-cursor-sse-evitar-huecos). Después seguiremos con [ediciones desconectadas que deben conservar aportaciones concurrentes](/posts/crdt-yjs-offline-convergencia).
 
 ## Referencias
 
