@@ -50,7 +50,7 @@ No hemos calculado una convolution con un kernel fijo. Elegir el máximo depende
 
 La media reparte la contribución entre los valores. Un pico aislado queda diluido. El máximo conserva ese pico, pero ignora cuánto contribuyen los demás valores. La tarea decide qué pérdida de información podemos aceptar.
 
-<img src="/assets/visuals/convolutional-networks/DL-POOLING.svg" alt="Qué cambia al sustituir una región por su máximo o su media. Flujo de cálculo del laboratorio." width="364" height="676" loading="lazy" style="width:100%;max-width:364px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-POOLING.svg" alt="Una ventana de dos por dos recorre el mapa de entrada. El máximo o la media de cada ventana forman un mapa reducido." width="364" height="676" loading="lazy" style="width:100%;max-width:364px;height:auto" />
 
 En nuestra CNN usaremos max pooling para reducir el primer mapa. Más adelante **global average pooling** calculará una media espacial por canal para alimentar la clasificación. Son dos decisiones con posiciones y alcances diferentes en la arquitectura.
 

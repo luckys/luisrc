@@ -27,7 +27,7 @@ Después de ReLU seguimos teniendo cuatro mapas del mismo tamaño, pero todos su
 
 Cada coordenada se interpreta en la cuadrícula de su etapa. La posición (6, 6) de conv2 no corresponde al píxel (6, 6) de entrada. Su soporte viene de las ventanas anteriores, como calculamos al estudiar [receptive field](/posts/cnn-receptive-field-soporte-gradientes).
 
-<img src="/assets/visuals/convolutional-networks/DL-FEATURE-MAPS.svg" alt="Cómo leer activaciones reales conservando coordenadas, signos y escalas. Flujo de cálculo del laboratorio." width="395" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-FEATURE-MAPS.svg" alt="Una imagen de validación produce mapas de activación reales. La interpretación utiliza una escala declarada y reconoce los límites de la lectura." width="395" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 Los canales tampoco son las clases. Hay ocho canales en conv2 y cuatro clases en la tarea. Cada logit combina las ocho medias espaciales con una fila de pesos de la head. Una activación puede participar en varias puntuaciones con pesos de signos diferentes.
 

@@ -62,7 +62,7 @@ En `geometry.py` se conserva el orden de las actualizaciones:
 
 Este helper está limitado a la cadena sin dilation que acabamos de describir. Para incorporarla habría que usar el kernel efectivo. En redes con varias ramas también hay que comprobar cómo se alinean los caminos antes de combinarlos.
 
-<img src="/assets/visuals/convolutional-networks/DL-RECEPTIVE-FIELD.svg" alt="Cómo relacionar una celda profunda con coordenadas de la imagen original. Flujo de cálculo del laboratorio." width="402" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-RECEPTIVE-FIELD.svg" alt="Desde una coordenada profunda se siguen el kernel y el salto hasta el soporte en la entrada, que se contrasta con el gradiente local." width="402" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 ## La salida (6, 6) consulta filas y columnas 9 a 16
 

@@ -29,7 +29,7 @@ Hay 32 imágenes train, ocho por orientación original, y 128 de validation, con
 
 Reutilizar el backbone conserva 336 parámetros. La nueva head 8→2 añade 18. El modelo target tiene 354 en total. Cargar estrictamente el state_dict de todo el modelo source fallaría por el tamaño diferente de la head. Por eso serializamos y cargamos solo el backbone.
 
-<img src="/assets/visuals/convolutional-networks/DL-TRANSFER-LEARNING.svg" alt="Cuándo una representación aprendida ayuda en otra tarea y cómo comprobarlo. Flujo de cálculo del laboratorio." width="368" height="676" loading="lazy" style="width:100%;max-width:368px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-TRANSFER-LEARNING.svg" alt="Un backbone de la tarea de origen se combina con una cabeza nueva. Cuatro controles se comparan en validation de la tarea destino." width="368" height="676" loading="lazy" style="width:100%;max-width:368px;height:auto" />
 
 ## Por qué reutilizar una representación puede ahorrar trabajo
 

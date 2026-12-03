@@ -56,7 +56,7 @@ Desplazamos la ventana una columna. Ahora usamos 2, 3, 7 y 8, conservando exacta
 
 Con entrada 5 × 5, kernel 2 × 2, avance de un píxel y sin relleno, obtenemos un mapa 4 × 4. Ese mapa reúne respuestas del mismo operador en posiciones distintas. Un número de salida no es otro kernel: es el resultado de aplicar el kernel a una ventana concreta.
 
-<img src="/assets/visuals/convolutional-networks/P101.svg" alt="Qué se multiplica en una convolution y qué se comparte al recorrer la imagen. Flujo de cálculo del laboratorio." width="407" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/P101.svg" alt="Una imagen de cinco por cinco y un kernel de dos por dos producen, mediante productos por ventana, un mapa de salida." width="407" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 Este **weight sharing** limita cuántos parámetros aprendemos. El kernel conserva cuatro valores aunque cambiemos de una imagen 5 × 5 a otra mayor. El trabajo computacional y el tamaño del mapa sí aumentan al haber más posiciones.
 

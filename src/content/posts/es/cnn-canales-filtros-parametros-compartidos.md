@@ -33,7 +33,7 @@ $$
 
 La fórmula está escrita para stride 1, sin padding ni dilation, y omite el eje batch. El artículo anterior explica cómo cambiar los índices espaciales. El principio de sumar sobre canales se mantiene.
 
-<img src="/assets/visuals/convolutional-networks/DL-CONV-CHANNELS.svg" alt="Qué significa un banco de filtros y de dónde salen sus parámetros. Flujo de cálculo del laboratorio." width="382" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-CONV-CHANNELS.svg" alt="Los canales de entrada se procesan con un kernel por canal. Las contribuciones se suman, se añade un bias y se obtiene un canal de salida." width="382" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 No salen seis canales por tener dos entradas y tres kernels de salida. Las dos contribuciones de entrada se suman dentro de cada salida. En el laboratorio se calculan por separado con nuestro operador de referencia y se contrastan con el tensor completo de PyTorch.
 

@@ -33,7 +33,7 @@ El **padding** incorpora valores alrededor de la entrada. Aquí usamos ceros. Co
 
 Los ceros no son píxeles observados. Son una hipótesis sobre el borde. Una ventana que los toca mezcla datos reales con ese valor añadido. Por eso conservar el tamaño de un mapa no implica que las posiciones interiores y las de borde se hayan tratado de la misma manera.
 
-<img src="/assets/visuals/convolutional-networks/DL-CONV-GEOMETRY.svg" alt="Cómo anticipar el tamaño y las coordenadas sin ensayar tensores al azar. Flujo de cálculo del laboratorio." width="376" height="676" loading="lazy" style="width:100%;max-width:376px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-CONV-GEOMETRY.svg" alt="A partir de la entrada y el padding, el stride y la dilation determinan las ventanas válidas y el tamaño de salida calculado." width="376" height="676" loading="lazy" style="width:100%;max-width:376px;height:auto" />
 
 El padding puede ayudar a conservar resolución y a incluir zonas de borde en más ventanas. Otra decisión sería usar un modo de relleno distinto o aceptar que la salida se reduzca. Conviene elegirlo según qué representa la entrada, no como un arreglo automático de dimensiones.
 

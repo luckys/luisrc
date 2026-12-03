@@ -47,7 +47,7 @@ $$
 
 La rama contiene convolution, BatchNorm, ReLU, convolution y BatchNorm. El **shortcut** $S$ es identidad cuando coinciden resolución y canales. Cuando no coinciden, usa una proyección 1 × 1 con stride y BatchNorm para adaptar la forma.
 
-<img src="/assets/visuals/convolutional-networks/DL-CNN-ARCHITECTURES.svg" alt="Qué decisiones estructurales hay detrás de distintas familias de CNN. Flujo de cálculo del laboratorio." width="367" height="696" loading="lazy" style="width:100%;max-width:367px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-CNN-ARCHITECTURES.svg" alt="Una entrada x sigue dos ramas: una transformación F de x y una conexión S de x. Ambas se suman y el resultado pasa por ReLU." width="367" height="696" loading="lazy" style="width:100%;max-width:367px;height:auto" />
 
 El código de `networks.py` hace visible la suma:
 

@@ -48,7 +48,7 @@ El recorrido para un batch de tamaño N es:
 
 El padding de las convolutions mantiene su resolución. Pooling la reduce una vez. La media global reúne las posiciones de cada canal y deja ocho valores para la head. **ReLU** añade las no linealidades entre transformaciones aprendidas.
 
-<img src="/assets/visuals/convolutional-networks/DL-CNN-TRAIN.svg" alt="Cómo pasar de operadores aislados a un clasificador entrenado verificable. Flujo de cálculo del laboratorio." width="391" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/visuals/convolutional-networks/DL-CNN-TRAIN.svg" alt="Los datos de entrenamiento producen logits en TinyCNN. La loss y backward calculan gradientes; después se actualiza el modelo y se evalúa en validation." width="391" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 La head entrega **logits**, cuatro puntuaciones sin normalizar. **CrossEntropyLoss** recibe esos logits y un target entero por imagen, con valores de 0 a 3. No aplicamos softmax antes de la loss; para presentar probabilidades en el visor sí lo aplicamos a los logits ya capturados.
 
