@@ -107,7 +107,7 @@ Para un panel de administración, aplicaría estas reglas antes de añadir filtr
 
 Cambia temporalmente Guardar por un `div` con `onClick` en una copia del laboratorio. La tarea debe fallar al recorrerla únicamente con teclado. Restituye el botón y exige que el test vuelva a pasar sin añadir navegación con el ratón.
 
-En el siguiente artículo veremos [qué recibe el navegador antes de que React sea interactivo](/posts/csr-ssr-ssg-hydration-renderizado).
+En el siguiente artículo veremos [cómo comunicar los errores de un formulario y llevar el foco al resumen](/posts/formularios-accesibles-errores-resumen-foco). Después analizaremos [qué recibe el navegador antes de que React sea interactivo](/posts/csr-ssr-ssg-hydration-renderizado).
 
 ## Referencias
 

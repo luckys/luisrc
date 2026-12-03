@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="470" viewBox="0 0 800 470" role="img" aria-labelledby="title desc">
+<title id="title">Qué sucede al revisar el formulario</title>
+<desc id="desc">Tras enviar, la validación conduce a un resumen con enlaces si hay errores o a un mensaje de confirmación si no los hay. El foco va al resumen solo si hay errores.</desc>
+<rect width="800" height="470" rx="16" fill="#f4f6fb"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#17233a">
+<rect x="250" y="25" width="300" height="62" rx="10" fill="#dce7ff" stroke="#345caa" stroke-width="2"/><text x="400" y="63" font-size="21">Revisar datos</text>
+<path d="M400 87v32" stroke="#345caa" stroke-width="3"/><path d="M394 112l6 9 6-9" fill="none" stroke="#345caa" stroke-width="3"/>
+<rect x="250" y="122" width="300" height="62" rx="10" fill="#fff" stroke="#345caa" stroke-width="2"/><text x="400" y="160" font-size="21">Validar los campos</text>
+<path d="M400 184v42H200v27 M400 226h200v27" stroke="#345caa" stroke-width="3" fill="none"/><path d="M194 246l6 9 6-9 M594 246l6 9 6-9" fill="none" stroke="#345caa" stroke-width="3"/>
+<text x="200" y="218" font-size="18">Hay errores</text><text x="600" y="218" font-size="18">Sin errores</text>
+<rect x="35" y="258" width="330" height="170" rx="10" fill="#fff" stroke="#9b2626" stroke-width="2"/><text x="200" y="292" font-size="20">Resumen y foco</text><text x="200" y="325" font-size="16">Enlaces a los campos</text><text x="200" y="353" font-size="16">Mensajes asociados</text><text x="200" y="381" font-size="16">Corregir y enviar otra vez</text>
+<rect x="435" y="258" width="330" height="170" rx="10" fill="#fff" stroke="#217352" stroke-width="2"/><text x="600" y="292" font-size="20">Mensaje de estado</text><text x="600" y="325" font-size="16">Sin mover el foco</text><text x="600" y="353" font-size="16">En esta demo no se envía</text><text x="600" y="381" font-size="16">ningún dato a un servidor</text>
+</g></svg>
