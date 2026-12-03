@@ -88,3 +88,4 @@ Nuestro ejercicio reconstruye datos históricos; no implementa una feature store
 - [DVC: primeros pasos](https://doc.dvc.org/start), sobre archivos, hashes y metadatos versionados.
 - [Feast: point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins).
 - [Código, snapshots y manifiestos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/ml-versioned-experiment).
+- [Training-serving skew con ejemplos de ventanas y unidades](/posts/ml-training-serving-skew-caracteristicas), para comprobar cómo una diferencia en las características afecta a la inferencia.
