@@ -88,7 +88,20 @@ return true
 
 El cliente de prueba devuelve una cadena vacía cuando la consulta no encuentra filas. Un driver de PostgreSQL suele ofrecer otra forma de consultar las filas afectadas; usa la de tu biblioteca. El identificador de este ejemplo procede de constantes del test: en una aplicación, pasa los valores mediante consultas parametrizadas, no con interpolación. También debes gestionar errores y hacer `ROLLBACK` antes de reutilizar la conexión.
 
-La prueba mantiene bloqueada la plaza hasta que ambas transacciones están esperando y después libera el bloqueo. Con una plaza disponible, observa una reserva confirmada, una rechazada y stock cero. En otro caso fuerza un error de unicidad al insertar: después del `ROLLBACK`, el descuento desaparece. Así se comprueba tanto la competencia como la atomicidad del flujo. Son sesiones SQL locales, no peticiones HTTP ni una prueba de carga. No añadas una escritura dependiente después del commit esperando que pertenezca a la misma operación.
+La prueba mantiene bloqueada la plaza hasta que ambas transacciones están esperando y después libera el bloqueo. Con una plaza disponible, observa una reserva confirmada, una rechazada y stock cero. En otro caso fuerza un error de unicidad al insertar: después del `ROLLBACK`, el descuento desaparece. Así se comprueba tanto la competencia como la atomicidad del flujo. No añadas una escritura dependiente después del commit esperando que pertenezca a la misma operación.
+
+El laboratorio incluye también una [prueba HTTP local](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tests/reservation-http.test.mjs): envía dos peticiones a una API didáctica, cada una con su propia sesión de PostgreSQL, y espera a que ambas compitan por el mismo lock. Al liberarlo, una recibe `201` y la otra `409`; después se comprueban una sola reserva y stock cero. No es una prueba de carga ni demuestra qué sucede si se pierde la respuesta de `COMMIT` o el cliente reintenta una petición.
+
+Para ejecutarla desde el repositorio de ejemplos, sin otras pruebas sobre el mismo esquema:
+
+```bash
+cd packages/database-fundamentals
+docker compose up -d --wait postgres
+node --test tests/reservation-http.test.mjs
+docker compose down
+```
+
+La prueba reinicia el esquema `db_concurrency`, por lo que debe ejecutarse únicamente con datos prescindibles. El servidor es un fixture local y utiliza `psql`; para una aplicación real hacen falta un driver con consultas parametrizadas, autenticación y una política de errores y reintentos adecuada.
 
 ## Para una inserción única, declara la unicidad
 
