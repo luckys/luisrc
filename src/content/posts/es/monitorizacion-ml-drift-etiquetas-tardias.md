@@ -133,3 +133,4 @@ La ejecución completa carga el artefacto local de confianza de la versión 3 tr
 - [Evidently: data drift](https://docs.evidentlyai.com/metrics/explainer_drift), para revisar opciones de comparación y sus límites.
 - [Google: The ML Test Score](https://research.google.com/pubs/pub45742.html), sobre pruebas y monitorización de sistemas de ML.
 - [Código, gráfica e informe](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/ml-drift).
+- [Etiquetas tardías y cohortes](/posts/ml-etiquetas-tardias-cohortes-sesgo), para ver cómo cambia una métrica cuando los resultados llegan en momentos distintos.
