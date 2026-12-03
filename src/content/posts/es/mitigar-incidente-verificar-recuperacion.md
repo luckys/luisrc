@@ -96,9 +96,9 @@ Otras mejoras siguen abiertas: observación de progreso, alertas operativas y du
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/incident-response exercise
-pnpm --filter @luisrc-examples/incident-response verify
+pnpm --dir packages/incident-response install --ignore-workspace --ignore-scripts --frozen-lockfile
+node packages/incident-response/scripts/exercise.mjs
+node packages/incident-response/scripts/verify.mjs
 ```
 
 `verify` comprueba los hashes de las fuentes y la evidencia archivada. No vuelve a introducir el incidente: para repetir el recorrido se ejecuta `exercise`.

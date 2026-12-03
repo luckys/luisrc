@@ -97,8 +97,8 @@ El laboratorio no mide fatiga, tiempos de respuesta humanos o calidad de una rot
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/incident-response test
+pnpm --dir packages/incident-response install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/incident-response/tests/*.test.mjs
 ```
 
 La evidencia técnica del incidente está en otro archivo. Mantener separado el journal observado de los documentos redactados evita atribuir a una ejecución automática conversaciones que no ocurrieron.

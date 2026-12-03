@@ -100,9 +100,9 @@ Una revisión con alguien que no lo escribió puede descubrir supuestos ocultos:
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/incident-response test
-pnpm --filter @luisrc-examples/incident-response exercise
+pnpm --dir packages/incident-response install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/incident-response/tests/*.test.mjs
+node packages/incident-response/scripts/exercise.mjs
 ```
 
 Los comandos parten del monorepo y operan únicamente sobre el fixture creado por el propio script. No hay que copiar una URL, un PID ajeno o un nombre de una base de datos real.

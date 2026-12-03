@@ -108,11 +108,11 @@ En producción se suman otras fronteras: desplegar la corrección, comprobar ver
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/incident-response test
-pnpm --filter @luisrc-examples/incident-response typecheck
-pnpm --filter @luisrc-examples/incident-response exercise
-pnpm --filter @luisrc-examples/incident-response verify
+pnpm --dir packages/incident-response install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/incident-response/tests/*.test.mjs
+node packages/incident-response/node_modules/typescript/bin/tsc --noEmit -p packages/incident-response/tsconfig.json
+node packages/incident-response/scripts/exercise.mjs
+node packages/incident-response/scripts/verify.mjs
 ```
 
 El [visor de evidencias](/assets/interactive/incident-response/explorer.html) permite saltar de A01 y A03 a los eventos que respaldan su estado. Las otras dos acciones siguen visibles sin un botón que simule una prueba inexistente.
