@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" role="img" aria-labelledby="title desc">
+<title id="title">Dos primeros renders y una actualización posterior</title><desc id="desc">Ambos caminos comienzan con HTML del servidor. Una primera vista distinta causa discrepancia; una primera vista igual permite hidratar y después leer la preferencia local.</desc>
+<rect width="900" height="500" fill="#f4f6fb" rx="16"/><g font-family="system-ui,sans-serif" text-anchor="middle" fill="#14213a">
+<rect x="250" y="20" width="400" height="64" rx="9" fill="#dce7ff" stroke="#345caa" stroke-width="2"/><text x="450" y="59" font-size="21">HTML: Pedido del servidor</text>
+<path d="M450 84v42H220v35 M450 126h230v35" stroke="#345caa" stroke-width="3" fill="none"/><path d="M214 154l6 9 6-9 M674 154l6 9 6-9" stroke="#345caa" stroke-width="3" fill="none"/>
+<rect x="36" y="164" width="368" height="86" rx="9" fill="#fff" stroke="#aa3333" stroke-width="2"/><text x="220" y="196" font-size="19">Primer render: Pedido local</text><text x="220" y="225" font-size="17">No coincide con el HTML</text>
+<rect x="496" y="164" width="368" height="86" rx="9" fill="#fff" stroke="#267457" stroke-width="2"/><text x="680" y="196" font-size="19">Primer render: Pedido del servidor</text><text x="680" y="225" font-size="17">Coincide con el HTML</text>
+<path d="M220 250v38 M680 250v38" stroke="#345caa" stroke-width="3"/><path d="M214 281l6 9 6-9 M674 281l6 9 6-9" stroke="#345caa" stroke-width="3" fill="none"/>
+<rect x="36" y="292" width="368" height="100" rx="9" fill="#fff" stroke="#aa3333" stroke-width="2"/><text x="220" y="328" font-size="19">Discrepancia recuperable</text><text x="220" y="358" font-size="16">React vuelve a generar el árbol</text>
+<rect x="496" y="292" width="368" height="100" rx="9" fill="#fff" stroke="#267457" stroke-width="2"/><text x="680" y="328" font-size="19">Hydration y después Effect</text><text x="680" y="358" font-size="16">Se lee la preferencia local</text>
+<text x="450" y="459" font-size="17">Ejemplo con React 19 en desarrollo; no es una medición de rendimiento</text></g></svg>

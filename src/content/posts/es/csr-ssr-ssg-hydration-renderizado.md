@@ -95,7 +95,7 @@ Se prueban HTML inicial e interacción posterior en ambas variantes. No se ejecu
 
 En una copia, renderiza un nombre fijo en el servidor y otro en el cliente. Captura el error; después restaura un único snapshot de arranque. El criterio no es ocultar el aviso con `suppressHydrationWarning`, sino hacer coincidir la primera vista.
 
-Una vez renderizada la pantalla, aparece otro problema: [mantener sus datos coherentes cuando las peticiones terminan en otro orden](/posts/estado-cliente-servidor-optimismo-races).
+En la siguiente entrega [reproducimos y corregimos una discrepancia de hydration](/posts/hydration-react-discrepancias-servidor-cliente). Después veremos cómo [mantener los datos coherentes cuando las peticiones terminan en otro orden](/posts/estado-cliente-servidor-optimismo-races).
 
 ## Referencias
 
