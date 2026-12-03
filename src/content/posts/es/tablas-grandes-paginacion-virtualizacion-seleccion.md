@@ -120,7 +120,7 @@ Desde `realtime-frontend/`: `pnpm test` y `pnpm test:browser --grep "virtualizac
 
 Después de seleccionar todas las entregas pendientes, excluye dos filas de páginas distintas y vuelve a seleccionar la página actual. Comprueba qué exclusiones desaparecen y que la otra se conserva. Explica qué debería cambiar si el servidor permitiera insertar o modificar entregas mientras dura la selección.
 
-La siguiente lectura trata de [extraer componentes sin esconder estos contratos](/posts/componentes-design-system-contratos-estados).
+La siguiente entrega profundiza en [selección masiva, snapshots y permisos](/posts/seleccion-masiva-filtros-snapshot-permisos). Después veremos cómo [extraer componentes sin esconder estos contratos](/posts/componentes-design-system-contratos-estados).
 
 ## Referencias
 

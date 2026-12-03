@@ -1,0 +1,6 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Selección masiva: dos contratos</title><link rel="stylesheet" href="styles.css"></head>
+<body><main><h1>¿Qué significa seleccionar todas?</h1><p>Datos ficticios: se seleccionan las entregas pendientes y se excluye B. No se ejecutan acciones.</p>
+<button id="advance" type="button">Cambiar los datos</button> <button id="reset" type="button">Reiniciar</button>
+<p id="step" role="status">Estado inicial.</p>
+<table><caption>Entregas de la simulación</caption><thead><tr><th scope="col">ID</th><th scope="col">Estado</th><th scope="col">Permiso actual</th></tr></thead><tbody id="rows"></tbody></table>
+<h2>Vista previa de la acción</h2><p id="frozen"></p><p id="live"></p><p>La simulación compara candidatos y permisos en memoria, no implementa una API ni una operación masiva.</p></main><script type="module" src="app.mjs"></script></body></html>
