@@ -91,9 +91,9 @@ El [código completo y sus pruebas](https://github.com/luckys/luisrc-blog-exampl
 node --test packages/form-errors/tests/*.test.mjs
 ```
 
-La ejecución local pasó cuatro pruebas: campos vacíos, espacios exteriores, formato incompleto y nombre compuesto solo de espacios. Son pruebas de la función de validación. **No prueban** el recorrido de teclado, la lectura de mensajes ni la compatibilidad con tecnologías de asistencia.
+La ejecución local pasó cuatro pruebas de la función de validación: campos vacíos, espacios exteriores, formato incompleto y nombre compuesto solo de espacios. También pasaron dos pruebas con Playwright 1.56.1 y Chromium Headless Shell 141 en Linux: una recorre con Tab y Enter el resumen, corrige los campos y vuelve a enviar; la otra comprueba que no se envía el formulario con JavaScript desactivado. El [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/form-errors/README.md) explica cómo reproducirlas y una incidencia de extracción del navegador en el entorno utilizado.
 
-Para revisar la interacción, abre la demo y recorre el formulario con Tab y Enter. Comprueba que el foco llega al resumen tras enviar con errores, que cada enlace conduce al campo indicado y que el mensaje desaparece cuando corriges y envías de nuevo. Después prueba con los navegadores y lectores de pantalla relevantes para tu producto; una comprobación automatizada por sí sola no certifica conformidad con [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/).
+Para revisar la interacción, abre la demo y recorre el formulario con Tab y Enter. Comprueba que el foco llega al resumen tras enviar con errores, que cada enlace conduce al campo indicado y que el mensaje desaparece cuando corriges y envías de nuevo. Después prueba con los navegadores y lectores de pantalla relevantes para tu producto; las pruebas realizadas no comprueban lectores de pantalla y no certifican conformidad con [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/).
 
 ## Ejercicio: añadir un tercer campo
 
