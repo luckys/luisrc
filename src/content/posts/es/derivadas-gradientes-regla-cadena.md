@@ -97,7 +97,7 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 
 Fija $w=2$ y aproxima la derivada respecto a $b$ en cero. Debe acercarse a 4. Después cambia a $b=1$: recalcula el error antes de predecir el resultado. No reutilices una derivada numérica de otro punto como si fuera constante.
 
-El siguiente artículo utiliza el gradiente para [elegir una secuencia de actualizaciones y estudiar cuándo converge](/posts/gradiente-descendente-learning-rate-convergencia).
+En la siguiente entrega desarrollaremos [un Jacobiano con dos entradas y dos salidas](/posts/jacobiano-regla-cadena-dos-entradas). Después utilizaremos el gradiente para [estudiar una secuencia de actualizaciones](/posts/gradiente-descendente-learning-rate-convergencia).
 
 ## Referencias
 
