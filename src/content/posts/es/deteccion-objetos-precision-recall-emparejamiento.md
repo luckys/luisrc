@@ -53,6 +53,10 @@ Predicciones:    P1 → TP
 
 El recuento final es `TP = 1`, `FP = 2` y `FN = 1`. Si una predicción tuviera la clase incorrecta, no podría emparejarse con la referencia de esta clase. Al evaluar las clases por separado, esa predicción puede contar como FP de la clase que anunció y la referencia como FN de la clase correcta.
 
+<iframe src="/assets/visuals/detection-match-demo/detection-match-demo.html" title="Explorar el emparejamiento de predicciones y referencias" loading="lazy" width="100%" height="1350" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de emparejamiento](/assets/visuals/detection-match-demo/detection-match-demo.html) para cambiar por separado los umbrales de IoU de evaluación y de score. La tabla muestra qué predicciones se filtran o cuentan como TP y FP; los recuentos y métricas se actualizan con el mismo evaluador del laboratorio. Las cajas son sintéticas y no representan una ejecución de un detector.
+
 ## Calcular precision y recall
 
 Con los recuentos anteriores:
@@ -68,19 +72,19 @@ Si una clase no tiene objetos de referencia, el denominador del recall es cero. 
 
 ## Comprobar el recuento con código
 
-El [laboratorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/visual-datasets) incluye `evaluateClass`, una implementación didáctica que recibe referencias y predicciones de **una sola clase**. Este ejemplo usa cajas concretas distintas a las de la tabla, pero reproduce los mismos recuentos:
+El [laboratorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/visual-datasets) incluye `evaluateClass`, una implementación didáctica que recibe referencias y predicciones de **una sola clase**. Las siguientes coordenadas reproducen los IoU y recuentos de la tabla:
 
 ```javascript
 import {evaluateClass} from './detection-eval.mjs';
 
 const references = [
-  {imageId: 'img', box: [0, 0, 4, 4]},
-  {imageId: 'img', box: [10, 0, 14, 4]},
+  {imageId: 'img', box: [0, 0, 10, 10]},
+  {imageId: 'img', box: [20, 0, 30, 10]},
 ];
 const predictions = [
-  {id: 'P1', imageId: 'img', box: [0, 0, 4, 4], score: 0.90},
-  {id: 'P2', imageId: 'img', box: [0, 0, 4, 4], score: 0.80},
-  {id: 'P3', imageId: 'img', box: [20, 0, 24, 4], score: 0.60},
+  {id: 'P1', imageId: 'img', box: [0, 0, 8, 10], score: 0.90},
+  {id: 'P2', imageId: 'img', box: [0, 0, 7, 10], score: 0.80},
+  {id: 'P3', imageId: 'img', box: [40, 0, 44, 10], score: 0.60},
 ];
 const result = evaluateClass(references, predictions, 0.5, 0);
 console.log(result.tp, result.fp, result.fn); // 1 2 1
