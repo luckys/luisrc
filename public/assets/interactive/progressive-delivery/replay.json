@@ -1,56 +1,56 @@
 {
-  "capturedAt": "2026-10-26T09:35:36.763Z",
+  "capturedAt": "2026-12-03T08:52:36.384Z",
   "kind": "local_progressive_delivery_observation",
   "events": [
     {
       "seq": 1,
       "id": "pipeline_completed",
       "kind": "observed",
-      "at": "2026-10-26T09:35:05.357Z",
-      "elapsedMs": 12074.691562999998,
+      "at": "2026-12-03T08:52:10.741Z",
+      "elapsedMs": 13799.923096999999,
       "facts": {
-        "capturedAt": "2026-10-26T09:35:05.231Z",
+        "capturedAt": "2026-12-03T08:52:10.692Z",
         "kind": "local_pipeline_not_remote_ci",
         "stages": [
           {
             "name": "unit_and_router_tests",
             "status": "passed",
-            "elapsedMs": 413.59703
+            "elapsedMs": 227.96498000000003
           },
           {
             "name": "typecheck",
             "status": "passed",
-            "elapsedMs": 1115.646996
+            "elapsedMs": 777.0257949999999
           },
           {
             "name": "compile",
             "status": "passed",
-            "elapsedMs": 1744.901403
+            "elapsedMs": 1331.5277489999999
           },
           {
             "name": "runtime_dependency_audit",
             "status": "passed",
-            "elapsedMs": 2487.592779
+            "elapsedMs": 1862.6884949999999
           },
           {
             "name": "build_stable",
             "status": "passed",
-            "elapsedMs": 11345.813292
+            "elapsedMs": 13357.821489
           },
           {
             "name": "image_policy_stable",
             "status": "passed",
-            "elapsedMs": 11425.577294
+            "elapsedMs": 13400.80204
           },
           {
             "name": "build_candidate",
             "status": "passed",
-            "elapsedMs": 11880.128196
+            "elapsedMs": 13700.520376
           },
           {
             "name": "image_policy_candidate",
             "status": "passed",
-            "elapsedMs": 11948.26859
+            "elapsedMs": 13750.606835999999
           }
         ],
         "audit": {
@@ -71,15 +71,15 @@
         },
         "artifacts": {
           "stable": {
-            "tag": "luisrc-delivery-aab6a939:stable",
-            "id": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
+            "tag": "luisrc-delivery-bd1e1449:stable",
+            "id": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
             "user": "node",
             "release": "stable",
             "base": "node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df"
           },
           "candidate": {
-            "tag": "luisrc-delivery-aab6a939:candidate",
-            "id": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+            "tag": "luisrc-delivery-bd1e1449:candidate",
+            "id": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
             "user": "node",
             "release": "candidate",
             "base": "node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df"
@@ -98,8 +98,8 @@
       "seq": 2,
       "id": "baseline_schema",
       "kind": "observed",
-      "at": "2026-10-26T09:35:12.146Z",
-      "elapsedMs": 18863.376658,
+      "at": "2026-12-03T08:52:16.927Z",
+      "elapsedMs": 19986.065475000003,
       "facts": {
         "smoke": {
           "ok": true,
@@ -148,8 +148,8 @@
       "seq": 3,
       "id": "schema_expanded",
       "kind": "observed",
-      "at": "2026-10-26T09:35:12.775Z",
-      "elapsedMs": 19492.238125,
+      "at": "2026-12-03T08:52:17.319Z",
+      "elapsedMs": 20378.602607,
       "facts": {
         "columns": [
           "id",
@@ -194,15 +194,15 @@
       "seq": 4,
       "id": "candidate_deployed_dark",
       "kind": "observed",
-      "at": "2026-10-26T09:35:16.392Z",
-      "elapsedMs": 23109.252607,
+      "at": "2026-12-03T08:52:20.508Z",
+      "elapsedMs": 23566.959497000003,
       "facts": {
-        "routerPid": 2357128,
-        "candidateImage": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+        "routerPid": 6886,
+        "candidateImage": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
         "runningImages": {
-          "a": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
-          "b": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
-          "green": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f"
+          "a": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
+          "b": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
+          "green": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de"
         },
         "newReadOldWrite": {
           "status": 200,
@@ -272,8 +272,8 @@
       "seq": 5,
       "id": "smoke_flag_off",
       "kind": "observed",
-      "at": "2026-10-26T09:35:16.488Z",
-      "elapsedMs": 23205.748384,
+      "at": "2026-12-03T08:52:20.556Z",
+      "elapsedMs": 23615.108379,
       "facts": {
         "smoke": {
           "ok": true,
@@ -317,11 +317,11 @@
       "seq": 6,
       "id": "rolling_first_slot",
       "kind": "observed",
-      "at": "2026-10-26T09:35:20.412Z",
-      "elapsedMs": 27129.372097,
+      "at": "2026-12-03T08:52:23.893Z",
+      "elapsedMs": 26952.108504000003,
       "facts": {
         "route": {
-          "id": "5a5e3471-9685-443a-a81f-c6b1bdea242c",
+          "id": "5f098a5c-937b-4083-bc09-464a4879051f",
           "ok": true,
           "revision": 2,
           "route": {
@@ -333,8 +333,8 @@
             "featureEnabled": false
           }
         },
-        "slotAImage": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
-        "slotBImage": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
+        "slotAImage": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
+        "slotBImage": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
         "responses": [
           {
             "status": 200,
@@ -391,11 +391,11 @@
       "seq": 7,
       "id": "rolling_all_slots",
       "kind": "observed",
-      "at": "2026-10-26T09:35:24.106Z",
-      "elapsedMs": 30823.842447,
+      "at": "2026-12-03T08:52:27.148Z",
+      "elapsedMs": 30207.515773000003,
       "facts": {
         "route": {
-          "id": "c288942c-fb1d-43f4-8876-edffba283494",
+          "id": "0dfd5c16-7749-41b5-8f0d-2a866177a64c",
           "ok": true,
           "revision": 4,
           "route": {
@@ -407,7 +407,7 @@
             "featureEnabled": false
           }
         },
-        "image": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+        "image": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
         "responses": [
           {
             "status": 200,
@@ -464,8 +464,8 @@
       "seq": 8,
       "id": "blue_green_switch",
       "kind": "observed",
-      "at": "2026-10-26T09:35:28.291Z",
-      "elapsedMs": 35008.941692,
+      "at": "2026-12-03T08:52:30.690Z",
+      "elapsedMs": 33749.366302999995,
       "facts": {
         "beforeSwitch": [
           {
@@ -517,10 +517,10 @@
             "routeRevision": "6"
           }
         ],
-        "blueImage": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
-        "greenImage": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+        "blueImage": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
+        "greenImage": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
         "route": {
-          "id": "bd6595db-ccf9-4951-ba10-3e6f6ed7507c",
+          "id": "304af8ed-1bd0-47cc-a57f-c99e131842b0",
           "ok": true,
           "revision": 7,
           "route": {
@@ -584,11 +584,11 @@
       "seq": 9,
       "id": "blue_restored",
       "kind": "observed",
-      "at": "2026-10-26T09:35:28.425Z",
-      "elapsedMs": 35142.034870999996,
+      "at": "2026-12-03T08:52:30.764Z",
+      "elapsedMs": 33823.414675,
       "facts": {
         "route": {
-          "id": "d0ca2ac7-8091-415a-afb5-24044e20fe86",
+          "id": "15c1b04d-d1ea-4557-8e8b-87e0a7933634",
           "ok": true,
           "revision": 8,
           "route": {
@@ -656,11 +656,11 @@
       "seq": 10,
       "id": "canary_exposed",
       "kind": "observed",
-      "at": "2026-10-26T09:35:30.099Z",
-      "elapsedMs": 36816.110937,
+      "at": "2026-12-03T08:52:31.339Z",
+      "elapsedMs": 34398.62156,
       "facts": {
         "route": {
-          "id": "8e5159f9-65c6-4ac0-94c6-dd37fa286fc1",
+          "id": "1998dcba-1db2-448a-bc35-820db096f5ee",
           "ok": true,
           "revision": 9,
           "route": {
@@ -2690,11 +2690,11 @@
       "seq": 11,
       "id": "canary_rollback",
       "kind": "observed",
-      "at": "2026-10-26T09:35:30.184Z",
-      "elapsedMs": 36901.109623,
+      "at": "2026-12-03T08:52:31.399Z",
+      "elapsedMs": 34458.328042,
       "facts": {
         "route": {
-          "id": "3101e606-cbd9-4566-b4fb-2a693441da20",
+          "id": "105fcd07-f19e-45b8-9ed5-9e4fb2b25ba6",
           "ok": true,
           "revision": 10,
           "route": {
@@ -2747,13 +2747,13 @@
       "seq": 12,
       "id": "forced_negative_release",
       "kind": "observed",
-      "at": "2026-10-26T09:35:30.296Z",
-      "elapsedMs": 37013.283819,
+      "at": "2026-12-03T08:52:31.453Z",
+      "elapsedMs": 34512.254961,
       "facts": {
         "negativeFixture": true,
         "bypassedSmokeGate": true,
         "route": {
-          "id": "bf1c3328-6915-4927-b27c-010f0d10e8b8",
+          "id": "fd95154e-a078-4259-9837-2cd0c5004ddc",
           "ok": true,
           "revision": 11,
           "route": {
@@ -2805,11 +2805,11 @@
       "seq": 13,
       "id": "flag_disabled",
       "kind": "observed",
-      "at": "2026-10-26T09:35:30.635Z",
-      "elapsedMs": 37352.586953,
+      "at": "2026-12-03T08:52:31.626Z",
+      "elapsedMs": 34685.612323,
       "facts": {
         "route": {
-          "id": "61b54617-f7de-4ed7-990d-ca53a2f51db9",
+          "id": "0c6ec286-13d6-4780-9756-58372c8bfb81",
           "ok": true,
           "revision": 12,
           "route": {
@@ -2820,7 +2820,7 @@
             "featureEnabled": false
           }
         },
-        "imageStill": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+        "imageStill": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
         "smoke": {
           "ok": true,
           "cases": [
@@ -2862,8 +2862,8 @@
       "seq": 14,
       "id": "candidate_write",
       "kind": "observed",
-      "at": "2026-10-26T09:35:31.098Z",
-      "elapsedMs": 37815.338636,
+      "at": "2026-12-03T08:52:31.896Z",
+      "elapsedMs": 34954.855219,
       "facts": {
         "newWrite": {
           "status": 201,
@@ -2914,11 +2914,11 @@
       "seq": 15,
       "id": "image_rollback",
       "kind": "observed",
-      "at": "2026-10-26T09:35:34.675Z",
-      "elapsedMs": 41391.923484,
+      "at": "2026-12-03T08:52:35.082Z",
+      "elapsedMs": 38141.12835,
       "facts": {
         "route": {
-          "id": "d702d669-facf-4fda-bf5f-c2d3250b3b2e",
+          "id": "fe4e8f7a-0d13-4621-8dca-814a23b522a9",
           "ok": true,
           "revision": 14,
           "route": {
@@ -2929,9 +2929,9 @@
             "featureEnabled": false
           }
         },
-        "from": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
-        "to": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
-        "runningImage": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
+        "from": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
+        "to": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
+        "runningImage": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
         "oldReadsNew": {
           "status": 200,
           "body": {
@@ -2985,8 +2985,8 @@
       "seq": 16,
       "id": "unsafe_contract_rejected",
       "kind": "observed",
-      "at": "2026-10-26T09:35:35.393Z",
-      "elapsedMs": 42110.539667,
+      "at": "2026-12-03T08:52:35.506Z",
+      "elapsedMs": 38565.804304,
       "facts": {
         "sqlstate": "42703",
         "transactionRolledBack": true,
@@ -3002,8 +3002,8 @@
       "seq": 17,
       "id": "rollback_integrity",
       "kind": "observed",
-      "at": "2026-10-26T09:35:35.817Z",
-      "elapsedMs": 42533.96671,
+      "at": "2026-12-03T08:52:35.771Z",
+      "elapsedMs": 38830.490398999995,
       "facts": {
         "beforeRows": [
           {
@@ -3122,8 +3122,8 @@
       "seq": 18,
       "id": "cleanup",
       "kind": "observed",
-      "at": "2026-10-26T09:35:36.761Z",
-      "elapsedMs": 43478.732785,
+      "at": "2026-12-03T08:52:36.384Z",
+      "elapsedMs": 39442.923403,
       "facts": {
         "remaining": {
           "container": "",
@@ -3133,15 +3133,15 @@
         "routerClosed": true,
         "retainedImages": {
           "stable": {
-            "tag": "luisrc-delivery-aab6a939:stable",
-            "id": "sha256:97fce6808743c8cecde95148f958a0381fbbbb744e7cc77806f2c342340f5f5c",
+            "tag": "luisrc-delivery-bd1e1449:stable",
+            "id": "sha256:6e6615728b659a8d03b7778eea7d201f6cd2f0adc5759f64dfd4beb62b477cc4",
             "user": "node",
             "release": "stable",
             "base": "node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df"
           },
           "candidate": {
-            "tag": "luisrc-delivery-aab6a939:candidate",
-            "id": "sha256:9e9bfbcf5e85e8d888775ccc91db0c2be9752bdd2a832399dd92399e5dafe64f",
+            "tag": "luisrc-delivery-bd1e1449:candidate",
+            "id": "sha256:59f1a2ec1c01fc72a4094f4d34c3550733679923b7d824fe2d56c3ee994149de",
             "user": "node",
             "release": "candidate",
             "base": "node:24.19.0-bookworm-slim@sha256:a9f5f7c91a432850b2a8a7797adf5eadb6c733ceed61167806cee7ea7fbc29df"

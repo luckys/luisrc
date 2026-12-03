@@ -38,9 +38,9 @@ En `scripts/pipeline.mjs`, el helper `step` espera la operación. Si esta falla,
 Este extracto ejecuta tres etapas independientes en intención, aunque aquí se ordenan para simplificar el recorrido:
 
 ```javascript
-  await step('unit_and_router_tests', () => command('pnpm', ['run', 'test']))
-  await step('typecheck', () => command('pnpm', ['run', 'typecheck']))
-  await step('compile', () => command('pnpm', ['run', 'build']))
+  await step('unit_and_router_tests', () => command('pnpm', ['--ignore-workspace', 'run', 'test']))
+  await step('typecheck', () => command('pnpm', ['--ignore-workspace', 'run', 'typecheck']))
+  await step('compile', () => command('pnpm', ['--ignore-workspace', 'run', 'build']))
 ```
 
 Los **tests** comprueban reglas y el router real. **TypeScript** comprueba tipos con configuración strict. El **build** emite el JavaScript que se empaquetará. Pasar una de estas etapas no hace redundantes las otras: código que compila puede incumplir el contrato del precio.
@@ -95,10 +95,10 @@ Clona el repositorio y consulta el [README del laboratorio](https://github.com/l
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/progressive-delivery run ci:local
-pnpm --filter @luisrc-examples/progressive-delivery run exercise
-pnpm --filter @luisrc-examples/progressive-delivery run verify
+pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scripts --frozen-lockfile
+(cd packages/progressive-delivery && node scripts/pipeline.mjs)
+(cd packages/progressive-delivery && node scripts/exercise.mjs)
+(cd packages/progressive-delivery && node scripts/verify.mjs)
 ```
 
 `ci:local` construye dos images y consulta el registry público para el audit. `exercise` incluye ese pipeline y el recorrido completo. `verify` solo contrasta el archivo guardado; no vuelve a desplegar nada.

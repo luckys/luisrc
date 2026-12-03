@@ -98,9 +98,9 @@ Consulta el [README del laboratorio](https://github.com/luckys/luisrc-blog-examp
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/progressive-delivery run test
-pnpm --filter @luisrc-examples/progressive-delivery run exercise
+pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/progressive-delivery/tests/*.test.mjs
+(cd packages/progressive-delivery && node scripts/exercise.mjs)
 ```
 
 Compara `forced_negative_release` y `flag_disabled`: el resultado cambia y la image candidata permanece. El primero se fuerza exclusivamente como prueba negativa, después de haber retirado el canary que falló.

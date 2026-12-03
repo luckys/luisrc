@@ -96,10 +96,10 @@ Consulta el [README del laboratorio](https://github.com/luckys/luisrc-blog-examp
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/progressive-delivery run test
-pnpm --filter @luisrc-examples/progressive-delivery run exercise
-pnpm --filter @luisrc-examples/progressive-delivery run verify
+pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/progressive-delivery/tests/*.test.mjs
+(cd packages/progressive-delivery && node scripts/exercise.mjs)
+(cd packages/progressive-delivery && node scripts/verify.mjs)
 ```
 
 El CLI de smoke acepta únicamente HTTP loopback para este fixture. Su salida conserva cada caso; devuelve un exit code distinto de cero si alguno incumple el contrato.

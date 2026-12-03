@@ -115,9 +115,9 @@ Consulta el [README del laboratorio](https://github.com/luckys/luisrc-blog-examp
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/progressive-delivery run exercise
-pnpm --filter @luisrc-examples/progressive-delivery run verify
+pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scripts --frozen-lockfile
+(cd packages/progressive-delivery && node scripts/exercise.mjs)
+(cd packages/progressive-delivery && node scripts/verify.mjs)
 ```
 
 El archivo completo separa órdenes de routing, SQL y comprobaciones. El [visor del recorrido](/assets/interactive/progressive-delivery/explorer.html) permite revisar `candidate_write`, `image_rollback`, `unsafe_contract_rejected` y `rollback_integrity` sin ejecutar esas órdenes.

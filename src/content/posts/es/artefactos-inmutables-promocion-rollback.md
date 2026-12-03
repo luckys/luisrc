@@ -97,9 +97,9 @@ Consulta el [README del laboratorio](https://github.com/luckys/luisrc-blog-examp
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/progressive-delivery run exercise
-pnpm --filter @luisrc-examples/progressive-delivery run verify
+pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scripts --frozen-lockfile
+(cd packages/progressive-delivery && node scripts/exercise.mjs)
+(cd packages/progressive-delivery && node scripts/verify.mjs)
 ```
 
 Revisa `pipeline_completed`, `candidate_deployed_dark`, `rolling_first_slot` e `image_rollback`. Los IDs completos de la captura evitan depender de una abreviatura en el artículo.
