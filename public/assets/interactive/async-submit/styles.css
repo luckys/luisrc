@@ -1,0 +1,5 @@
+:root { font-family: system-ui, sans-serif; line-height: 1.5; color: #17233a; background: #f4f6fb; }
+main { max-width: 42rem; margin: auto; padding: 1.5rem; } label { display: block; font-weight: 700; }
+select, button { font: inherit; margin: .5rem .5rem .5rem 0; padding: .5rem; }
+button[aria-disabled="true"] { border: 2px solid #53627a; color: #39445a; background: #e2e7ef; }
+:focus-visible { outline: 3px solid #005ecc; outline-offset: 3px; }
