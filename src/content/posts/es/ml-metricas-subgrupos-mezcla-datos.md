@@ -62,6 +62,12 @@ El resultado es `55 %` para A y B porque sus tasas por condición coinciden. Est
 
 Además, ponderar no corrige automáticamente errores de etiqueta, diferencias dentro de cada condición ni factores que no hemos medido. Para comparar candidatos, cuando sea posible conviene evaluarlos también sobre los mismos ejemplos reservados y registrar qué condiciones representa ese conjunto.
 
+El siguiente visor permite cambiar la proporción de casos claros en cada evaluación, manteniendo fijas las tasas de cada condición. Para mezclas diferentes de las originales, las medias son cálculos hipotéticos, no resultados observados.
+
+<iframe src="/assets/interactive/subgroup-mix/explorer.html" title="Comparación interactiva de mezclas de subgrupos" loading="lazy" style="width:100%;height:850px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir la comparación en una pestaña](/assets/interactive/subgroup-mix/explorer.html).
+
 ## El tamaño de cada grupo importa
 
 En la tabla, `9/10` y `90/100` son ambos `90 %`, pero no contienen la misma cantidad de evidencia. Un acierto más o menos entre diez ejemplos cambia diez puntos porcentuales; entre cien cambia un punto. Que dos porcentajes observados coincidan no demuestra que sus rendimientos reales sean idénticos.

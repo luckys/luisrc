@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador de mezcla de subgrupos</title><style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;margin:0;padding:1rem} h2{font-size:1.2rem;margin:.2rem 0} label{display:block;font-weight:600;margin-top:1rem} input{width:100%;margin:.5rem 0} button{font:inherit;background:#25334a;color:white;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem} .bar{display:flex;height:1.2rem;background:#efb25c;border-radius:.3rem;overflow:hidden}.bar span{display:block;background:#60a5fa} .result{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem} p{margin:.65rem 0}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>Cambia la mezcla de casos</h2>
+<p>Cada evaluación tiene 110 casos. Para este cálculo se mantienen fijas las tasas hipotéticas: 90 % en claros y 20 % en ruidosos.</p>
+<label for="a">Casos claros en A: <output id="count-a" for="a">100</output> de 110</label><input id="a" type="range" min="0" max="110" step="1" value="100">
+<div class="bar" id="bar-a" role="img"><span></span></div>
+<label for="b">Casos claros en B: <output id="count-b" for="b">10</output> de 110</label><input id="b" type="range" min="0" max="110" step="1" value="10">
+<div class="bar" id="bar-b" role="img"><span></span></div>
+<p>Azul: casos claros. Naranja: casos ruidosos.</p>
+<div id="result" class="result" role="status" aria-live="polite"></div>
+<p>Las medias son cálculos hipotéticos con tasas fijas; para mezclas diferentes de las originales no representan recuentos observados ni una evaluación real.</p>
+<button id="reset" type="button">Restaurar ejemplo</button>
+<script type="module">
+import {accuracy} from './explorer.mjs';
+const a=document.querySelector('#a'),b=document.querySelector('#b'),result=document.querySelector('#result');
+const fmt=n=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}).format(n*100);
+function update(){
+ document.querySelector('#count-a').textContent=a.value;document.querySelector('#count-b').textContent=b.value;
+ for(const [id,input] of [['a',a],['b',b]]){const bar=document.querySelector(`#bar-${id}`);bar.querySelector('span').style.width=`${Number(input.value)/110*100}%`;bar.setAttribute('aria-label',`${input.value} casos claros y ${110-Number(input.value)} ruidosos`)}
+ result.textContent=`Media hipotética de A: ${fmt(accuracy(Number(a.value)))} % · Media hipotética de B: ${fmt(accuracy(Number(b.value)))} %.`;
+}
+a.addEventListener('input',update);b.addEventListener('input',update);
+document.querySelector('#reset').addEventListener('click',()=>{a.value=100;b.value=10;update()});update();
+</script></body></html>
