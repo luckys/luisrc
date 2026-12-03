@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Explorar costes de arquitectura</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0} h2{font-size:1.2rem;margin:.2rem 0} label{display:block;font-weight:600;margin-top:1rem} input{width:100%;margin:.5rem 0} .bar{height:1.1rem;background:#334155;border-radius:.3rem;overflow:hidden}.bar span{display:block;height:100%;background:#60a5fa}.bar.service span{background:#fbbf24} .result{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem} button{font:inherit;background:#25334a;color:white;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem} p{margin:.65rem 0}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>Explora los supuestos</h2>
+<p>Cambia el horizonte y las horas mensuales del servicio extraído. Las demás cifras son las hipótesis ficticias de la tabla.</p>
+<label for="months">Horizonte: <output id="months-value" for="months">6</output> meses</label><input id="months" type="range" min="1" max="36" step="1" value="6">
+<label for="hours">Trabajo mensual del servicio extraído: <output id="hours-value" for="hours">24</output> horas</label><input id="hours" type="range" min="0" max="50" step="1" value="24">
+<div id="result" class="result" role="status" aria-live="polite"></div>
+<p>Modularizar</p><div class="bar" id="bar-modular" role="img"><span></span></div>
+<p>Extraer el servicio</p><div class="bar service" id="bar-service" role="img"><span></span></div>
+<p>La longitud de cada barra se compara con el mayor de los dos costes mostrados. No incluye beneficios, riesgos, descuentos ni todos los costes de operación.</p><button id="reset" type="button">Restaurar ejemplo</button>
+<script type="module">
+import {compare} from './explorer.mjs';
+const months=document.querySelector('#months'),hours=document.querySelector('#hours'),result=document.querySelector('#result');
+const euro=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+function update(){
+ const r=compare(Number(months.value),Number(hours.value));
+ document.querySelector('#months-value').textContent=months.value;document.querySelector('#hours-value').textContent=hours.value;
+ result.textContent=`Modularizar: ${euro(r.modular)}. Extraer: ${euro(r.service)}. Diferencia (extraer menos modularizar): ${euro(r.difference)}.`;
+ const max=Math.max(r.modular,r.service);
+ for(const [id,value] of [['modular',r.modular],['service',r.service]]){const bar=document.querySelector(`#bar-${id}`);bar.querySelector('span').style.width=`${value/max*100}%`;bar.setAttribute('aria-label',`Coste estimado ${euro(value)}`)}
+}
+months.addEventListener('input',update);hours.addEventListener('input',update);
+document.querySelector('#reset').addEventListener('click',()=>{months.value=6;hours.value=24;update()});update();
+</script></body></html>

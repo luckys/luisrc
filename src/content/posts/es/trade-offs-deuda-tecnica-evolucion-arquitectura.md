@@ -72,6 +72,12 @@ total = engineering + infrastructure
 
 Con estas hipótesis, B cuesta **21.760 €** más en el periodo. La calculadora y sus pruebas permiten cambiar los valores. El resultado solo prueba la aritmética de estos supuestos: no demuestra que una arquitectura sea más barata en otra organización.
 
+Puedes variar el horizonte y el trabajo mensual supuesto para el servicio extraído. Las barras representan únicamente los costes calculados con las demás cifras de la tabla; no incluyen beneficios ni riesgos, y los importes no se ajustan por inflación o descuento.
+
+<iframe src="/assets/interactive/architecture-costs/explorer.html" title="Comparación interactiva de costes arquitectónicos" loading="lazy" style="width:100%;height:1000px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir la comparación en una pestaña](/assets/interactive/architecture-costs/explorer.html).
+
 Una evaluación de **total cost of ownership** (**TCO**) debería incluir también formación, licencias, soporte, observabilidad, operación, transición en paralelo, incidentes y retirada del sistema antiguo, además de los beneficios esperados. Aquí no hemos cuantificado esos conceptos ni ingresos, impacto de caídas o autonomía de despliegue; por tanto, la tabla no es un TCO completo.
 
 El **coste de oportunidad** pregunta qué dejamos de hacer al dedicar el equipo a esta iniciativa. Si las horas de ingeniería ya se han convertido en euros en la tabla, no debemos sumarlas de nuevo como otro gasto monetario sin explicar qué concepto adicional estamos valorando.
