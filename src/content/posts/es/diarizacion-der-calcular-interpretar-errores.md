@@ -80,6 +80,12 @@ DER sin solapamiento = (1 + 1 + 1) / 4 = 75 %
 
 El porcentaje sube de `66,7 %` a `75 %` aunque haya menos errores contados. No es una contradicción: hemos cambiado también la cantidad de referencia evaluada. Esto no significa que excluir el solapamiento aumente siempre la DER; depende de los errores presentes en la región retirada.
 
+Puedes cambiar las voces que devuelve el sistema en cada intervalo y observar el resultado. La correspondencia entre las etiquetas A y B permanece fija para que sea fácil comparar las hipótesis: un evaluador general tendría que establecerla según su protocolo.
+
+<iframe src="/assets/interactive/diarization-error/explorer.html" title="Explorador de errores de diarización" loading="lazy" style="width:100%;height:1000px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir el explorador en una pestaña](/assets/interactive/diarization-error/explorer.html).
+
 Otro ajuste frecuente es el **collar**, un margen alrededor de los cambios anotados que se excluye para no penalizar ciertas diferencias pequeñas en los límites. Su anchura y definición forman parte del protocolo; en nuestro cálculo no aplicamos ninguno. También hay que indicar qué regiones del audio se evalúan, cómo se tratan los silencios, la correspondencia de etiquetas y la versión de la herramienta. Dos DER calculadas con reglas diferentes pueden no ser comparables.
 
 ## Reproducir el cálculo

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorar errores de diarización</title>
+  <style>
+    body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;margin:0;padding:1rem}
+    h2{font-size:1.2rem;margin:.2rem 0} p{margin:.65rem 0} .row{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.6rem 0}
+    label{display:flex;align-items:center;gap:.5rem} select,button{font:inherit;background:#25334a;color:white;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem}
+    input{width:1.1rem;height:1.1rem} table{width:100%;border-collapse:collapse;font-size:.95rem} th,td{border-bottom:1px solid #64748b;padding:.45rem;text-align:left} th{color:#dbeafe}
+    .output{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem} strong{color:#bef3db} :focus-visible{outline:3px solid #facc15;outline-offset:2px}
+  </style>
+</head>
+<body>
+  <h2>Explora la tasa de error</h2>
+  <p>Selecciona las voces que devuelve el sistema en cada segundo. Las etiquetas A y B ya están asociadas a la referencia y esa asociación permanece fija.</p>
+  <div class="row"><label><input id="overlap" type="checkbox"> Excluir el intervalo con solapamiento de referencia</label></div>
+  <table><thead><tr><th>Tiempo</th><th>Referencia</th><th>Hipótesis</th></tr></thead><tbody id="intervals"></tbody></table>
+  <div class="output" id="result" role="status" aria-live="polite"></div>
+  <p>Un segundo con dos voces cuenta como dos segundos de hablante. Al excluir el solapamiento, también cambia el denominador.</p>
+  <button id="reset" type="button">Restaurar ejemplo</button>
+  <script type="module">
+    import {reference, initial, choices, calculate} from './explorer.mjs';
+    const rows = document.querySelector('#intervals');
+    const skip = document.querySelector('#overlap');
+    const result = document.querySelector('#result');
+    const show = labels => labels.length ? labels.join(' y ') : 'Nadie';
+    reference.forEach((ref, i) => {
+      const tr = document.createElement('tr');
+      const time = document.createElement('th'); time.scope = 'row'; time.textContent = `${i}–${i+1} s`;
+      const expected = document.createElement('td'); expected.textContent = show(ref);
+      const actual = document.createElement('td');
+      const select = document.createElement('select'); select.setAttribute('aria-label', `Hipótesis para ${i} a ${i+1} segundos`);
+      choices.forEach((choice, n) => {const option = document.createElement('option'); option.value = n; option.textContent = show(choice); select.append(option)});
+      select.value = String(choices.findIndex(choice => choice.join() === initial[i].join()));
+      select.addEventListener('change', update); actual.append(select); tr.append(time, expected, actual); rows.append(tr);
+    });
+    function update() {
+      const hypothesis = [...rows.querySelectorAll('select')].map(select => choices[Number(select.value)]);
+      const r = calculate(hypothesis, skip.checked);
+      result.replaceChildren();
+      const score = document.createElement('strong'); score.textContent = `DER: ${(100*r.der).toFixed(1).replace('.', ',')} %`;
+      const detail = document.createElement('p'); detail.textContent = `Voz omitida: ${r.missed} s · Falsa alarma: ${r.falseAlarm} s · Confusión: ${r.confusion} s · Referencia: ${r.total} s de hablante`;
+      result.append(score, detail);
+    }
+    skip.addEventListener('change', update);
+    document.querySelector('#reset').addEventListener('click', () => {
+      [...rows.querySelectorAll('select')].forEach((select, i) => {select.value = String(choices.findIndex(choice => choice.join() === initial[i].join()))});
+      skip.checked = false; update();
+    });
+    update();
+  </script>
+</body>
+</html>
