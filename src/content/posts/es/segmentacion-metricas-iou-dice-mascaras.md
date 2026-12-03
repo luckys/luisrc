@@ -66,6 +66,10 @@ IoU  = Dice / (2 − Dice)
 
 Por eso `Dice = 0,667` e `IoU = 0,5` no se contradicen. Son escalas distintas para el mismo solapamiento binario; no se deben comparar sus valores numéricos como si fueran idénticos. La [documentación de TorchMetrics](https://lightning.ai/docs/torchmetrics/stable/segmentation/dice) describe Dice y opciones de agregación.
 
+<iframe src="/assets/visuals/mask-demo/mask-demo.html" title="Editar máscaras y comparar IoU y Dice" loading="lazy" width="100%" height="1500" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de máscaras](/assets/visuals/mask-demo/mask-demo.html) para cambiar cualquier píxel de la referencia o la predicción. Los recuentos, IoU y Dice se recalculan con la misma función del laboratorio. También puedes dejar ambas máscaras vacías para comprobar que las dos métricas aparecen como indefinidas bajo esta convención.
+
 ## Laboratorio: contar antes de dividir
 
 El [laboratorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/visual-datasets) incluye esta implementación para dos arrays rectangulares de ceros y unos:
