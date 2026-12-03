@@ -90,7 +90,7 @@ La [API de permutaciones de SciPy](https://docs.scipy.org/doc/scipy/reference/ge
 
 Multiplica todas las puntuaciones por diez. La diferencia debe pasar de 3 a 30 y este p-value exacto debe mantenerse. Explica por qué ha cambiado la unidad del efecto sin cambiar el orden relativo de las asignaciones extremas.
 
-Seguimos con [cómo puntuar predicciones probabilísticas antes de convertirlas en etiquetas](/posts/entropia-cross-entropy-kl-logits).
+En la siguiente entrega veremos [cómo afectan las comparaciones múltiples al error familiar](/posts/comparaciones-multiples-bonferroni-error-familiar). Después seguiremos con [cómo puntuar predicciones probabilísticas](/posts/entropia-cross-entropy-kl-logits).
 
 ## Referencias
 
