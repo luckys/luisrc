@@ -106,6 +106,10 @@ else unassigned.push({id:word.id,reason:matches.length ? 'ambiguous' : 'outside_
 
 Una palabra cuya caja cruza el límite entre dos celdas no cabe completamente en ninguna y queda como `outside_or_crosses`. Si dos celdas se solapan y contienen la misma palabra, queda como `ambiguous`. En ambos casos necesitamos revisión o una política adicional; la función no inventa una asignación.
 
+<iframe src="/assets/visuals/table-cells-demo/table-cells-demo.html" title="Mover una palabra entre celdas de una tabla" loading="lazy" width="100%" height="1150" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de asignación de celdas](/assets/visuals/table-cells-demo/table-cells-demo.html) para desplazar la caja de «2». Al cruzar el límite queda sin asignar; cuando cabe por completo en la celda izquierda, la regla la asigna allí aunque esa relación no coincida con la intención original. La demo utiliza coordenadas sintéticas y no ejecuta OCR.
+
 El código completo valida cajas y IDs, copia las palabras y ordena por coordenada vertical y luego horizontal dentro de cada celda. Ese orden sencillo sirve para el ejemplo, pero puede fallar con líneas inclinadas, distintos alfabetos o cajas de una misma línea con alturas diferentes. Las pruebas cubren celdas vacías, cruces, solapamientos y entradas inválidas:
 
 ```bash
