@@ -105,9 +105,9 @@ El modelo da prioridad de severidad a page si coinciden varios pares. No impleme
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/service-objectives test
-pnpm --filter @luisrc-examples/service-objectives verify
+pnpm --dir packages/service-objectives install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/service-objectives/tests/*.test.mjs
+node packages/service-objectives/scripts/verify.mjs
 ```
 
 Los tests cubren degradación, recuperación, igualdad con el threshold, volumen y cobertura. La verificación recalcula la evidencia y compara el bundle del navegador. No valida reglas PromQL o integración con Alertmanager.

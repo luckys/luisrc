@@ -93,8 +93,8 @@ En el visor, el presupuesto corresponde a los treinta días completos del escena
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/service-objectives test
+pnpm --dir packages/service-objectives install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/service-objectives/tests/*.test.mjs
 ```
 
 Los tests distinguen ausencia de tráfico y ausencia de observación, fronteras semiabiertas y ponderación por eventos. El ejemplo de calendario usa límites explícitos; no afirma haber probado cambios de mes reales.

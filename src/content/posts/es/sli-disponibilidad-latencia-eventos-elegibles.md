@@ -100,8 +100,8 @@ La revisión del documento también importa: cambiar qué cuenta como petición 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/service-objectives test
+pnpm --dir packages/service-objectives install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/service-objectives/tests/*.test.mjs
 ```
 
 Los tests comprueban los recuentos, las exclusiones, el umbral y las observaciones duplicadas. Rechazar un duplicado en el fixture no implementa deduplicación distribuida ni garantiza que una fuente de datos real esté completa.

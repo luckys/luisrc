@@ -96,8 +96,8 @@ No hemos instrumentado esas señales en este laboratorio. [La serie de observabi
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/service-objectives test
+pnpm --dir packages/service-objectives install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/service-objectives/tests/*.test.mjs
 ```
 
 El visor del último artículo permite mover el reloj simulado y observar qué filas cambian de cohorte. No termina jobs ni consulta una cola real.

@@ -108,8 +108,8 @@ Por eso el presupuesto ayuda a priorizar, pero no sustituye un análisis de seve
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/service-objectives test
+pnpm --dir packages/service-objectives install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/service-objectives/tests/*.test.mjs
 ```
 
 Se comprueban deuda, fracciones, ausencia de datos y entradas inválidas. La simulación posterior consume el mismo presupuesto con patrones temporales diferentes para estudiar cuándo una alerta aporta información adicional.
