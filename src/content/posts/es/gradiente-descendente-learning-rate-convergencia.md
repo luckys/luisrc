@@ -103,7 +103,7 @@ Los tests comprueban contracción, divergencia y el punto estacionario del doble
 
 Usa $L(x)=100x^2$. Deduce primero el intervalo de pasos que contrae $|x|$ y después compruébalo: debe ser $0<\eta<0.01$. La aceptación exige relacionar el cambio con la derivada, no encontrar un número que casualmente funcione.
 
-Pasamos a [cómo interpretar información incierta antes de aprender de los datos](/posts/probabilidad-bayes-prior-alertas).
+En la siguiente entrega estudiaremos [dos direcciones con curvaturas distintas](/posts/descenso-gradiente-curvatura-dos-direcciones). Después pasaremos a [cómo interpretar información incierta](/posts/probabilidad-bayes-prior-alertas).
 
 ## Referencias
 
