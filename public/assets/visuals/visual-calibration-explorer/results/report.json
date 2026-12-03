@@ -1,0 +1,148 @@
+{
+  "kind": "synthetic segmentation pixel reliability",
+  "testImages": 48,
+  "pixelsPerImage": 1024,
+  "threshold": 0.5,
+  "binCount": 10,
+  "bins": "equal width; rightmost includes 1",
+  "conditions": {
+    "original": {
+      "n": 49152,
+      "positives": 1112,
+      "auroc": 0.9999633473903642,
+      "averagePrecision": 0.9984157849487095,
+      "brier": 0.0011761352652683854,
+      "bins": [
+        {
+          "bin": 0,
+          "count": 47720,
+          "meanScore": 0.0003348465252202004,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 1,
+          "count": 113,
+          "meanScore": 0.1406383216381073,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 2,
+          "count": 61,
+          "meanScore": 0.25191614031791687,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 3,
+          "count": 48,
+          "meanScore": 0.34131288528442383,
+          "positiveRate": 0.02083333395421505
+        },
+        {
+          "bin": 4,
+          "count": 32,
+          "meanScore": 0.4439467191696167,
+          "positiveRate": 0.09375
+        },
+        {
+          "bin": 5,
+          "count": 26,
+          "meanScore": 0.5412656664848328,
+          "positiveRate": 0.19230769574642181
+        },
+        {
+          "bin": 6,
+          "count": 24,
+          "meanScore": 0.6470207571983337,
+          "positiveRate": 0.1666666716337204
+        },
+        {
+          "bin": 7,
+          "count": 30,
+          "meanScore": 0.7504281997680664,
+          "positiveRate": 0.5333333611488342
+        },
+        {
+          "bin": 8,
+          "count": 40,
+          "meanScore": 0.8597342371940613,
+          "positiveRate": 0.8500000238418579
+        },
+        {
+          "bin": 9,
+          "count": 1058,
+          "meanScore": 0.9952651262283325,
+          "positiveRate": 0.9914934039115906
+        }
+      ]
+    },
+    "brightness_plus_0.15": {
+      "n": 49152,
+      "positives": 1112,
+      "auroc": 0.999549844928387,
+      "averagePrecision": 0.9853266058506752,
+      "brier": 0.07647963613271713,
+      "bins": [
+        {
+          "bin": 0,
+          "count": 27172,
+          "meanScore": 0.04049094393849373,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 1,
+          "count": 7582,
+          "meanScore": 0.14218167960643768,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 2,
+          "count": 3860,
+          "meanScore": 0.24656754732131958,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 3,
+          "count": 2679,
+          "meanScore": 0.3483613431453705,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 4,
+          "count": 1898,
+          "meanScore": 0.44747394323349,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 5,
+          "count": 1534,
+          "meanScore": 0.5481557250022888,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 6,
+          "count": 1086,
+          "meanScore": 0.647158145904541,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 7,
+          "count": 820,
+          "meanScore": 0.7470903992652893,
+          "positiveRate": 0.0012195121962577105
+        },
+        {
+          "bin": 8,
+          "count": 568,
+          "meanScore": 0.8440249562263489,
+          "positiveRate": 0.0
+        },
+        {
+          "bin": 9,
+          "count": 1953,
+          "meanScore": 0.9906830787658691,
+          "positiveRate": 0.5688683986663818
+        }
+      ]
+    }
+  }
+}

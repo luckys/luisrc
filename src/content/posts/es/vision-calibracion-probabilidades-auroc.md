@@ -68,6 +68,10 @@ La gráfica de la derecha muestra el tamaño de los intervalos en escala logarí
 
 El agrupamiento también afecta a la lectura: los intervalos de igual anchura son una decisión del análisis. Otras particiones pueden revelar u ocultar patrones diferentes. En un estudio real sería útil revisar tamaños, incertidumbre, subgrupos y una distribución de puntuaciones, además del diagrama.
 
+<iframe src="/assets/visuals/visual-calibration-explorer/reliability-demo.html" title="Explorar los intervalos de calibración visual" loading="lazy" width="100%" height="1600" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de calibración](/assets/visuals/visual-calibration-explorer/reliability-demo.html) para cambiar de condición y consultar la puntuación media, la proporción positiva y el número de píxeles de cada intervalo. El visor lee el informe archivado del experimento: no vuelve a entrenar el modelo ni genera nuevas observaciones.
+
 ## Cómo se calculan los grupos
 
 El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/visual-calibration) conserva el informe, la gráfica y las pruebas. Esta es la parte que asigna cada puntuación a un grupo, incluyendo `1` en el último:
