@@ -75,14 +75,17 @@ Si se emplean los errores del test para cambiar el modelo o elegir hiperparámet
 
 El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/esc50-classifier) conserva el informe, los nombres de las clases, la matriz y el código, pero no distribuye las grabaciones. Consulta primero la licencia y las atribuciones del conjunto original. La documentación del laboratorio indica cómo descargar y verificar la revisión fijada y ejecutar el contenedor sin red.
 
-El núcleo del entrenamiento aplica la pérdida a las puntuaciones y las etiquetas de cada lote:
+En cada lote, el entrenamiento calcula la pérdida a partir de las puntuaciones y las etiquetas, obtiene los gradientes y actualiza los parámetros:
 
 ```python
+optimizer.zero_grad(set_to_none=True)
 logits = model(features)
 loss = F.cross_entropy(logits, labels)
 loss.backward()
 optimizer.step()
 ```
+
+La llamada a `zero_grad` limpia los gradientes del lote anterior antes de calcular los del siguiente. Sin ella, PyTorch los acumula: eso puede ser útil si se busca deliberadamente acumular varios lotes, pero cambiaría el entrenamiento descrito aquí.
 
 El informe recoge las semillas, las particiones, las fuentes excluidas, la configuración de características y el historial de entrenamiento. Las pruebas verifican la exclusión de una fuente compartida entre folds y la forma de la salida del modelo. El experimento conserva las dependencias de preprocesado en el repositorio de ejemplos; cambiar versiones o hardware puede cambiar las cifras.
 
