@@ -93,7 +93,7 @@ Desde `realtime-frontend/`, ejecuta `pnpm test:browser --grep Yjs`. No necesita 
 
 Abre una tercera pestaña e inserta C desconectada. Al sincronizar, las tres deben compartir una cadena con A, B y C una vez cada una. No fijes `ABC` como única salida correcta para operaciones concurrentes.
 
-Cerramos la serie con [audio WebRTC y liberación de recursos al colgar](/posts/webrtc-audio-ice-stun-turn).
+En la siguiente entrega veremos [cómo intercambiar diferencias con state vectors y qué ocurre con los borrados](/posts/yjs-state-vectors-diferencias-borrados). Después trataremos [audio WebRTC y liberación de recursos al colgar](/posts/webrtc-audio-ice-stun-turn).
 
 ## Referencias
 
