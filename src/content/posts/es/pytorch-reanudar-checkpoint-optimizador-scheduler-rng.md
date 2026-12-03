@@ -78,7 +78,7 @@ Ejecutamos un run continuo, otro que se detiene y guarda, y cuatro continuacione
 
 </div>
 
-<img src="/assets/interactive/pytorch-training/resume-errors.svg" alt="Máximo error final de parámetros respecto al entrenamiento continuo. La reanudación completa tiene error0; reiniciar momentum,orden o estado de entrenamiento produce desviaciones. Esto mide fidelidad,no calidad predictiva." width="380" height="350" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/pytorch-training/resume-errors.svg" alt="Máximo error final de parámetros respecto al entrenamiento continuo. La reanudación completa tiene error cero; reiniciar momentum, orden o estado de entrenamiento produce desviaciones. Esto mide fidelidad, no calidad predictiva." width="380" height="350" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/pytorch-training/resume-errors.svg).
 

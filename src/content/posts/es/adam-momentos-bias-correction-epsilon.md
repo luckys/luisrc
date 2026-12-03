@@ -69,7 +69,7 @@ El test con varios pasos detecta fallos en la persistencia de m/v, el contador o
 
 En seed 7, después de 640 updates, Adam con η=0,01 termina con validation BCE 0,020754; momentum con η=0,1 obtiene 0,004123. Los dos alcanzan accuracy 1 en ese split. Las otras dos seeds mantienen el mismo orden en estas configuraciones.
 
-<img src="/assets/interactive/training-dynamics/optimizer-curves.svg" alt="Curvas observadas de validation BCE para cuatro configuraciones y seed7. Momentum usa tasa0,1, Adam y AdamW0,01. Son640updates con muestras y orden idénticos; AdamW además aplica decay0,01." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/training-dynamics/optimizer-curves.svg" alt="Curvas observadas de BCE de validación para cuatro configuraciones y la semilla 7. Momentum usa tasa 0,1; Adam y AdamW, 0,01. Son 640 actualizaciones con las mismas muestras y orden. AdamW añade weight decay de 0,01." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/training-dynamics/optimizer-curves.svg).
 

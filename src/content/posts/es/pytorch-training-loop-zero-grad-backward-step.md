@@ -69,7 +69,7 @@ Pero esos batches se evaluaron con pesos diferentes: el modelo cambia después d
 
 Por eso recalculamos también train y validation con pesos fijos en cada checkpoint. La gráfica distingue esas tres series. Confundirlas puede hacer que dos implementaciones correctas parezcan registrar losses incompatibles.
 
-<img src="/assets/interactive/pytorch-training/training-curves.svg" alt="BCE de train a pesos fijos, validation y loss online durante el recorrido para seed7. Son540updates PyTorch reales; la loss online usa parámetros distintos entre batches y no equivale a la evaluación de checkpoint." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/pytorch-training/training-curves.svg" alt="BCE de entrenamiento con pesos fijos, validación y loss online durante el recorrido con semilla 7. Son 540 actualizaciones reales de PyTorch. La loss online usa parámetros distintos entre batches y no equivale a la evaluación de un checkpoint." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/pytorch-training/training-curves.svg).
 

@@ -70,7 +70,7 @@ La MLP tiene 256 muestras train, 128 validation y 17 parámetros. Manteniendo 80
 
 Los tres procesan 20 480 muestras contando repeticiones. El primer run cambia los pesos dieciséis veces por cada update del último. La tabla muestra el resultado de ese protocolo; no demuestra que batch 16 sea la mejor elección general.
 
-<img src="/assets/interactive/training-dynamics/batch-curves.svg" alt="Validation BCE por epoch para SGD con batch16,32 y256. Los tres recorren las mismas muestras, pero completan1280,640 y80 actualizaciones. No se comparan presupuestos de updates iguales." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/training-dynamics/batch-curves.svg" alt="BCE de validación por epoch para SGD con batches de 16, 32 y 256. Los tres recorren las mismas muestras, pero completan 1280, 640 y 80 actualizaciones, respectivamente. No se comparan presupuestos iguales de actualizaciones." width="380" height="425" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/training-dynamics/batch-curves.svg).
 

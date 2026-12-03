@@ -41,7 +41,7 @@ Son parámetros ilustrativos para el periodo de treinta días explicado antes. L
 
 Un **page** representa una condición para atención inmediata; un **ticket**, trabajo que puede organizarse con otra urgencia. Clasificar no demuestra que exista alguien disponible ni que la notificación haya llegado.
 
-<img src="/assets/visuals/service-objectives/SLO-ALERTS.svg" alt="Primero se verifica cobertura y volumen, después el burn rate de una hora y el de cinco minutos deben superar14.4; solo la combinación produce una condición candidata a page, acompañada de owner, evidencia y runbook." width="360" height="572" loading="lazy" style="width:100%;height:auto" />
+<img src="/assets/visuals/service-objectives/SLO-ALERTS.svg" alt="Primero se verifican la cobertura y el volumen. Después, el burn rate de una hora y el de cinco minutos deben superar 14,4. Solo la combinación produce una condición candidata a alerta, acompañada de responsable, evidencia y runbook." width="360" height="572" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar el diagrama](/assets/visuals/service-objectives/SLO-ALERTS.svg).
 

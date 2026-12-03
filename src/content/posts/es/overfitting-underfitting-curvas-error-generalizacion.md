@@ -57,13 +57,13 @@ En seed 7, el mejor checkpoint validation observado está en epoch 430, con MSE 
 
 [Ampliar la figura](/assets/visuals/generalization-stability/P100.svg).
 
-<img src="/assets/interactive/generalization-stability/overfit-curves.svg" alt="Train y validation MSE en modo eval para baseline seed7. Train termina más bajo que en el mejor checkpoint de validation,pero validation final empeora. Son2000updates reales,con monitorización cada10." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/generalization-stability/overfit-curves.svg" alt="MSE de entrenamiento y validación en modo eval para la baseline con semilla 7. La MSE de entrenamiento termina por debajo de la del mejor checkpoint de validación, mientras que la de validación empeora. Son 2000 actualizaciones, con medición cada 10." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/generalization-stability/overfit-curves.svg).
 
 Las otras dos inicializaciones muestran también menor error train al final y mayor error validation que en su mejor checkpoint observado. Publicar las tres evita apoyar la explicación únicamente en la curva más cómoda.
 
-<img src="/assets/interactive/generalization-stability/overfit-functions.svg" alt="Señal conocida,predicción final de baseline seed7 y24targets train. El punto alterado se marca en rojo. El dibujo usa observaciones archivadas yno utiliza la señal conocida para elegir el checkpoint." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/generalization-stability/overfit-functions.svg" alt="Señal conocida, predicción final de la baseline con semilla 7 y 24 valores objetivo de entrenamiento. El punto alterado se marca en rojo. Se usan observaciones archivadas; la señal conocida no se utiliza para elegir el checkpoint." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/generalization-stability/overfit-functions.svg).
 

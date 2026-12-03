@@ -63,7 +63,7 @@ Otro control optimiza `L(θ)=50θ²`, derivada 100θ. SGD con tasa 0,05 multipli
 
 Con la misma tasa y clipping de norma 1, los pasos quedan acotados, pero a los 40 updates la loss es 0,071158 y la trayectoria sigue oscilando. Con tasa 0,01 sin clipping, este problema cuadrático llega a cero.
 
-<img src="/assets/interactive/generalization-stability/clipping-curves.svg" alt="Trayectorias reales de la parábola50theta². El eje vertical muestra log10(1+MSE),incluyendo cero. Clipping limita el gradiente,pero la tasa inestable sigue oscilando;el control sinrecorte termina por guard." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/generalization-stability/clipping-curves.svg" alt="Trayectorias reales de la parábola 50 theta al cuadrado. El eje vertical muestra logaritmo en base diez de uno más MSE. Con clipping, la tasa inestable sigue oscilando; el control sin recorte se detiene por el límite declarado." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/generalization-stability/clipping-curves.svg).
 

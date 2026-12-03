@@ -58,7 +58,7 @@ Promediamos sobre esos 32 ajustes y sobre un grid fijo. Se comprueba que el erro
 
 El grado 1 obtiene bias² 0,422488 y variance 0,035295. El grado 5 obtiene 0,110526 y 0,229913. El grado 15 obtiene 0,268004 y 22,082475: aparecen predicciones muy sensibles, especialmente donde la muestra aporta poco apoyo.
 
-<img src="/assets/interactive/generalization-stability/bias-variance.svg" alt="Error contra la señal de32ajustes polinómicos por grado. Las barras apilan bias² yvariance del conjunto finito en escala lineal común. No es un estudio de las tres redes neuronales." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
+<img src="/assets/interactive/generalization-stability/bias-variance.svg" alt="Error respecto a la señal de 32 ajustes polinómicos por grado. Las barras apilan el sesgo al cuadrado y la varianza del conjunto finito en una escala lineal común. No es un estudio de las tres redes neuronales." width="380" height="440" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 [Ampliar la figura](/assets/interactive/generalization-stability/bias-variance.svg).
 
