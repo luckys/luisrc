@@ -85,8 +85,9 @@ La limpieza debe inventariar recursos asociados, no limitarse a ver una máquina
 Consulta el [adaptador HTTP](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/src/http.ts) y los [tests de adaptadores](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/adapters.test.mjs). Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` e instalar con pnpm:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations typecheck
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+node packages/aws-foundations/node_modules/typescript/bin/tsc --noEmit -p packages/aws-foundations/tsconfig.json
 ```
 
 ## Garantías y límites

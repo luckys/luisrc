@@ -81,9 +81,9 @@ Una función por petición puede multiplicar conexiones si cada ejecución abre 
 El [adaptador Lambda](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/src/catalogue.ts), los tests y la captura están en el monorepo. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git`:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 
 El informe etiqueta esas invocaciones `local_adapter_only_not_AWS` para que no se confundan con resultados de Lambda.

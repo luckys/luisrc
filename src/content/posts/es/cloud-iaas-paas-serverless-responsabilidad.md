@@ -66,10 +66,10 @@ El [laboratorio AWS foundations](https://github.com/luckys/luisrc-blog-examples/
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
-pnpm install --frozen-lockfile
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
-pnpm --dir packages/aws-foundations verify
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
+(cd packages/aws-foundations && node scripts/verify.mjs)
 ```
 
 `exercise` ejecuta HTTP loopback real y calcula los escenarios. `verify` revisa la captura y sus hashes sin llamar a AWS. La descarga explícita de tarifas usa catálogos públicos; no necesitas credenciales ni crear recursos facturables.

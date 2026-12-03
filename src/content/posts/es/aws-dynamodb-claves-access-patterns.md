@@ -83,8 +83,9 @@ El reader usado por ambos adaptadores devuelve un producto ficticio desde códig
 Los [contratos de consulta](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/src/contracts.ts) y el [diseño Lambda](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/designs/lambda.json) están en el monorepo. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y la instalación con pnpm:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 
 ## Garantías y límites

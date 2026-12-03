@@ -72,11 +72,11 @@ Los endpoints restringen caminos, pero no sustituyen la autorización. Sus polí
 
 ## Código completo y pruebas
 
-El [diseño de red](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/designs/ecs.json) y los [tests negativos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) están en el monorepo. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y `pnpm install --frozen-lockfile`:
+El [diseño de red](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/designs/ecs.json) y los [tests negativos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) están en el monorepo. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y `pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile`:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 
 El test retira `logs` y exige un error. Esa regresión demuestra que el preflight detecta una omisión; no que CloudWatch haya recibido logs.

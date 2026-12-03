@@ -75,8 +75,9 @@ La retención, el versionado y las políticas lifecycle también tienen coste. R
 La [función de keys](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/src/contracts.ts) y sus tests están en el laboratorio compartido. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y la instalación con pnpm:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 
 La captura conserva `tenants/tenant-a/documents/report-1.json`. Es una key calculada localmente: no se ha subido ese objeto ni firmado una URL.

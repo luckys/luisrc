@@ -129,10 +129,10 @@ La decisión razonable queda condicionada: si la carga encaja en el modelo de fu
 Consulta [fuentes y comandos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/README.md), [tarifas originales seleccionadas](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/pricing/catalogue-excerpts.json) y [captura](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/evidence/comparison.json). Tras `git clone https://github.com/luckys/luisrc-blog-examples.git`:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
-pnpm --dir packages/aws-foundations verify
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
+(cd packages/aws-foundations && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites

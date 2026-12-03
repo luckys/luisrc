@@ -113,9 +113,10 @@ Delegar hosts reduce una parte del trabajo. Quedan image y dependencias, permiso
 El [modelo de coste](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/src/costs.ts) y el diseño se prueban localmente. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` e instalar con pnpm:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
-pnpm --dir packages/aws-foundations verify
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
+(cd packages/aws-foundations && node scripts/verify.mjs)
 ```
 
 Los tests rechazan una shape no admitida y comprueban que aumentar tasks aumenta el compute. No ejecutan un scheduler de ECS.

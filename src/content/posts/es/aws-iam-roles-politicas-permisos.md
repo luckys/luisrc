@@ -66,11 +66,11 @@ Lambda también necesita un execution role para su código. El nombre parecido n
 
 ## Código completo y pruebas
 
-Los [tests de contratos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) aceptan el ARN concreto y rechazan un wildcard. Clona el repositorio con `git clone https://github.com/luckys/luisrc-blog-examples.git` e instala las dependencias con `pnpm install --frozen-lockfile`. Desde su raíz:
+Los [tests de contratos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) aceptan el ARN concreto y rechazan un wildcard. Clona el repositorio con `git clone https://github.com/luckys/luisrc-blog-examples.git` e instala las dependencias con `pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile`. Desde su raíz:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations typecheck
+node --test packages/aws-foundations/tests/*.test.mjs
+node packages/aws-foundations/node_modules/typescript/bin/tsc --noEmit -p packages/aws-foundations/tsconfig.json
 ```
 
 Esta prueba protege la política que generamos. Una validación posterior en una cuenta de pruebas debería cubrir tanto una lectura permitida como operaciones y recursos denegados. No hay resultados de esa prueba cloud en este laboratorio.

@@ -83,8 +83,9 @@ Una migración incompatible puede impedir que la versión anterior vuelva a func
 El [plan de operación](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/designs/rds-plan.json) declara qué queda por probar. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y la instalación con pnpm:
 
 ```bash
-pnpm --dir packages/aws-foundations test
-pnpm --dir packages/aws-foundations exercise
+pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 
 Los tests rechazan exposición pública y conservan `restoreVerified: false` incluso con una declaración optimista. Son pruebas de la política local, no del motor PostgreSQL ni del servicio RDS.
