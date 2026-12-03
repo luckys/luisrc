@@ -104,3 +104,4 @@ Conviene revisar también segmentos cortos, cambios rápidos, múltiples micróf
 
 - [pyannote.audio: pipeline de diarización](https://github.com/pyannote/pyannote-audio/blob/main/src/pyannote/audio/pipelines/speaker_diarization.py), para ver opciones de evaluación y componentes de un sistema real.
 - [Código, diálogo sintético y resultados](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audio-diarization).
+- [Cómo se mide la diarización](/posts/diarizacion-der-calcular-interpretar-errores), para calcular e interpretar la DER paso a paso.
