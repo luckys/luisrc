@@ -91,7 +91,7 @@ PCA puede ayudar a explorar, comprimir o eliminar redundancia lineal. No demuest
 
 Etiqueta los dos puntos del eje $z$ según su signo. Comprueba que su proyección 2D coincide y explica por qué no puedes reconstruir esa etiqueta solo con las coordenadas proyectadas. El criterio no es subir el porcentaje retenido, sino identificar qué información necesita la tarea.
 
-Seguimos con [cómo calcular el efecto de cambiar un parámetro](/posts/derivadas-gradientes-regla-cadena).
+En la siguiente entrega veremos [cómo la escala de las features cambia PCA](/posts/pca-escala-features-cambio-unidades). Después seguiremos con [cómo calcular el efecto de cambiar un parámetro](/posts/derivadas-gradientes-regla-cadena).
 
 ## Referencias
 
