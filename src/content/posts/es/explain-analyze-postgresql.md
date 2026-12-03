@@ -57,6 +57,25 @@ WHERE schemaname='db_perf' AND tablename='events';
 
 La primera consulta pide cien filas; la segunda pide todas. Guardamos también planes JSON reales en `results/benchmark.json`. No presentamos aquí un árbol con tiempos inventados: tu plan concreto depende del entorno y del estado de la tabla.
 
+## Una comparación medida, con sus condiciones
+
+El resultado archivado corresponde a PostgreSQL `18.4`, una tabla sintética de `100.000` filas y una consulta que devuelve `100` filas para `tenant_id = 42`. El script ejecutó un calentamiento y después tomó siete muestras por variante. La mediana utiliza el **Execution Time** informado por `EXPLAIN ANALYZE`, no la latencia HTTP de una aplicación:
+
+| Medida archivada | Sin índice en `tenant_id` | Con índice en `tenant_id` |
+| --- | ---: | ---: |
+| Mediana de siete ejecuciones | 5,211 ms | 0,729 ms |
+| Nodo superior del plan guardado | `Seq Scan` | `Bitmap Heap Scan` |
+| Filas emitidas por el nodo superior | 100 | 100 |
+| Bloques `shared hit` del nodo superior | 1.924 | 102 |
+
+En el plan sin índice se descartaron `99.900` filas por el filtro. En el plan con índice aparece un `Bitmap Index Scan` hijo que identifica candidatos y un `Bitmap Heap Scan` que accede a las filas correspondientes. Para esta distribución y esta consulta, el plan con índice evitó examinar la tabla completa y la mediana observada fue menor.
+
+La tabla de buffers describe **un plan guardado por variante**, no una mediana de bloques de las siete ejecuciones. Los valores del nodo superior incluyen el trabajo de sus hijos: no hay que sumar de nuevo los bloques del índice al total del padre. En esos planes los bloques `shared read` fueron cero; esto no permite concluir que el almacenamiento físico no haya intervenido en otras ejecuciones.
+
+El script también ejecutó un ensayo separado de `10.000` inserciones en dos tablas nuevas, una sin índice y otra con un índice sobre `id`. En una pasada por variante registró `1.608.241` y `2.268.901` bytes de WAL, respectivamente. Es una señal del trabajo adicional de escritura en **ese ensayo**, no una medición de amplificación física de disco ni una comparación de concurrencia. Las tablas de inserción no son la tabla consultada antes.
+
+Las dos variantes de lectura emiten el mismo número de filas en los planes; ese recuento por sí solo no verifica la igualdad de todos los valores devueltos. Para aceptar una optimización real hay que comprobar también los resultados, repetir con parámetros y carga representativos y medir los efectos sobre las escrituras importantes para el producto.
+
 ## Lee filas, loops y tiempo sin sumar lo mismo dos veces
 
 Una línea de plan puede mostrar `cost=inicio..total`, `rows` y `width`. El coste es una estimación en unidades del modelo, **no milisegundos**. `rows` estima cuántas filas emitirá ese nodo, no siempre cuántas examinará.
