@@ -81,8 +81,8 @@ Una inicialización que tarda diez segundos de forma habitual y otra que oscila 
 Compara el [Pod protegido](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/slow-start-pod.json) con el [caso sin startup](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/no-startup-pod.json) en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 Las fases `startup_protected` y `startup_missing_probe` conservan el estado HTTP y los contadores que permiten contrastarlos. El visor no necesita volver a arrancar esos Pods.

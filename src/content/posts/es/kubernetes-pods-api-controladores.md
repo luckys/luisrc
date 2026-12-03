@@ -83,10 +83,9 @@ Un namespace no establece automáticamente todas las reglas de acceso o comunica
 El [laboratorio Kubernetes workloads](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/README.md) vive en el [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples.git):
 
 ```bash
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --dir packages/kubernetes-workloads test
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node --test tests/*.test.mjs)
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 Requiere Docker Linux capaz de ejecutar K3s privilegiado. El script crea un clúster efímero, ejecuta experimentos y elimina sus recursos propios. `verify` revisa la captura sin volver a iniciar Kubernetes. Las versiones y digests están fijados en el proyecto.

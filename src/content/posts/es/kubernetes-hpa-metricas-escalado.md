@@ -132,9 +132,9 @@ La estabilización reduce reacciones a señales breves, pero introduce una compe
 Consulta el [HPA](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/hpa.json), el [harness y carga](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/scripts/exercise.mjs) y las muestras en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
-pnpm --dir packages/kubernetes-workloads render
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
+(cd packages/kubernetes-workloads && node render-results.mjs)
 ```
 
 ## Garantías y límites

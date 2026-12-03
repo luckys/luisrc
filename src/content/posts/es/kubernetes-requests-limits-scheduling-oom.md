@@ -95,8 +95,8 @@ Esta prueba no mide throttling CPU ni hace ingeniería de capacidad de producci�
 Consulta el [Pod no planificable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/unschedulable-pod.json) y el [Pod de memoria](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/oom-pod.json) en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites

@@ -83,9 +83,9 @@ En nuestra API un fallo de configuración normal puede dejar readiness en `503` 
 Consulta la [API de fallos controlados](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/app/server.mjs) y el [Deployment](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/deployment.json) en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads test
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node --test tests/*.test.mjs)
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 La fase `liveness_restarted` conserva el antes y después. Los tests rápidos distinguen readiness fallida de liveness fallida; el recorrido Kubernetes comprueba su efecto real.

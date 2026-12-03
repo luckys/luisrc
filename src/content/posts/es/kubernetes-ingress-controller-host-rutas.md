@@ -101,9 +101,9 @@ Elegimos Traefik por la distribución fijada del laboratorio y probamos su compo
 El [Ingress completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/ingress.json) y el [cliente HTTP](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/scripts/request.mjs) están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads test
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node --test tests/*.test.mjs)
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites

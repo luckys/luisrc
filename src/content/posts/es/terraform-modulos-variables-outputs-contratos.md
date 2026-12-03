@@ -92,9 +92,9 @@ Mover recursos ya gestionados a un módulo también cambia sus direcciones. Hay 
 El [root module](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/terraform/main.tf) y el [módulo del catálogo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/terraform/modules/catalogue/main.tf) están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/declarative-infrastructure test
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node --test tests/*.test.mjs)
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 El recorrido inicializa el módulo local, valida HCL y opera sus objetos con un provider real. No sustituye esa integración por un test que solo busque nombres de variables en un archivo.

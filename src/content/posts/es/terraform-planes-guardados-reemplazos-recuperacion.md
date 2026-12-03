@@ -89,9 +89,9 @@ El visor permite seguir las fases reales, sus planes y las respuestas HTTP. Una 
 Las [fuentes y comandos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/README.md) y el [harness](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/scripts/exercise.mjs) están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/declarative-infrastructure test
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node --test tests/*.test.mjs)
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites

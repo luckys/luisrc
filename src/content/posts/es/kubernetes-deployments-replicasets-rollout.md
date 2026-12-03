@@ -80,8 +80,8 @@ Conservar historial tampoco evita que una image desaparezca del registry o que f
 Consulta el [Deployment](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/deployment.json) y el [Dockerfile de ambas versiones](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/Dockerfile) en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 Las fases separan sustitución del Pod, publicación de `v2` y vuelta a `v1`. El runner no utiliza un clúster externo ni un artefacto que dependa de credenciales de registry.

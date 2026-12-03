@@ -88,8 +88,8 @@ Tampoco promete un reparto exactamente uniforme por petición. Conexiones reutil
 El [Service](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/service.json), el [Pod cliente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/client-pod.json) y el harness están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 La captura `service_dns` incluye nombre consultado, dirección resuelta, ClusterIP, HTTP y endpoints. Las direcciones pertenecen a un clúster efímero ya eliminado; el visor no se conecta a ellas.

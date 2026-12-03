@@ -83,8 +83,8 @@ La comparación con liveness será especialmente útil: una instancia no prepara
 El [manifiesto de API](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/deployment.json) y el [runner de transiciones](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/scripts/exercise.mjs) están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 Busca `readiness_removed_endpoint` y `readiness_recovered`: cada fase conserva sus datos propios. El visor indica «No capturado» cuando una fase no contiene una observación HTTP.

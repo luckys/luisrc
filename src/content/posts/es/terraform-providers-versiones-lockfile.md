@@ -91,8 +91,8 @@ Una versión fijada puede reproducir un defecto. Si una API remota cambia, la co
 El [lockfile y configuración](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/terraform/versions.tf) y [las herramientas fijadas](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/tools.json) están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 `exercise` inicializa el provider y opera contra K3s real. `verify` contrasta la captura y fuentes archivadas sin volver a consultar el registro o iniciar Docker.

@@ -85,8 +85,8 @@ Para un incidente real anotaría objeto, campo, motivo, autor y seguimiento de l
 El [harness de drift](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/scripts/exercise.mjs) y el [resumen de planes](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/scripts/plan.mjs) viven en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 El visor del [último artículo de esta ruta](/posts/terraform-planes-guardados-reemplazos-recuperacion) permite seleccionar las fases y comparar las acciones propuestas con el mensaje HTTP archivado. No vuelve a ejecutar patch o apply desde el navegador.

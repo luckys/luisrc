@@ -87,10 +87,9 @@ Esta diferencia explica por qué utilizar ambas herramientas no es duplicar nece
 Clona el [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples.git). Las [fuentes del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/README.md) explican los requisitos y la limpieza:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm --dir packages/declarative-infrastructure test
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node --test tests/*.test.mjs)
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 Necesitas Docker con soporte para el container privilegiado de K3s y acceso inicial a images y provider. Terraform y kubectl se ejecutan en containers; no se instalan binarios en el host. El harness crea un clúster propio, aplica y destruye su namespace y elimina ese clúster. No apunta a tu kubeconfig habitual.

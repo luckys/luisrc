@@ -111,8 +111,8 @@ No hemos comprobado cifrado en reposo, auditoría del API o un gestor externo. E
 El [Role](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/reader-role.json), el [binding](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kubernetes-workloads/manifests/reader-binding.json) y la fixture están en el [repositorio](https://github.com/luckys/luisrc-blog-examples.git).
 
 ```bash
-pnpm --dir packages/kubernetes-workloads exercise
-pnpm --dir packages/kubernetes-workloads verify
+(cd packages/kubernetes-workloads && node scripts/exercise.mjs)
+(cd packages/kubernetes-workloads && node scripts/verify.mjs)
 ```
 
 La fase `rbac_and_secret` conserva resultados de permiso, identidad y decodificación, sin publicar el contenido del Secret o tokens.

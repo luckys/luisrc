@@ -79,9 +79,9 @@ Un procedimiento de recuperación real necesita separar infraestructura, datos, 
 El [harness](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/declarative-infrastructure/scripts/exercise.mjs) contiene las comprobaciones del plan y state. Clona el [repositorio](https://github.com/luckys/luisrc-blog-examples.git) e instala sus dependencias con pnpm:
 
 ```bash
-pnpm --dir packages/declarative-infrastructure test
-pnpm --dir packages/declarative-infrastructure exercise
-pnpm --dir packages/declarative-infrastructure verify
+(cd packages/declarative-infrastructure && node --test tests/*.test.mjs)
+(cd packages/declarative-infrastructure && node scripts/exercise.mjs)
+(cd packages/declarative-infrastructure && node scripts/verify.mjs)
 ```
 
 La carpeta `.artifacts` conserva diagnósticos privados ignorados. El kubeconfig de la ejecución correcta se elimina tras destruir el clúster. No introduzcas credenciales reales para repetir este ejemplo.
