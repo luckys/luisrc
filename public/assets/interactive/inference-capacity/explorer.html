@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorador de capacidad de inferencia</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0} h2{font-size:1.2rem;margin:.2rem 0} label{display:block;font-weight:600;margin:.8rem 0 .4rem} select{max-width:100%;font:inherit;background:#25334a;color:white;padding:.45rem;border:1px solid #a8bbd4;border-radius:.35rem} svg{width:100%;height:auto;display:block;margin-top:1rem;background:#1e293b} .result{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem} p{margin:.65rem 0}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>¿Qué ocurre si el escalado tarda más?</h2>
+<p>En esta simulación el pico comienza en el segundo 60. Se pasa de dos a cuatro workers después del retraso elegido y se vuelve a dos en el segundo 150.</p>
+<label for="delay">Retraso desde el inicio del pico</label>
+<select id="delay"><option value="0">0 segundos</option><option value="15">15 segundos</option><option value="30" selected>30 segundos</option><option value="45">45 segundos</option><option value="60">60 segundos</option><option value="90">90 segundos: sin tiempo extra activo</option></select>
+<svg viewBox="0 0 360 170" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Solicitudes en cola por segundo</title><desc id="graph-desc">La altura muestra las solicitudes pendientes al final de cada intervalo. El máximo de la cola es 1.000.</desc><line x1="30" y1="15" x2="30" y2="140" stroke="#94a3b8"/><line x1="30" y1="140" x2="350" y2="140" stroke="#94a3b8"/><text x="3" y="20" fill="#fff" font-size="10">1000</text><text x="16" y="140" fill="#fff" font-size="10">0</text><text x="30" y="158" fill="#fff" font-size="10">0 s</text><text x="300" y="158" fill="#fff" font-size="10">180 s</text><polyline id="line" fill="none" stroke="#4ade80" stroke-width="3" points=""/></svg>
+<div class="result" id="result" role="status" aria-live="polite"></div>
+<p>Los trabajadores adicionales son una hipótesis programada, no un autoscaler real. No se calcula la latencia de cada solicitud ni se modelan las llegadas dentro de cada segundo.</p>
+<script type="module">
+import {simulate} from './explorer.mjs';
+const select=document.querySelector('#delay'), output=document.querySelector('#result');
+const number=n=>new Intl.NumberFormat('es-ES').format(n);
+function update(){
+ const r=simulate(Number(select.value));
+ document.querySelector('#line').setAttribute('points',r.rows.map(row=>`${30+(row.second/179)*320},${140-(row.queue/1000)*125}`).join(' '));
+ output.textContent=`Recibidas: ${number(r.arrivals)} · Completadas: ${number(r.completed)} · Rechazadas: ${number(r.rejected)} · Pendientes: ${number(r.remaining)} · Máximo en cola: ${number(Math.max(...r.rows.map(row=>row.queue)))} · Tiempo de workers: ${number(r.workerSeconds)} segundos.`;
+}
+select.addEventListener('change',update);update();
+</script></body></html>

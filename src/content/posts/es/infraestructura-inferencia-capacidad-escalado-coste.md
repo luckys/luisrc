@@ -93,6 +93,12 @@ Este orden es una simplificación por intervalos: no representa el instante de l
 
 Durante los primeros 30 segundos del pico solo hay capacidad para 100/s. La cola crece hasta su límite y después se rechaza el exceso. Cuando llegan los cuatro workers, su capacidad nominal iguala las 200 llegadas por segundo: la cola deja de crecer, pero tampoco se vacía. Una vez termina el pico, la capacidad sobrante permite procesarla.
 
+Puedes cambiar el retraso con el que llegan los dos workers adicionales y comparar la cola y los rechazos. La retirada vuelve a producirse en el segundo 150; las demás hipótesis son las mismas que en la tabla. El visor no simula un autoscaler ni calcula la latencia individual de las solicitudes.
+
+<iframe src="/assets/interactive/inference-capacity/explorer.html" title="Simulación interactiva de cola y retraso del escalado" loading="lazy" style="width:100%;height:900px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir la simulación en una pestaña](/assets/interactive/inference-capacity/explorer.html).
+
 ## Coste por predicción: incluye lo que realmente pagas
 
 Si suponemos **2 USD por worker-hora**, únicamente como precio de ejemplo, los 480 segundos acumulados cuestan unos **0,267 USD**. Divididos entre 17.200 predicciones completadas dan aproximadamente **0,0000155 USD por predicción**, o **0,0155 USD por cada 1.000**.
