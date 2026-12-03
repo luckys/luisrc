@@ -101,7 +101,7 @@ El ejemplo aplica probabilidades discretas a una población ficticia y conocida.
 
 Cambia el prior del 1 % al 20 %, manteniendo sensibilidad 90 % y falsas alertas 5 %. El resultado debe ser $0.18/(0.18+0.04)$, aproximadamente 81,82 %. Explica qué supuesto has mantenido y por qué habría que verificarlo al cambiar de población real.
 
-Seguimos con [las distribuciones que describen resultados y sus resúmenes](/posts/distribuciones-media-percentiles-latencia).
+En la siguiente entrega veremos [por qué dos alertas no siempre son pruebas independientes](/posts/bayes-dos-alertas-independencia-condicional). Después seguiremos con [distribuciones y resúmenes](/posts/distribuciones-media-percentiles-latencia).
 
 ## Referencias
 

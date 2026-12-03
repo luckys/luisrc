@@ -1,0 +1,5 @@
+:root { font-family: system-ui, sans-serif; line-height: 1.5; color: #17233a; background: #f4f6fb; }
+main { max-width: 46rem; margin: auto; padding: 1.5rem; } label { display: block; font-weight: 700; }
+input { width: min(80%, 24rem); } svg { display: block; width: min(100%, 600px); border: 1px solid #71809c; background: white; }
+#spam { fill: #1658ad; } #legitimate { fill: #64748b; }
+:focus-visible { outline: 3px solid #005ecc; outline-offset: 3px; }
