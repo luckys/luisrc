@@ -57,6 +57,10 @@ precision interpolada:       1             2/3
 
 El dibujo es esquemático: en `0,5` se conserva la mejor precision disponible, que es `1`. La interpolación no significa que el detector produzca una nueva predicción con ese valor; es una regla para resumir la curva.
 
+<iframe src="/assets/visuals/detection-ap-demo/detection-ap-demo.html" title="Explorar average precision en detección" loading="lazy" width="100%" height="1250" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de AP](/assets/visuals/detection-ap-demo/detection-ap-demo.html) para comparar los puntos observados con los 101 niveles interpolados. Si filtras la predicción que encuentra el segundo objeto, los niveles de recall superiores a 0,5 reciben precision cero en este cálculo. La demo usa las funciones del laboratorio y cajas sintéticas; no implementa COCO completo.
+
 ## Un AP ilustrativo con 101 niveles
 
 Evaluamos la precision interpolada en `0`, `0,01`, `0,02`, …, `1,00` y calculamos la media. En este caso hay 51 niveles desde `0` hasta `0,50`, y 50 desde `0,51` hasta `1,00`:
