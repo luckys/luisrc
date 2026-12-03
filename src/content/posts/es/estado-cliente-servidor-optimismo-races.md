@@ -108,7 +108,7 @@ Desde `realtime-frontend/`, ejecuta `pnpm test` y `pnpm test:browser --grep "opt
 
 Amplía el test de búsqueda con tres peticiones que terminan en orden inverso. Solo la tercera debe publicar resultados. Después desmonta el componente antes de resolverlas: ninguna debería volver a escribir en su vista.
 
-Cuando el comportamiento es correcto, podemos [medir qué parte de la interacción sigue siendo lenta](/posts/rendimiento-frontend-medir-antes-optimizar).
+En la siguiente entrega veremos [qué ocurre cuando hay varias actualizaciones optimistas pendientes](/posts/actualizaciones-optimistas-concurrentes-respuestas). Después podremos [medir qué parte de la interacción sigue siendo lenta](/posts/rendimiento-frontend-medir-antes-optimizar).
 
 ## Referencias
 

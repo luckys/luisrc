@@ -1,0 +1,4 @@
+:root { font-family: system-ui, sans-serif; line-height: 1.5; color: #17233a; background: #f4f6fb; }
+main { max-width: 42rem; margin: auto; padding: 1.5rem; } label { display: block; font-weight: 700; }
+select, button { font: inherit; margin-block: .5rem; padding: .5rem; } section { background: white; border: 1px solid #71809c; border-radius: .5rem; padding: 1rem; }
+dt { font-weight: 700; } dd { margin: 0 0 .7rem; } :focus-visible { outline: 3px solid #005ecc; outline-offset: 3px; }

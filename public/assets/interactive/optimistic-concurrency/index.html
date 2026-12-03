@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dos cambios optimistas</title><link rel="stylesheet" href="styles.css"></head>
+<body><main><h1>Dos incrementos optimistas</h1><p>Simulación local: el servidor aplicó A y después B. Elige el orden en que llegan las respuestas.</p>
+<label for="order">Orden de respuestas</label><select id="order"><option value="latest">Primero B (versión 2)</option><option value="oldest">Primero A (versión 1)</option></select>
+<div><button id="next" type="button">Siguiente paso</button> <button id="reset" type="button">Reiniciar</button></div>
+<section aria-labelledby="state-title"><h2 id="state-title">Estado de la interfaz</h2><p id="status" role="status">Sin operaciones pendientes.</p><dl><dt>Valor confirmado</dt><dd id="confirmed">0</dd><dt>Versión confirmada</dt><dd id="version">0</dd><dt>Operaciones pendientes</dt><dd id="pending">Ninguna</dd><dt>Valor visible</dt><dd id="visible">0</dd></dl></section>
+<p>Las respuestas incluyen los identificadores aplicados. El ejemplo no usa red ni guarda datos.</p></main><script type="module" src="app.mjs"></script></body></html>
