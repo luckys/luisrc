@@ -41,6 +41,8 @@ El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packag
 
 Ambos generan exactamente la misma tabla visible. Solo sabemos que la media completa cambia porque **nosotros inventamos los valores ocultos**. En un fichero real no podemos consultar esa columna secreta.
 
+<iframe src="/assets/visuals/missing-data-sensitivity/" title="Explorar escenarios de datos ausentes" loading="lazy" width="100%" height="960" style="border:0;border-radius:12px"></iframe>
+
 [Abre el gráfico interactivo](/assets/visuals/missing-data-sensitivity/) y cambia el valor que suponemos para las seis respuestas ausentes. La media observada permanece fija, mientras que la media completa simulada cambia. No estamos estimando el valor real de esas respuestas: estamos explorando cómo afectarían diferentes hipótesis a la conclusión.
 
 ## Completar la tabla no recupera automáticamente las respuestas

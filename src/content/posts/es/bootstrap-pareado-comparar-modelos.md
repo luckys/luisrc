@@ -67,6 +67,8 @@ En el esquema independiente elegimos cuatro índices para A y, por separado, otr
 
 En este ejemplo aparecen diferencias negativas que no existían al remuestrear las parejas. Por ejemplo, podríamos seleccionar para A cuatro veces un caso sin error y para B cuatro veces el caso con error. No es una réplica de cuatro parejas observadas: mezcla resultados de casos distintos.
 
+<iframe src="/assets/visuals/paired-bootstrap-models/" title="Comparar distribuciones bootstrap" loading="lazy" width="100%" height="1320" style="border:0;border-radius:12px"></iframe>
+
 [Abre el gráfico interactivo](/assets/visuals/paired-bootstrap-models/) para comparar las distribuciones exactas. Las barras expresan la proporción dentro de cada esquema; la tabla también muestra los recuentos.
 
 Cuando los datos proceden realmente de muestras independientes, remuestrearlas por separado puede ser apropiado. Aquí comparamos modelos **sobre los mismos casos**, de modo que el remuestreo pareado respeta esa estructura. La [documentación de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html) describe cómo `paired=True` utiliza los mismos índices para las muestras.

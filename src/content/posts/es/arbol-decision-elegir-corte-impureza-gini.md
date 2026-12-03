@@ -86,6 +86,8 @@ Nuestro laboratorio desempata eligiendo el umbral menor, considerando iguales di
 
 Si exigimos un mínimo de **cuatro muestras por hoja**, los cortes 3,5 y 5,5 dejan de ser válidos: uno de sus lados tendría solo tres. Con estas ocho observaciones, 4,5 es el único corte posible que respeta la condición.
 
+<iframe src="/assets/visuals/tree-gini-splits/" title="Comparar cortes de un árbol de decisión" loading="lazy" width="100%" height="1050" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/tree-gini-splits/) y cambia el mínimo de muestras. La tabla muestra todos los cortes válidos, sus tamaños y su ganancia. Si dos cortes empatan, el visor indica ambos y señala cuál escoge el laboratorio.
 
 Limitar el tamaño de las hojas puede evitar divisiones basadas en muy pocos casos. No garantiza por sí solo un árbol que generalice bien: también reduce las divisiones posibles y puede impedir que el modelo represente una relación útil. Para decidirlo necesitamos una partición de validación apropiada.

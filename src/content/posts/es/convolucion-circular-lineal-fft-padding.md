@@ -57,6 +57,8 @@ Salida circular de 4:        5  3  5  7
 
 El 4 del índice 4 se suma al 1 del índice 0: **1 + 4 = 5**. No hemos descubierto una muestra nueva en el inicio; son dos contribuciones que ocupan la misma posición circular. La convolución circular puede ser justo la operación deseada, pero aquí buscamos la salida lineal completa.
 
+<iframe src="/assets/visuals/fft-linear-convolution/" title="Explorar convolución lineal y circular" loading="lazy" width="100%" height="780" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/fft-linear-convolution/) y cambia entre cuatro y ocho puntos. La tabla calcula la convolución circular directamente, sin FFT, para hacer visible el comportamiento; el laboratorio Python comprueba esos mismos valores con la transformada.
 
 ## Añadir espacio antes de transformar

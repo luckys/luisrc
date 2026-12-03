@@ -67,6 +67,8 @@ Ahora comparemos las pendientes de la misma recta: $2$ por kilómetro y $0,002$ 
 
 La última fila no es una corrección que necesariamente produzca el mejor modelo: es **otro problema de penalización**, aplicado a una representación con otra escala. Elegir la intensidad requiere validación adecuada a la tarea.
 
+<iframe src="/assets/visuals/ridge-units/" title="Comparar regresión Ridge con distintas unidades" loading="lazy" width="100%" height="850" style="border:0;border-radius:12px"></iframe>
+
 [Abre la gráfica interactiva](/assets/visuals/ridge-units/) para cambiar $\lambda$ y comparar las tres predicciones. Son datos sintéticos; las barras no representan precisión ni resultados de producción.
 
 ## Una solución: estandarizar con train

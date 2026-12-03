@@ -62,6 +62,8 @@ Aquí $n_c$ es el número de ejemplos de la categoría y $\alpha$ controla cuán
 
 Los valores ya no son 1 y 0, pero siguen dependiendo de la etiqueta de esa misma fila. El suavizado reduce el efecto en este ejemplo; no convierte una codificación global en una representación libre de esa fuga. Además, aquí la media global también se ha aprendido del mismo conjunto.
 
+<iframe src="/assets/visuals/target-encoding-crossfit/" title="Comparar target encoding global y out-of-fold" loading="lazy" width="100%" height="1080" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/target-encoding-crossfit/) y cambia $\alpha$. Verás los valores que produce el ajuste global y los que obtenemos con el procedimiento siguiente. Es una comparación de características, no una medición de precisión de un modelo.
 
 ## Cross-fitting: codificar cada fila con otras filas

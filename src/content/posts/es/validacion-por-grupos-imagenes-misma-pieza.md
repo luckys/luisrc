@@ -65,6 +65,8 @@ Train contiene dos ceros y dos unos, así que nuestra regla de desempate fija la
 
 Las dos evaluaciones usan cuatro imágenes de train y cuatro de validation, pero responden a preguntas distintas. La segunda se parece más a la llegada de piezas nunca vistas. El resultado depende del pequeño conjunto y del clasificador construido para la demostración; no demuestra que la diferencia entre ambos protocolos sea siempre de cincuenta puntos.
 
+<iframe src="/assets/visuals/grouped-validation/" title="Comparar particiones por imágenes y por pieza" loading="lazy" width="100%" height="1000" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/grouped-validation/) para alternar las particiones y comprobar las imágenes, etiquetas y predicciones de cada caso.
 
 ## Elegir el grupo depende del despliegue

@@ -82,6 +82,8 @@ Su distancia media a los demás puntos de B es $(6+7+8)/3=7$. La distancia media
 
 La media baja, pero sigue siendo positiva pese al caso negativo. En un conjunto grande, además de la media, conviene examinar la distribución de puntuaciones, los tamaños de grupo y ejemplos concretos con valores bajos.
 
+<iframe src="/assets/visuals/silhouette-explained/" title="Explorar silhouette por observación" loading="lazy" width="100%" height="1000" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/silhouette-explained/) para cambiar la asignación del punto 2 y comparar $a$, $b$ y silhouette en las seis filas. El visor evalúa dos particiones ya definidas; no ejecuta un algoritmo que las descubra.
 
 ## Cuándo no basta con mirar el número

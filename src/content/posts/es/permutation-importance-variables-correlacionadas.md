@@ -76,6 +76,8 @@ Apliquemos la **misma permutación de filas a las tres columnas a la vez**. La f
 
 La prueba conjunta conserva la relación entre las tres columnas, pero rompe su asociación con las etiquetas. Mide la dependencia del modelo respecto a **ese bloque bajo esta permutación**, no la suma de las importancias individuales ni el efecto de eliminar las columnas y reentrenar.
 
+<iframe src="/assets/visuals/permutation-redundancy/" title="Explorar la importancia por permutación" loading="lazy" width="100%" height="1020" style="border:0;border-radius:12px"></iframe>
+
 [Abre el visor interactivo](/assets/visuals/permutation-redundancy/) y selecciona una, dos o tres columnas. Todas las seleccionadas utilizan el mismo intercambio de filas. La tabla muestra los valores resultantes y las predicciones, para que puedas comprobar qué está cambiando.
 
 ## La perturbación también cambia el contexto

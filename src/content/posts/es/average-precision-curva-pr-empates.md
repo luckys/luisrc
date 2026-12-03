@@ -67,6 +67,8 @@ Podemos representar cada par `(recall, precision)` en una gráfica. Para el áre
 
 Añadiendo el extremo convencional **(recall 0, precision 1)**, el área trapezoidal de nuestros puntos es aproximadamente **0,7111**, distinta de la AP **0,7556**. Las líneas verticales no aportan área porque no cambian recall.
 
+<iframe src="/assets/visuals/average-precision-ranking/" title="Comparar average precision y área trapezoidal" loading="lazy" width="100%" height="1200" style="border:0;border-radius:12px"></iframe>
+
 [Abre la gráfica interactiva](/assets/visuals/average-precision-ranking/) para ver ambas líneas y sus valores. Cambia el ranking para mover un positivo de la tercera a la segunda posición: la AP pasa aproximadamente a **0,8667**. Las etiquetas y scores son sintéticos; no hemos elegido un umbral de operación.
 
 La diferencia entre métodos depende de los puntos y de las convenciones empleadas; no debemos suponer que una cifra llamada «PR-AUC» representa siempre el mismo cálculo. La [documentación de scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html) define su AP como suma no interpolada y la distingue de la integración trapezoidal.
