@@ -89,9 +89,9 @@ cd luisrc-blog-examples/packages/realtime-frontend
 
 ## Garantías y límites
 
-[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/media.ts). Desde `realtime-frontend/`: `pnpm test:browser --grep WebRTC`.
+[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/media.ts). Desde `realtime-frontend/`: `pnpm --ignore-workspace exec playwright test --grep WebRTC`.
 
-Se prueban transporte local de audio sintético y cierre de llamada. No se prueban STUN, TURN, redes remotas, calidad perceptiva o latencia extremo a extremo. No es un servicio de llamadas listo para publicar. La siguiente entrega amplía el experimento a [dos pestañas y una medida de ida y vuelta](/posts/webrtc-dos-pestanas-audio-rtt).
+Se prueban transporte local de audio sintético y cierre de llamada. No se prueban STUN, TURN, redes remotas, calidad perceptiva o latencia extremo a extremo. No es un servicio de llamadas listo para publicar. La siguiente entrega profundiza en [la captura que llega después de colgar](/posts/webrtc-cancelar-permiso-microfono-captura-tardia). Después ampliaremos el experimento a [dos pestañas y una medida de ida y vuelta](/posts/webrtc-dos-pestanas-audio-rtt).
 
 ## Ejercicio: conceder permiso después de colgar
 
