@@ -57,6 +57,10 @@ Con un umbral de IoU de `0,5`, aplicamos NMS **por clase**:
 
 El resultado es **A, C y D**. Con NMS que ignore clases, D podría suprimirse también. La elección depende de si dos categorías pueden referirse al mismo lugar y del comportamiento que esperamos de la aplicación.
 
+<iframe src="/assets/visuals/nms-demo/nms-demo.html" title="Explorar la supresión no máxima por clase" loading="lazy" width="100%" height="1150" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de NMS](/assets/visuals/nms-demo/nms-demo.html) y mueve el umbral. Con 0,5 se suprime B; al llegar a 0,6 se conserva porque el IoU ya no es mayor que el umbral. D sigue en otra clase. La tabla indica el estado sin depender del color; las cajas son datos sintéticos, no predicciones de un detector real.
+
 La implementación que usaremos descarta cuando `IoU > umbral`. Si el valor es exactamente igual al umbral, conserva la caja. Esta es también la convención documentada para [`torchvision.ops.nms`](https://docs.pytorch.org/vision/stable/generated/torchvision.ops.nms.html); otras herramientas deben comprobarse por separado.
 
 ## Código: una implementación pequeña por clase
