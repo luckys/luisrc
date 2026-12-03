@@ -58,6 +58,10 @@ La igualdad se cumple para índices enteros `n`. Las dos curvas continuas son di
 
 En este caso el alias está a `8.000 - 7.000 = 1.000 Hz`. Para otras frecuencias pueden producirse más pliegues alrededor de múltiplos de la frecuencia de muestreo; restar una sola vez no es una regla general para cualquier valor.
 
+<iframe src="/assets/visuals/alias-demo/alias-demo.html" title="Explorar muestras y aliasing" loading="lazy" width="100%" height="1500" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor de aliasing](/assets/visuals/alias-demo/alias-demo.html) para comparar varias frecuencias con la misma tasa de muestreo de 8 kHz. La tabla conserva los valores de las muestras y la gráfica muestra las dos ondas ideales. En 4 kHz, la fase cero elegida hace que todas las muestras sean cero, salvo el redondeo numérico; otras fases pueden producir muestras distintas. El visor no reproduce sonido ni aplica un filtro antialiasing.
+
 ## Escucha los tres tonos
 
 Los siguientes archivos duran un segundo y se han generado sin grabaciones externas. Empieza con el volumen bajo: el tono de 7 kHz es agudo y su percepción depende de los auriculares y de la audición de cada persona. Cada archivo tiene una entrada y una salida suavizadas para reducir clics en los extremos.
