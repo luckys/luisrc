@@ -130,9 +130,9 @@ cd luisrc-blog-examples
 El [índice del artículo](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/docker-compose/README.md) reúne Compose, API y ejercicio. Tras la instalación del README:
 
 ```bash
-pnpm --filter @luisrc-examples/container-environments test
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+node --test packages/container-environments/tests/*.test.mjs
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites

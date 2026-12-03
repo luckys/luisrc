@@ -1,17 +1,17 @@
 {
-  "capturedAt": "2026-10-26T09:34:22.703Z",
+  "capturedAt": "2026-12-03T07:15:37.991Z",
   "kind": "local_docker_observation",
   "events": [
     {
       "seq": 1,
       "id": "built",
       "kind": "observed",
-      "at": "2026-10-26T09:33:47.467Z",
-      "elapsedMs": 35022.871073,
+      "at": "2026-12-03T07:15:01.360Z",
+      "elapsedMs": 45075.424442,
       "facts": {
-        "runtimeImage": "sha256:2f6eab169d502cf35f8b5b4bd351ac63f9ea050d19e70ce6986b1663c2747c81",
-        "runtimeBytes": 344513982,
-        "buildBytes": 797659553,
+        "runtimeImage": "sha256:8ffaf62136172e2d980660338f92754ac676afe0725ee82669cf991691319146",
+        "runtimeBytes": 344513980,
+        "buildBytes": 845251963,
         "sourceChangeInstallCached": true,
         "contextExperiment": "temporary_copy_with_comment_change",
         "runtimeUser": "node"
@@ -21,14 +21,14 @@
       "seq": 2,
       "id": "fresh_setup",
       "kind": "observed",
-      "at": "2026-10-26T09:33:55.258Z",
-      "elapsedMs": 42812.850342000005,
+      "at": "2026-12-03T07:15:09.898Z",
+      "elapsedMs": 53612.428346,
       "facts": {
         "rows": 0,
         "topology": {
           "api": {
-            "id": "a8aa023495d928514312b190c3fc14aa1380e641c01c356f0d46defc386ec079",
-            "image": "sha256:2f6eab169d502cf35f8b5b4bd351ac63f9ea050d19e70ce6986b1663c2747c81",
+            "id": "4eab5ff4892d79b7cdbf7722e90d193801ec9546247a62e5016fd270521ae4bc",
+            "image": "sha256:8ffaf62136172e2d980660338f92754ac676afe0725ee82669cf991691319146",
             "ports": {
               "3000/tcp": [
                 {
@@ -38,17 +38,17 @@
               ]
             },
             "networks": [
-              "luisrc-containers-4f15be11_backend",
-              "luisrc-containers-4f15be11_edge"
+              "luisrc-containers-0ffb5759_backend",
+              "luisrc-containers-0ffb5759_edge"
             ],
             "mounts": []
           },
           "postgres": {
-            "id": "d80f37bcc22f24f0866634652fb9f72ddbbc87b586e2a712893ebd28074adb88",
+            "id": "edefd4a78501c7a2a95318c1f7a516f78cf1a6f7173f8ac6c688666243f59738",
             "image": "sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15",
             "ports": {},
             "networks": [
-              "luisrc-containers-4f15be11_backend"
+              "luisrc-containers-0ffb5759_backend"
             ],
             "mounts": [
               {
@@ -58,18 +58,18 @@
               },
               {
                 "Type": "volume",
-                "Name": "luisrc-containers-4f15be11_pgdata",
+                "Name": "luisrc-containers-0ffb5759_pgdata",
                 "Destination": "/var/lib/postgresql",
                 "RW": true
               }
             ]
           },
           "redis": {
-            "id": "d92ad57f494b58b44d64d626f9c29d46d45669dedf0fb982fcf8f4782af51115",
+            "id": "fdb3c6e7350ca94e47117b652a794d8f78bc6b87578898e52705e1cad78762c8",
             "image": "sha256:8096655e437712b07503796fb64d81359256cfcff0ab29d95a7da72863786efb",
             "ports": {},
             "networks": [
-              "luisrc-containers-4f15be11_backend"
+              "luisrc-containers-0ffb5759_backend"
             ],
             "mounts": []
           }
@@ -98,8 +98,8 @@
       "seq": 3,
       "id": "persisted_and_cached",
       "kind": "observed",
-      "at": "2026-10-26T09:33:55.936Z",
-      "elapsedMs": 43490.84553200001,
+      "at": "2026-12-03T07:15:10.614Z",
+      "elapsedMs": 54329.152769,
       "facts": {
         "first": {
           "status": 200,
@@ -134,12 +134,12 @@
       "seq": 4,
       "id": "api_recreated",
       "kind": "observed",
-      "at": "2026-10-26T09:33:59.829Z",
-      "elapsedMs": 47383.492598000004,
+      "at": "2026-12-03T07:15:14.478Z",
+      "elapsedMs": 58193.136999,
       "facts": {
-        "before": "a8aa023495d928514312b190c3fc14aa1380e641c01c356f0d46defc386ec079",
-        "after": "138047b4b1e8a99054ca2672ab91f2ff2e105c8bd009bae7e7fabab85baef543",
-        "image": "sha256:2f6eab169d502cf35f8b5b4bd351ac63f9ea050d19e70ce6986b1663c2747c81",
+        "before": "4eab5ff4892d79b7cdbf7722e90d193801ec9546247a62e5016fd270521ae4bc",
+        "after": "cf36a41482c1cc722393de0f423aac1c3a90131e7eb7b732f13ae4f8a841111e",
+        "image": "sha256:8ffaf62136172e2d980660338f92754ac676afe0725ee82669cf991691319146",
         "rows": 1
       }
     },
@@ -147,8 +147,8 @@
       "seq": 5,
       "id": "redis_unavailable",
       "kind": "observed",
-      "at": "2026-10-26T09:34:00.315Z",
-      "elapsedMs": 47869.997771,
+      "at": "2026-12-03T07:15:15.042Z",
+      "elapsedMs": 58756.76892,
       "facts": {
         "fallback": {
           "status": 200,
@@ -173,8 +173,8 @@
       "seq": 6,
       "id": "postgres_unavailable",
       "kind": "observed",
-      "at": "2026-10-26T09:34:03.990Z",
-      "elapsedMs": 51544.359649000005,
+      "at": "2026-12-03T07:15:18.871Z",
+      "elapsedMs": 62585.885643,
       "facts": {
         "live": {
           "status": 200,
@@ -200,8 +200,8 @@
       "seq": 7,
       "id": "postgres_recovered",
       "kind": "observed",
-      "at": "2026-10-26T09:34:07.371Z",
-      "elapsedMs": 54926.216979000004,
+      "at": "2026-12-03T07:15:22.376Z",
+      "elapsedMs": 66090.996654,
       "facts": {
         "rows": 1,
         "ready": {
@@ -217,8 +217,8 @@
       "seq": 8,
       "id": "volume_reused",
       "kind": "observed",
-      "at": "2026-10-26T09:34:14.284Z",
-      "elapsedMs": 61838.395938,
+      "at": "2026-12-03T07:15:29.433Z",
+      "elapsedMs": 73147.90173,
       "facts": {
         "rows": 1,
         "surviving": {
@@ -237,8 +237,8 @@
       "seq": 9,
       "id": "second_fresh_setup",
       "kind": "observed",
-      "at": "2026-10-26T09:34:21.717Z",
-      "elapsedMs": 69271.541929,
+      "at": "2026-12-03T07:15:37.124Z",
+      "elapsedMs": 80839.05767899999,
       "facts": {
         "initialRows": 0,
         "gone": {
@@ -265,8 +265,8 @@
       "seq": 10,
       "id": "cleanup",
       "kind": "observed",
-      "at": "2026-10-26T09:34:22.702Z",
-      "elapsedMs": 70256.90366,
+      "at": "2026-12-03T07:15:37.990Z",
+      "elapsedMs": 81705.20088399999,
       "facts": {
         "remaining": {
           "container": "",
@@ -274,8 +274,8 @@
           "network": ""
         },
         "imagesRetained": [
-          "luisrc-containers-4f15be11:runtime",
-          "luisrc-containers-4f15be11:build"
+          "luisrc-containers-0ffb5759:runtime",
+          "luisrc-containers-0ffb5759:build"
         ]
       }
     }

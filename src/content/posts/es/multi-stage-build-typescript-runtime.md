@@ -78,9 +78,9 @@ CMD ["node", "dist/server.js"]
 
 ## El tamaño observado tiene una unidad y un alcance
 
-En la captura, `docker image inspect` devuelve **797.659.553 bytes** para el stage build del experimento y **344.513.982 bytes** para el runtime. Son aproximadamente **760,7 MiB** y **328,6 MiB**, usando un MiB igual a 1.048.576 bytes.
+En la captura, `docker image inspect` devuelve **845.251.963 bytes** para el stage build del experimento y **344.513.980 bytes** para el runtime. Son aproximadamente **806,1 MiB** y **328,6 MiB**, usando un MiB igual a 1.048.576 bytes.
 
-<img src="/assets/interactive/container-environments/image-sizes.svg" alt="Tamaño local informado por docker image inspect: stage build de aproximadamente 761 MiB y runtime de aproximadamente 329 MiB. Las barras comparten escala y no representan descarga comprimida, memoria ni velocidad de ejecución." width="380" height="330" loading="lazy" style="width:100%;height:auto" />
+<img src="/assets/interactive/container-environments/image-sizes.svg" alt="Tamaño local informado por docker image inspect: stage build de aproximadamente 806 MiB y runtime de aproximadamente 329 MiB. Las barras comparten escala y no representan descarga comprimida, memoria ni velocidad de ejecución." width="380" height="330" loading="lazy" style="width:100%;height:auto" />
 
 La comparación describe estas images locales. El stage build incluye un comentario de source añadido en el experimento de cache, además del entorno de construcción. No es una medición del tamaño transferido por un registry, ni del espacio adicional exclusivo: las images pueden compartir layers.
 
@@ -104,9 +104,9 @@ cd luisrc-blog-examples
 El [índice del artículo](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/docker-stages/README.md) enlaza Dockerfile, configuración de TypeScript y pruebas. Desde la raíz del monorepo:
 
 ```bash
-pnpm --filter @luisrc-examples/container-environments typecheck
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+node packages/container-environments/node_modules/typescript/bin/tsc --noEmit -p packages/container-environments/tsconfig.json
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 La instalación previa se hace con pnpm y el lockfile compartido, como indica el README. El gráfico se deriva de la captura guardada; no ejecuta builds desde el navegador.

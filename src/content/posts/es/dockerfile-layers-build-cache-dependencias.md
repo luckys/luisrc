@@ -93,8 +93,8 @@ cd luisrc-blog-examples
 El [índice de este artículo](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/docker-layers/README.md) enlaza Dockerfile, allowlist y ejercicio. Desde la raíz del monorepo:
 
 ```bash
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 Instala primero las dependencias con los comandos del [inicio de la serie](/posts/docker-images-containers-entorno-reproducible). La ejecución utiliza Docker y puede descargar paquetes o images si faltan.

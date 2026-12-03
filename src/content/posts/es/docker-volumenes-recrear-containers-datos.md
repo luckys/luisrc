@@ -108,8 +108,8 @@ cd luisrc-blog-examples
 El [índice del artículo](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/docker-volumes/README.md) enlaza Compose, SQL y ejercicio. Desde la raíz del monorepo, tras instalar con pnpm:
 
 ```bash
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 El README incluye arranque y limpieza manuales. El harness elimina únicamente los recursos de su propio proyecto; no ejecuta una limpieza global de Docker.

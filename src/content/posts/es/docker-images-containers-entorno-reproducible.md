@@ -78,11 +78,11 @@ Conservar la cache de BuildKit durante ese ejercicio no contradice el setup vac�
 Desde la raíz del [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples):
 
 ```bash
-pnpm install --frozen-lockfile --ignore-scripts
-pnpm --filter @luisrc-examples/container-environments test
-pnpm --filter @luisrc-examples/container-environments typecheck
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+pnpm --dir packages/container-environments install --ignore-workspace --ignore-scripts --frozen-lockfile
+node --test packages/container-environments/tests/*.test.mjs
+node packages/container-environments/node_modules/typescript/bin/tsc --noEmit -p packages/container-environments/tsconfig.json
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 Se necesita Docker Engine con Compose y acceso a las images y paquetes si todavía no están descargados. `exercise` construye y ejecuta servicios reales; al terminar elimina sus containers, redes y volúmenes. Conserva las images del ejercicio para poder inspeccionarlas.
@@ -104,7 +104,7 @@ Consulta el [índice del artículo](https://github.com/luckys/luisrc-blog-exampl
 
 ## Garantías y límites
 
-Se han ejecutado API, PostgreSQL y Redis en containers locales. Se ha observado la recreación de la API, la conservación de una nota y dos inicializaciones vacías. El fichero recoge Docker Engine 29.9.2, Compose 5.6.1 y Node.js 24.19.0 sobre Linux amd64.
+Se han ejecutado API, PostgreSQL y Redis en containers locales. Se ha observado la recreación de la API, la conservación de una nota y dos inicializaciones vacías. El fichero recoge Docker Engine 29.10.1, Compose 5.8.1 y Node.js 24.19.0 sobre Linux amd64.
 
 El caso no prueba compatibilidad con cualquier arquitectura, alta disponibilidad, restauración de backups, seguridad de producción ni despliegues remotos. Las credenciales de PostgreSQL son públicas y exclusivamente didácticas.
 

@@ -103,9 +103,9 @@ cd luisrc-blog-examples
 El [índice del artículo](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/docker-security/README.md) enlaza los controles y las comprobaciones reales. Desde la raíz del monorepo, tras instalar con pnpm:
 
 ```bash
-pnpm --filter @luisrc-examples/container-environments typecheck
-pnpm --filter @luisrc-examples/container-environments exercise
-pnpm --filter @luisrc-examples/container-environments verify
+node packages/container-environments/node_modules/typescript/bin/tsc --noEmit -p packages/container-environments/tsconfig.json
+(cd packages/container-environments && node scripts/exercise.mjs)
+(cd packages/container-environments && node scripts/verify.mjs)
 ```
 
 ## Garantías y límites
