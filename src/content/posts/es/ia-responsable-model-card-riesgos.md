@@ -114,4 +114,4 @@ No son una lista de casillas que convierta automáticamente un sistema en seguro
 
 La ficha debe actualizarse si cambian los datos, el modelo, el uso previsto, las personas afectadas o las condiciones de operación. Una alerta de [drift](/posts/monitorizacion-ml-drift-etiquetas-tardias), un incidente o una evaluación nueva también pueden obligar a revisar la decisión.
 
-El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/model-card) incluye la ficha, la matriz de confusión, una prueba y las instrucciones para reproducir los recuentos. Úsalo como punto de partida para hacer preguntas concretas, no como plantilla suficiente para aprobar cualquier modelo.
+El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/model-card) incluye la ficha, la matriz de confusión, una prueba y las instrucciones para reproducir los recuentos. Úsalo como punto de partida para hacer preguntas concretas, no como plantilla suficiente para aprobar cualquier modelo. La siguiente entrega explica [cómo interpretar métricas por subgrupo](/posts/ml-metricas-subgrupos-mezcla-datos) y el efecto de la mezcla de datos.
