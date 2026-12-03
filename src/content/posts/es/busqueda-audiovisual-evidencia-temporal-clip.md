@@ -48,6 +48,33 @@ La consulta fija exige que gane la etiqueta visual `a red circle` frente a `a bl
 
 El botón usa un resultado calculado previamente: el navegador no ejecuta CLIP ni reconocimiento de voz. La reproducción intenta empezar en `0,40 s` y detenerse al llegar al final del intervalo del clip de voz, aproximadamente `1,17 s`. La precisión del salto y de la pausa depende del reproductor y sus eventos. Puedes reproducir el vídeo completo para comprobar que la frase también aparece en la escena `1`, mientras que el círculo reaparece en la escena `2`.
 
+## De un vídeo a segmentos consultables
+
+Para buscar en una colección, no basta con guardar un vector por vídeo si queremos localizar un instante. Una posibilidad es dividir cada vídeo en **segmentos**, guardar la representación visual o textual de cada uno y conservar una referencia al archivo y a sus tiempos. La granularidad importa: segmentos largos mantienen más contexto, pero pueden atribuir una imagen o una frase a un intervalo demasiado amplio; segmentos cortos localizan mejor, aunque multiplican los registros y pueden partir una frase.
+
+```text
+vídeo ──→ segmentos ──→ fotogramas ──→ representación visual ─┐
+  └────→ audio ──→ texto y tiempos ──→ representación textual ─┼→ buscar candidatos
+                 │                                            │
+                 └──────── identificador y tiempos ────────────┘
+                                      ↓
+                           comprobar coincidencia temporal
+```
+
+Por ejemplo, un registro podría guardar el identificador del vídeo, el intervalo `[2, 4)` y una referencia al fotograma analizado. Otro podría guardar la frase reconocida, su intervalo y la versión del modelo que la produjo. Los intervalos **incluyen el inicio y excluyen el final**: `[2, 4)` y `[4, 6)` se tocan, pero no se solapan. Esta convención evita contar dos veces un punto en el límite.
+
+Para encontrar una coincidencia, primero podemos recuperar candidatos visuales y de texto; después comprobamos que pertenezcan al mismo vídeo y que sus intervalos se solapen. Si el producto permite que la frase y el objeto aparezcan con una separación de, por ejemplo, un segundo, hay que definir esa tolerancia de forma explícita: ya no estaríamos exigiendo coincidencia estricta.
+
+El laboratorio de este artículo es más pequeño: conserva cuatro escenas en un archivo JSON, evalúa un fotograma por escena y recorre esos datos para aplicar la consulta fija. **No implementa un índice vectorial ni busca en una colección de vídeos**. El diseño anterior describe una posible ampliación, no una funcionalidad medida en el experimento.
+
+## Tiempos locales y tiempos del vídeo
+
+Imagina que un reconocedor procesa un fragmento que empieza en el segundo `2` del vídeo y devuelve una palabra entre `0,4` y `1,1 s` relativos al comienzo de ese fragmento. Si ambas medidas usan la misma escala temporal y no hay más desplazamientos, en el vídeo la palabra empieza en `2,4 s` y termina en `3,1 s`: sumamos `2` a cada extremo.
+
+No se puede asumir siempre esa relación sin comprobarla. Una pista puede empezar con un desplazamiento, contener silencios añadidos o haberse procesado en fragmentos solapados. Si se remuestrea, se recorta o se convierte entre unidades, el sistema debe conservar la transformación necesaria para volver a la línea temporal del recurso que se va a reproducir. De lo contrario, una coincidencia correcta en los datos puede abrir el vídeo en el lugar equivocado.
+
+En el ejemplo, las posiciones de los clips de voz y de las escenas se conocen por construcción. El inicio negativo de la pista de audio observado por `ffprobe` es una razón adicional para distinguir esos tiempos de los que ve el reproductor. No hemos medido precisión de alineación palabra por palabra.
+
 ## Clasificación visual y fusión temporal
 
 Tomamos un fotograma representativo por escena y ejecutamos **Xenova/clip-vit-base-patch32**, en formato ONNX cuantizado `q8`, con las alternativas en inglés `a red circle` y `a blue square`. El modelo seleccionó la alternativa correspondiente en los cuatro dibujos. Para los círculos, la puntuación relativa de `a red circle` fue aproximadamente `0,993`; para los cuadrados, la de `a blue square` fue aproximadamente `0,999`.
@@ -68,6 +95,8 @@ Solo aceptamos el resultado si `fin > inicio`, la etiqueta visual ganadora coinc
 La referencia construida tiene una escena relevante y el sistema devuelve esa escena. Para esta consulta y estas cuatro escenas, tanto la precision como el recall por escena son `1/1`. Es una comprobación funcional del flujo, **no una estimación general de calidad de búsqueda** ni una evaluación de ranking con una colección suficiente.
 
 En una colección real convendría definir relevancia por vídeo o por intervalo y medir, según la tarea, **precision@k**, **recall@k** o métricas de ordenación. Una lista con el resultado correcto en el primer puesto y otra que lo esconde en el puesto cien pueden tener el mismo conjunto de aciertos, pero una experiencia distinta. También hay que evaluar ausencias: puede no existir ningún instante que cumpla ambas condiciones.
+
+Supongamos, solo para ilustrar estas métricas, que una consulta tiene dos intervalos relevantes conocidos en toda la colección y el buscador devuelve tres resultados en este orden: relevante, no relevante, relevante. En los dos primeros puestos hay un acierto: **precision@2 = 1/2** y **recall@2 = 1/2**. La primera cifra usa como denominador los dos resultados examinados; la segunda, los dos intervalos relevantes de referencia. Para calcular el recall necesitamos saber cuántos resultados relevantes existen según la anotación, incluidos los que el buscador no ha recuperado. Este ejemplo es independiente de las cuatro escenas del laboratorio y no representa una medición de CLIP.
 
 La ventana temporal cambia el significado de «coincidir». Una frase puede abarcar un cambio de plano o una detección puede durar menos que el intervalo de voz. El ejemplo usa una única imagen por escena y una coincidencia temporal positiva; en un vídeo real podría perder un objeto que aparece entre fotogramas muestreados o atribuirlo a toda una escena aunque solo aparezca un instante.
 
