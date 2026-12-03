@@ -51,6 +51,10 @@ Cada valor del mapa es `|entrada − reconstrucción|` en la misma posición. Si
 
 Este cálculo no prueba que el píxel sea un defecto ni que la reconstrucción provenga de un autoencoder. Es un ejemplo de cómo se transforma una señal de diferencias en una salida que se puede revisar.
 
+<iframe src="/assets/visuals/anomaly-demo/anomaly-demo.html" title="Explorar un mapa de diferencias y su umbral" loading="lazy" width="100%" height="1150" style="border:0;border-radius:12px"></iframe>
+
+[Abre el visor del mapa](/assets/visuals/anomaly-demo/anomaly-demo.html) para variar el umbral por píxel. La máscara cambia, pero la puntuación de imagen —el máximo del mapa— permanece igual. La tabla muestra los cuatro valores sin depender del color; los datos son sintéticos y no proceden de una red entrenada.
+
 ## Laboratorio: mapa, puntuación y máscara
 
 El [laboratorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/visual-datasets) implementa la diferencia absoluta para dos cuadrículas del mismo tamaño:
