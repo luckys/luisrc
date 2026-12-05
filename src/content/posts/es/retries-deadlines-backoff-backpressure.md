@@ -80,6 +80,19 @@ una sonda → proveedor recuperado → circuito cerrado
 
 La prueba vuelve a arrancar el proveedor y adelanta un reloj inyectado para simular el final del enfriamiento. Una sonda obtiene respuesta y cierra el circuito; otra prueba verifica que no entren dos sondas a la vez. El timeout HTTP es real, de 500 ms; el reloj del breaker es simulado.
 
+### Si la sonda también falla
+
+Otra prueba del mismo breaker usa un enfriamiento de `100 ms` en un reloj simulado. No arranca un segundo proveedor: llama directamente al objeto para controlar los instantes y contar cuántas veces se ejecuta la operación.
+
+| Instante simulado | Qué ocurre | Operaciones ejecutadas hasta ese momento |
+| ---: | --- | ---: |
+| `0 ms` | Una operación falla y abre el circuito. | 1 |
+| `100 ms` | Entra una sonda; también falla y empieza otro enfriamiento. | 2 |
+| `199 ms` | El circuito sigue abierto y rechaza sin ejecutar la operación. | 2 |
+| `200 ms` | Entra una nueva sonda, tiene éxito y cierra el circuito. | 3 |
+
+La prueba comprueba además que la siguiente llamada ya puede ejecutarse con el circuito cerrado. Estos tiempos describen la regla del fixture, no un valor recomendado ni una medición de red. En un servicio real hay que decidir qué errores cuentan, cómo se comparte el estado si hay varias réplicas y cómo evitar que demasiados clientes sondeen a la vez.
+
 Este breaker didáctico abre con un solo error y vive en un proceso. No clasifica fallos, no coordina réplicas ni prueba cómo reaccionan clientes reales al `Retry-After`. Tampoco protege frente a todas las carreras de peticiones que ya estaban en curso. La prueba ilustra el mecanismo; no es una implementación lista para producción. La [guía de Azure](https://learn.microsoft.com/en-gb/azure/architecture/patterns/circuit-breaker) describe las transiciones entre estados.
 
 ## Código del artículo
