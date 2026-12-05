@@ -69,6 +69,12 @@ El `UPDATE` condicional evita que esta función sobrescriba una fila que ya dej�
 
 Si la búsqueda devuelve `404` u otra respuesta no satisfactoria, el ejemplo devuelve `uncertain` y conserva la fila pendiente. No trata la ausencia como autorización automática para crear otro efecto. Una integración real debe conocer si la búsqueda es consistente, cuánto tiempo conserva resultados y qué significa cada respuesta del proveedor.
 
+## Dos reconciliadores sobre la misma fila
+
+La prueba adicional inicia dos llamadas concurrentes a `reconcilePending` con **dos conexiones PostgreSQL**. Una barrera en el proveedor ficticio asegura que ambas hayan leído el estado `pending` y hayan iniciado la búsqueda antes de permitir que continúen. Al liberarlas, una actualización condicional completa la fila y devuelve `reconciled`; la otra encuentra que ya no está pendiente y devuelve `changed_concurrently`.
+
+La prueba observa una fila completada con la referencia esperada y **dos consultas** al proveedor ficticio. Evitar la segunda actualización local no evita hacer la búsqueda dos veces. Tampoco hemos ejecutado dos procesos separados ni probado respuestas contradictorias, caducidad de resultados o un proveedor real. Una coordinación más amplia puede necesitar límites de concurrencia, leases y una política para recuperar trabajo abandonado, según el contrato y el coste de la consulta externa.
+
 ## Ejecuta la prueba
 
 Con Linux, Docker Compose, Node.js y pnpm:
@@ -82,13 +88,13 @@ pnpm install --ignore-workspace --ignore-scripts --frozen-lockfile
 
 El script crea un PostgreSQL aislado y elimina los recursos propios al terminar. Necesita acceso del host a la red bridge de Docker; en Docker Desktop puede requerir adaptación. Usa exclusivamente datos y credenciales ficticios.
 
-La segunda prueba comprueba la terminación por `SIGKILL`, la fila pendiente, la consulta, la actualización y el replay. También verifica que una clave que el proveedor no encuentra siga pendiente. La primera prueba mantiene el caso de 100 solicitudes distribuidas entre dos procesos.
+La segunda prueba comprueba la terminación por `SIGKILL`, la fila pendiente, la consulta, la actualización y el replay. También verifica que una clave que el proveedor no encuentra siga pendiente. La primera prueba mantiene el caso de 100 solicitudes distribuidas entre dos procesos; la tercera verifica las dos llamadas concurrentes al reconciliador.
 
 ## Qué falta antes de llevar la idea a producción
 
 El proveedor del test es un fixture en memoria con una búsqueda diseñada para este ejemplo. No hemos demostrado que un proveedor real permita consultar por esa clave ni que sus respuestas tengan la misma semántica. El reconciliador del ejercicio tampoco compara importe y moneda, autentica la respuesta o ejecuta una revisión humana.
 
-Faltan, entre otras decisiones, límites de tiempo, retención, permisos, ejecución periódica, control de varios reconciliadores y recuperación si falla PostgreSQL o el propio proveedor. Si no existe una búsqueda concluyente, puede ser necesario mantener la operación incierta y escalarla a revisión.
+Faltan, entre otras decisiones, límites de tiempo, retención, permisos, ejecución periódica, coordinación de reconciliadores en procesos separados y recuperación si falla PostgreSQL o el propio proveedor. Si no existe una búsqueda concluyente, puede ser necesario mantener la operación incierta y escalarla a revisión.
 
 Algunos proveedores ofrecen **idempotency keys** para reintentar bajo su propio contrato; sus ventanas y reglas de reproducción deben revisarse para la API y versión utilizadas. No basta con asumir que una clave local protege para siempre un efecto externo. [Stripe: solicitudes idempotentes](https://docs.stripe.com/api/idempotent_requests).
 
