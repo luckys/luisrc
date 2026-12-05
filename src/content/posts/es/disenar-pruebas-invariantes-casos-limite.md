@@ -68,6 +68,12 @@ for (const [state, command, expected] of cases) {
 
 Una **decision table** es útil cuando hay pocas dimensiones discretas. Con cientos de condiciones puede volverse ilegible. En ese caso conviene separar reglas independientes y combinar ejemplos representativos con **property-based testing**, sin fingir que una tabla enorme se revisa sola.
 
+Puedes explorar la matriz con este visor. Por ejemplo, prueba `start`, `succeed` y después `fail`: el último comando se rechaza. Si repites `succeed`, se acepta sin cambiar el estado ni incrementar la versión. El visor ilustra el registro en memoria; no ejecuta ni cancela un worker real.
+
+<iframe src="/assets/interactive/job-state/state-explorer.html" title="Explorador de comandos y estados de un trabajo" loading="lazy" style="width:100%;height:800px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir el explorador en una pestaña](/assets/interactive/job-state/state-explorer.html).
+
 ## Las invariants describen lo que debe mantenerse
 
 Una **invariant** no es otro nombre para cualquier aserción. Expresa una condición que debe conservarse en los estados o recorridos válidos del modelo.

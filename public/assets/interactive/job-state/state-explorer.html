@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Explorar estados de un trabajo</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0}h2{font-size:1.2rem;margin:.2rem 0}button{font:inherit;background:#25334a;color:white;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem;margin:.2rem .2rem .2rem 0}.box{background:#1e293b;padding:.75rem;border-radius:.5rem;margin:.7rem 0}.status{color:#bef3db;font-weight:bold}p{margin:.65rem 0}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>Prueba una máquina de estados</h2>
+<p>Elige comandos para el trabajo. Una transición rechazada no cambia su estado ni su versión.</p>
+<div class="box" id="status" role="status" aria-live="polite"></div>
+<div aria-label="Comandos del trabajo"><button type="button" data-command="start">start</button><button type="button" data-command="succeed">succeed</button><button type="button" data-command="fail">fail</button><button type="button" data-command="cancel">cancel</button></div>
+<div class="box" id="outcome" role="status" aria-live="polite">Elige un comando para comenzar.</div>
+<p>Los estados terminales aceptan repetir su propio comando sin incrementar la versión. Este modelo no ejecuta ni cancela un worker real.</p>
+<button type="button" id="reset">Reiniciar</button>
+<script type="module">
+import {apply} from './state-explorer.mjs';
+let state='queued',version=0;
+const status=document.querySelector('#status'),outcome=document.querySelector('#outcome');
+function render(){status.textContent=`Estado actual: ${state}. Versión: ${version}.`}
+document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>{
+ const command=button.dataset.command, previous=state, before=version, result=apply(state,version,command);
+ state=result.state;version=result.version;render();
+ outcome.textContent=result.accepted ? (version===before ? `${command}: aceptado sin cambio en ${state}.` : `${command}: ${previous} → ${state}.`) : `${command}: transición rechazada desde ${state}.`;
+}));
+document.querySelector('#reset').addEventListener('click',()=>{state='queued';version=0;render();outcome.textContent='Elige un comando para comenzar.'});render();
+</script></body></html>
