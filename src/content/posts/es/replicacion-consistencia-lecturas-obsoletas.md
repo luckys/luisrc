@@ -86,6 +86,12 @@ Una aplicación podría esperar hasta un deadline, consultar un nodo que ya teng
 
 Esto por sí solo no demuestra **linearizability**. Otro cliente sin token todavía puede leer 0; tampoco evitamos que una misma sesión lea 2 y luego pida solo su antiguo mínimo 1. Si queremos lecturas monotónicas, la sesión tendría que conservar también la mayor posición observada y el sistema respetarla.
 
+Puedes probar el comportamiento con este visor: escribe `packed` y después `shipped`, entrega primero el mensaje más reciente y luego el antiguo. Activa la versión mínima para ver cómo cambia la respuesta mientras B está atrasada. El control exige la versión de la última escritura realizada en el propio visor; es una simplificación de cómo una aplicación conservaría su token.
+
+<iframe src="/assets/interactive/replication/replication-explorer.html" title="Simulación interactiva de replicación asíncrona" loading="lazy" style="width:100%;height:1000px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abrir la simulación en una pestaña](/assets/interactive/replication/replication-explorer.html).
+
 ## Linearizability y serializability responden preguntas diferentes
 
 Para un registro **linearizable**, cada operación debe parecer efectiva en algún punto entre su inicio y su respuesta, respetando el orden real de operaciones que no se solapan. Si la escritura 1 terminó antes de empezar una lectura y no hay otra escritura, esa lectura no puede devolver 0.

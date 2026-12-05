@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Explorar replicación asíncrona</title>
+<style>
+body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0} h2{font-size:1.2rem;margin:.2rem 0} p{margin:.65rem 0} button{font:inherit;background:#25334a;color:white;border:1px solid #a8bbd4;border-radius:.35rem;padding:.45rem;margin:.2rem .2rem .2rem 0} button:disabled{opacity:.5} .box{background:#1e293b;padding:.75rem;border-radius:.5rem;margin:.7rem 0} input{width:1.1rem;height:1.1rem;vertical-align:middle}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>Replica un registro paso a paso</h2>
+<p>Una escritura confirma en A y deja un snapshot pendiente para B. Elige cuándo entregar cada mensaje.</p>
+<button id="packed" type="button">Escribir packed</button><button id="shipped" type="button">Escribir shipped</button>
+<div class="box" id="state" role="status" aria-live="polite"></div>
+<button id="first" type="button">Entregar el más antiguo</button><button id="last" type="button">Entregar el más reciente</button>
+<label><input id="minimum" type="checkbox"> Exigir en B la versión de la última escritura</label>
+<div class="box" id="reading" role="status" aria-live="polite"></div>
+<p>Son réplicas en memoria con un único escritor y snapshots completos; no hay red, persistencia ni failover.</p>
+<button id="reset" type="button">Reiniciar</button>
+<script type="module">
+import {createReplicaPair} from './replication-explorer.mjs';
+let pair=createReplicaPair();
+const state=document.querySelector('#state'),reading=document.querySelector('#reading'),minimum=document.querySelector('#minimum');
+function update(){
+ const s=pair.snapshot(), min=minimum.checked?s.primary.version:0, result=pair.read(min);
+ state.textContent=`A: versión ${s.primary.version}, ${s.primary.value}. B: versión ${s.follower.version}, ${s.follower.value}. Mensajes pendientes: ${s.messages.length ? s.messages.map(m=>`${m.version} (${m.value})`).join(', ') : 'ninguno'}.`;
+ reading.textContent=result?`Lectura en B: versión ${result.version}, ${result.value}.`:`Lectura en B rechazada: aún no ha llegado a la versión ${min}.`;
+ document.querySelector('#first').disabled=!s.messages.length;document.querySelector('#last').disabled=!s.messages.length;
+ document.querySelector('#packed').disabled=s.messages.length>=8;document.querySelector('#shipped').disabled=s.messages.length>=8;
+}
+document.querySelector('#packed').addEventListener('click',()=>{pair.write('packed');update()});
+document.querySelector('#shipped').addEventListener('click',()=>{pair.write('shipped');update()});
+document.querySelector('#first').addEventListener('click',()=>{pair.deliver(0);update()});
+document.querySelector('#last').addEventListener('click',()=>{pair.deliver(pair.snapshot().messages.length-1);update()});
+minimum.addEventListener('change',update);
+document.querySelector('#reset').addEventListener('click',()=>{pair=createReplicaPair();minimum.checked=false;update()});update();
+</script></body></html>
