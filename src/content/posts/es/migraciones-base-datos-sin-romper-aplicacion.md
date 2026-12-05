@@ -101,6 +101,21 @@ nueva: lee display_name ┘
 
 Esta prueba muestra por qué rellenar solo los nulos no resuelve cambios posteriores del escritor antiguo. Las peticiones están coordinadas en secuencia y no hay escrituras simultáneas durante la reconciliación. Tampoco se elimina la columna antigua ni se mide un despliegue gradual, locks o disponibilidad bajo carga. En un sistema real hay que verificar que todos los escritores antiguos se hayan retirado antes de cerrar esa ventana.
 
+### Una escritura concurrente durante el backfill
+
+El laboratorio de bases de datos incluye otra [prueba con dos transacciones](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tests/migration-race.test.mjs). En PostgreSQL, el backfill actualiza una fila de `name = Ana` y mantiene el lock sin confirmar. Mientras tanto, un escritor antiguo intenta cambiar `name` a `Alicia` y espera a que se libere ese lock.
+
+Cuando el backfill confirma, el escritor continúa y confirma su cambio. El resultado es `name = Alicia` y `display_name = Ana`: la transacción del backfill fue atómica, pero no pudo impedir que después se ejecutara una escritura antigua que solo conocía una columna. La prueba reconcilia ambas columnas **después** de terminar ese escritor y comprueba que las dos contienen `Alicia`.
+
+```bash
+cd packages/database-fundamentals
+docker compose up -d --wait postgres
+node --test tests/migration-race.test.mjs
+docker compose down
+```
+
+La prueba reinicia el esquema `db_migration_race`; ejecútala solo en la base de laboratorio. No demuestra que una aplicación detecte automáticamente todos los escritores antiguos, ni mide un despliegue gradual, volumen, disponibilidad o recuperación tras una caída. Su objetivo es hacer visible un intercalado concreto y por qué cerrar la ventana de escritores requiere coordinación.
+
 ## NOT VALID no significa que la regla quede desactivada
 
 Un `CHECK ... NOT VALID` evita inicialmente el examen completo de las filas antiguas, pero exige la regla a nuevas filas y actualizaciones. Por eso añadirlo mientras la versión antigua sigue insertando sin `display_name` podría romperla.
