@@ -91,6 +91,14 @@ En la ejecución observada, la fila seguía pendiente tras la caída. El segundo
 
 Este escenario usa un relay a la vez y el controlador simula el consumidor después de las publicaciones. Inbox y proyección comparten la misma base de datos local; Redis se ejecuta en memoria y no se reinicia. No hay correo, cobro ni otro efecto externo. La prueba muestra una ventana de duplicación y su deduplicación **local**, no `exactly once` global ni recuperación ante una caída del broker.
 
+### Una caída del consumidor antes del commit
+
+El mismo laboratorio incluye otra interrupción controlada. Un proceso de prueba abre una transacción e inserta `e1` en Inbox; el controlador espera la confirmación de esa sentencia y lo termina con `SIGKILL` **antes de actualizar la proyección y antes de `COMMIT`**. Después comprueba que no hay filas confirmadas ni en Inbox ni en la proyección.
+
+El controlador vuelve a procesar las dos entradas de Redis. La primera inserta Inbox y actualiza la proyección en una transacción; la segunda encuentra el evento ya registrado. Al final, la proyección se ha aplicado una vez. Así observamos que un registro Inbox sin confirmar no impide recuperar el trabajo cuando termina la conexión que mantenía la transacción abierta.
+
+El proceso terminado es un fixture: no lee Redis ni realiza un `ACK`. El controlador selecciona el evento y ejecuta el procesamiento posterior. Por tanto, este ensayo no demuestra la recuperación de un consumer group real, ni qué ocurriría con un efecto externo realizado antes de la caída. El [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/outbox-crash/README.md) contiene los comandos y las condiciones de la ejecución.
+
 ## El relay también necesita coordinación y operación
 
 Para varios relays, puedes reclamar filas con una estrategia transaccional y leases, o utilizar `FOR UPDATE SKIP LOCKED` dentro de un protocolo bien definido. Mantener locks durante llamadas lentas introduce sus propios costes; soltar un lock requiere guardar una reclamación recuperable. En [Outbox y SKIP LOCKED](/posts/outbox-skip-locked-orden-eventos) comprobamos además que omitir una fila bloqueada puede permitir seleccionar una versión posterior de la misma entidad.
