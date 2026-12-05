@@ -72,7 +72,17 @@ reserva guardada → cargo ficticio guardado → SIGKILL
                  reanudar con misma clave → factura → completado
 ```
 
-La prueba observó **un cargo, una factura y estado completado** después de la recuperación. En un segundo escenario se simula un rechazo definitivo: el coordinador registra que debe liberar la reserva y después ejecuta esa compensación. La prueba comprobó reserva liberada, estado rechazado y ningún cargo para esa saga.
+La prueba observó **un cargo, una factura y estado completado** después de la recuperación. En un segundo escenario se simula un rechazo definitivo: el coordinador registra que debe liberar la reserva y después ejecuta esa compensación.
+
+El controlador termina ese coordinador con `SIGKILL` **después** de confirmar la liberación en la tabla de inventario, pero **antes** de actualizar el estado de la saga. En ese momento comprueba `release_required` y una reserva ya `released`. Un proceso nuevo reanuda desde ese estado, repite la actualización local y termina en `rejected`; también se verifica que no hay cargos para esa saga.
+
+```text
+rechazo definitivo → release_required → reserva liberada → SIGKILL
+                                                               ↓
+                             reanudar → repetir liberación local → rejected
+```
+
+Repetir `SET status = 'released'` deja el mismo estado en esta tabla ficticia. Eso no demuestra que un servicio externo de inventario trate igual una segunda solicitud: necesitaría su propia identidad, contrato de repetición y forma de conocer el resultado. Tampoco hemos contado llamadas externas ni ejecutado dos coordinadores simultáneos.
 
 Una clave única en esta base no demuestra que un proveedor externo acepte la misma identidad ni que sus efectos sean idempotentes. Tampoco se han probado varios coordinadores concurrentes, una caída de PostgreSQL o el resultado desconocido de una llamada de red. Para ese último caso haría falta consultar o conciliar antes de decidir si compensar. El laboratorio no ejecuta Temporal ni demuestra replay determinista.
 
