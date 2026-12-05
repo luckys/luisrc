@@ -100,6 +100,14 @@ La [documentación de Redis](https://redis.io/docs/latest/commands/xautoclaim/) 
 
 Redis se ejecutó en memoria y no se reinició. Tampoco simulamos un efecto externo, persistencia del broker, DLQ o una caída de red. La prueba muestra recuperación tras terminar un worker, no una garantía general de entrega o de efecto único.
 
+### ¿Y si el primer worker estaba lento, pero seguía vivo?
+
+El mismo laboratorio ejecuta un segundo escenario con otro mensaje. Esta vez A lo recibe y espera; B lo reclama con `XAUTOCLAIM` usando de nuevo un umbral de inactividad de cero. El controlador comprueba con `XPENDING` que Redis asigna el mensaje pendiente a B y que A sigue en ejecución.
+
+Después pide a A que envíe `XACK` para ese ID y grupo. Redis devuelve `1`: la entrada deja de estar pendiente, aunque B era el consumidor que la había reclamado. Cuando B envía `XACK` después, obtiene `0`, porque el mensaje ya no está en la lista de pendientes. La [documentación de XACK](https://redis.io/docs/latest/commands/xack/) describe esa confirmación por stream, grupo e ID.
+
+Este resultado no significa que B se haya detenido: ambos procesos seguían vivos cuando se reclamó el mensaje. La prueba tampoco ejecuta una notificación ni otro efecto externo, así que **no ha observado un efecto duplicado**. Demuestra que la reclamación no detiene al worker anterior y que el ACK de Redis Streams no incorpora el token del modelo `LeaseQueue` mostrado antes. El umbral cero y las señales del controlador son recursos didácticos, no una configuración recomendada.
+
 ## Ejercicio: caída después del efecto
 
 Añade un contador de efecto lógico y ejecuta el mismo trabajo tras vencer su lease. Primero reproduce dos efectos; después introduce deduplicación y exige uno. No uses el token de entrega como identidad de negocio.
