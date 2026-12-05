@@ -126,6 +126,42 @@ Si el requisito tolera antigüedad limitada, puedes aceptar y documentar el ries
 
 Pero una versión borrada sin memoria del último valor tampoco rechaza a un escritor antiguo. El protocolo completo necesita conservar la información suficiente y coordinar cómo se propagan las versiones. Un script Lua solo hace atómica su parte en Redis; **no crea una transacción distribuida con PostgreSQL**.
 
+### Un experimento con una marca de versión
+
+El [laboratorio de versiones](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tests/cache-version-fence.test.mjs) añade una revisión entera al producto y conserva en un hash de Redis la versión más reciente conocida, incluso cuando elimina el precio cacheado. La prueba fuerza este orden:
+
+| Paso | PostgreSQL | Marca y precio en Redis |
+| --- | --- | --- |
+| Un lector obtiene la versión antigua | Revisión 1, precio 1000 | Se guarda revisión 1, precio 1000. |
+| Una escritura confirma y comunica la invalidación | Revisión 2, precio 1200 | La marca avanza a 2 y se elimina el precio. |
+| El lector intenta guardar su resultado anterior | Revisión 2, precio 1200 | Redis rechaza el relleno con revisión 1. |
+| Otro lector carga la revisión actual | Revisión 2, precio 1200 | Se guarda revisión 2, precio 1200. |
+
+La comparación y la escritura de un relleno se ejecutan juntas en Redis mediante Lua:
+
+```lua
+local current = tonumber(redis.call('HGET', KEYS[1], 'version') or '0')
+local incoming = tonumber(ARGV[1])
+if incoming < current then return 0 end
+redis.call('HSET', KEYS[1], 'version', incoming, 'price', ARGV[2])
+return 1
+```
+
+Otra operación atómica avanza la marca y elimina el precio solo si recibe una versión mayor; una invalidación tardía de la versión 1 no borra el valor de la versión 2. El ejemplo presupone que cada revisión identifica un único valor, aumenta para cada cambio y cabe en el rango numérico seguro de la implementación. No usa TTL para esa marca: perderla por expiración, eviction o reinicio podría volver a permitir una escritura antigua.
+
+Esta barrera resuelve **el intercalado que se ha probado**, no garantiza coherencia fuerte entre ambos sistemas. Existe una ventana después del commit en PostgreSQL y antes de avanzar la marca en Redis. Si el proceso cae ahí, la invalidación debe recuperarse mediante un mecanismo diseñado para ello; una lectura puede seguir viendo datos antiguos mientras tanto. Hay que decidir también cómo se conservan y reconstruyen las marcas, cómo se controla su crecimiento y qué ocurre ante fallos de Redis. La prueba no implementa esas piezas.
+
+Para ejecutarla desde el repositorio de ejemplos, sin otras pruebas sobre `db_cache`:
+
+```bash
+cd packages/database-fundamentals
+docker compose up -d --wait postgres redis
+node --test tests/cache-version-fence.test.mjs
+docker compose down
+```
+
+La prueba reinicia el esquema `db_cache` y usa una clave de Redis de laboratorio. No la ejecutes sobre datos que necesites conservar. La implementación es didáctica: antes de utilizar un protocolo similar hay que definir versionado, durabilidad, límites numéricos, recuperación y garantías de lectura acordes al producto.
+
 Para operaciones que exigen estado actual, saltarse la caché y comprobar la fuente dentro de una transacción suele ser una alternativa más fácil de defender. No todas las lecturas necesitan pasar por Redis.
 
 ## Stampede y hot keys son problemas de carga, no solo de coherencia
@@ -147,7 +183,7 @@ cd luisrc-blog-examples/packages/database-fundamentals
 
 ## Garantías y límites
 
-Este laboratorio demuestra obsolescencia tras una invalidación exitosa. No implementa un protocolo de coherencia fuerte ni presenta un lock de Redis como garantía universal.
+Este laboratorio demuestra obsolescencia tras una invalidación exitosa y prueba una barrera de versión para un intercalado concreto. No implementa un protocolo de coherencia fuerte ni presenta un lock de Redis como garantía universal.
 
 Una caché debe poder reconstruirse si esa es su función; no puede ser la única copia accidental de una escritura que creías persistida. Registra fallos de carga, latencia, misses, invalidaciones fallidas y antigüedad cuando puedas medirla.
 
