@@ -72,6 +72,21 @@ La comparación previa por sí sola no elimina todas las carreras. La retención
 
 Un snapshot solo ayuda si sabemos qué estado contiene, hasta qué posiciones se aplicaron sus eventos y si el historial necesario después de esas posiciones sigue disponible. El checkpoint de Kafka y el estado de una base de datos no se vuelven atómicos automáticamente por estar asociados a la misma aplicación.
 
+## Un snapshot compatible para este caso
+
+La prueba amplía el ejemplo con una alternativa controlada. Antes de eliminar registros, construye en memoria una proyección con los eventos de los offsets `0` y `1`, hasta la versión `2` del envío. Después serializa un snapshot que incluye ese estado, la versión de su esquema, el topic, la partición y el **siguiente offset necesario**, `2`.
+
+Tras `DeleteRecords`, el broker conserva el rango `[2, 3)`. La prueba contrasta el topic, la partición y el rango con los metadatos del snapshot. El registro leído tiene offset `2` y contiene la versión `3`; al aplicarlo al estado recuperado, el envío pasa de `shipped` a `delivered` y el siguiente offset pasa a `3`. En cambio, aplicar esa misma versión a una proyección vacía sigue fallando, porque faltan las versiones anteriores.
+
+```js
+const restored = resumeSnapshot(snapshot, { topic, partition: 0, low, high }, record)
+// restored: { shipmentId: 's-1', version: 3, status: 'delivered', nextOffset: '3' }
+```
+
+Las [pruebas locales](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/kafka-streaming/tests/snapshot-example.test.mjs) rechazan, entre otros casos, un inicio disponible posterior al offset necesario, otra partición, otro topic y un evento fuera de secuencia. La prueba con Kafka obtiene el último registro del broker local; el snapshot, en cambio, es un objeto sintético serializado en memoria. **No se guarda en una base de datos ni se actualiza el checkpoint del grupo** durante esta recuperación.
+
+El helper espera un registro concreto para aplicar: si el siguiente offset coincide con `high`, no hay registro nuevo que procesar, aunque esa posición al final pueda ser válida para una lectura futura. En un sistema real habría que validar además procedencia e integridad del snapshot, identidades de eventos ya aplicados, coordinación con el estado durable y todas las particiones implicadas. Comparar rangos no protege frente a una retención que avance después de la comprobación.
+
 ## Reproducir el caso
 
 ```bash
@@ -80,13 +95,13 @@ cd luisrc-blog-examples
 pnpm --dir packages/kafka-streaming install --ignore-workspace --ignore-scripts --frozen-lockfile
 docker pull apache/kafka:3.9.1@sha256:4ceccc577f03f51f6af8dbfda55194d0d892f4fa7913ffbded567ce3895622ed
 node packages/kafka-streaming/scripts/broker.mjs up
-node --test packages/kafka-streaming/tests/checkpoint-retention.test.mjs
+node --test packages/kafka-streaming/tests/checkpoint-retention.test.mjs packages/kafka-streaming/tests/snapshot-example.test.mjs
 node packages/kafka-streaming/scripts/broker.mjs down
 ```
 
 El contenedor es desechable y solo expone el broker en loopback. La prueba elimina el topic y el grupo que creó. Si falla, ejecuta el último comando para detener el contenedor. No usa un broker remoto ni datos reales.
 
-Como ejercicio, diseña una prueba autorizada para un snapshot que incluya el estado hasta el offset 1 y tenga disponible el offset 2. Indica qué posición guarda el snapshot, qué validaría el consumidor antes de seguir y cómo evitarías considerar completo un snapshot de otra partición o versión de esquema.
+Como ejercicio, amplía el diseño a dos particiones y un snapshot durable. Indica qué posiciones debe guardar, cómo verificarías que todas corresponden al estado persistido y qué harías si una partición pierde el historial necesario durante la restauración. El ejemplo de este artículo todavía no implementa esas garantías.
 
 ## Referencias
 
