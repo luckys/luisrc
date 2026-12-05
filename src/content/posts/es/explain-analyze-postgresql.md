@@ -74,7 +74,18 @@ La tabla de buffers describe **un plan guardado por variante**, no una mediana d
 
 El script también ejecutó un ensayo separado de `10.000` inserciones en dos tablas nuevas, una sin índice y otra con un índice sobre `id`. En una pasada por variante registró `1.608.241` y `2.268.901` bytes de WAL, respectivamente. Es una señal del trabajo adicional de escritura en **ese ensayo**, no una medición de amplificación física de disco ni una comparación de concurrencia. Las tablas de inserción no son la tabla consultada antes.
 
-Las dos variantes de lectura emiten el mismo número de filas en los planes; ese recuento por sí solo no verifica la igualdad de todos los valores devueltos. Para aceptar una optimización real hay que comprobar también los resultados, repetir con parámetros y carga representativos y medir los efectos sobre las escrituras importantes para el producto.
+Las dos variantes de lectura emiten el mismo número de filas en los planes; ese recuento por sí solo no verifica la igualdad de los valores devueltos. Por eso el laboratorio incluye una [prueba independiente de equivalencia](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tests/index-equivalence.test.mjs): reconstruye los datos, compara los 100 identificadores ordenados antes y después de crear el índice y los contrasta con los valores esperados.
+
+Para repetirla desde el repositorio de ejemplos, sin otros ensayos simultáneos sobre el mismo esquema:
+
+```bash
+cd packages/database-fundamentals
+docker compose up -d --wait postgres
+node --test tests/index-equivalence.test.mjs
+docker compose down
+```
+
+La prueba reinicia el esquema `db_perf`; utiliza solo una base de laboratorio. Comprueba esta consulta y estos datos, sin escrituras concurrentes, y no repite la medición de tiempos. Para aceptar una optimización real hay que repetir las comprobaciones con parámetros y carga representativos y medir los efectos sobre las escrituras importantes para el producto.
 
 ## Lee filas, loops y tiempo sin sumar lo mismo dos veces
 
