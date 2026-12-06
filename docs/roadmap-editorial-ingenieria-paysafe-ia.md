@@ -2429,3 +2429,11 @@ Continuación P015: dos borradores explican UTF-8 entre fragmentos, streams,
 backpressure y pipeline. `packages/node-streams-lab` comprueba reconstrucción,
 señales y propagación de error; acumula el resultado y no demuestra memoria
 acotada. Los artículos siguen en draft.
+
+## 24. Python: fundamentos y recursos, inicio de P016
+
+Dos borradores en español cubren iteradores, generadores, comprensión de listas,
+excepciones encadenadas y cierre de archivos con context managers. El laboratorio
+`packages/python-iteration` incluye cuatro pruebas y compara picos rastreados con
+tracemalloc para una suma sintética. Quedan por desarrollar colecciones,
+unpacking y decoradores. Los artículos siguen en draft.
