@@ -102,11 +102,13 @@ Con Node.js 24 o superior, desde la raíz del [repositorio de ejemplos](https://
 node --test packages/optimistic-concurrency/tests/*.test.mjs
 ```
 
-Las cinco pruebas pasan localmente: dos operaciones pendientes, ambos órdenes de respuesta, un rechazo confirmado y un identificador duplicado entre pendientes. Una prueba adicional recorre los dos órdenes del visor con Playwright 1.56.1 y Chromium Headless Shell 141 en Linux; sus instrucciones están en el README del laboratorio. La simulación no usa red, base de datos ni un servidor real. Tampoco prueba persistencia, varias pestañas o ejecución exactamente una vez.
+Las seis pruebas pasan localmente: dos operaciones pendientes, ambos órdenes de respuesta, un rechazo confirmado, un identificador duplicado y los seis órdenes de respuesta de tres operaciones. Una prueba adicional recorre los dos órdenes del visor con Playwright 1.56.1 y Chromium Headless Shell 141 en Linux; sus instrucciones están en el README del laboratorio. El visor sigue representando solo A y B. La simulación no usa red, base de datos ni un servidor real. Tampoco prueba persistencia, varias pestañas o ejecución exactamente una vez.
 
 ## Ejercicio: una tercera operación
 
-Añade C, otro incremento de uno. Supón que el servidor aplica A, B y C en ese orden y que llega primero el snapshot de C, con versión tres y los tres IDs. Después llegan las respuestas de A y B. El valor visible debe permanecer en tres y no quedar operaciones pendientes. Añade una prueba y comprueba también el orden inverso de llegada.
+El laboratorio añade C, otro incremento de uno, y comprueba los seis órdenes de llegada de las respuestas. En todos, el valor visible permanece en tres y al final no quedan operaciones pendientes.
+
+Como ampliación, parte de A, B y C pendientes y simula un rechazo **confirmado** de B antes de recibir un snapshot de A. Define qué IDs debe contener ese snapshot y comprueba que C sigue visible. No uses un timeout como si fuera ese rechazo confirmado.
 
 En la siguiente entrega podemos pasar de la coherencia a otra pregunta: [qué hace lenta una interacción y cómo medirla](/posts/rendimiento-frontend-medir-antes-optimizar).
 
