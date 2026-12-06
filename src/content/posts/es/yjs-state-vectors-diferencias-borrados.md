@@ -89,13 +89,15 @@ pnpm --ignore-workspace exec playwright install chromium-headless-shell
 pnpm --ignore-workspace exec playwright test
 ```
 
-Pasan cuatro pruebas Node y dos de navegador con Yjs 13.6.27, Playwright 1.56.1 y Chromium Headless Shell 141 en Linux. Cubren inserciones concurrentes, repetición de updates, el borrado con vectores iguales y los dos escenarios del visor. El [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/yjs-state-vectors/README.md) documenta las versiones, comandos y límites.
+Pasan cinco pruebas Node con Yjs 13.6.27. Cubren inserciones concurrentes, repetición de updates, el borrado con vectores iguales y un borrado concurrente con una inserción. En una ejecución anterior pasaron también dos pruebas del visor con Playwright 1.56.1 y Chromium Headless Shell 141 en Linux; no se repitieron para el caso nuevo, que afecta solo a las pruebas Node. El [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/yjs-state-vectors/README.md) documenta las versiones, comandos y límites.
 
 No hay sincronización entre equipos, almacenamiento, autenticación, permisos ni prueba de caídas. Tampoco se ha probado el visor con lectores de pantalla u otros navegadores.
 
 ## Ejercicio: borrar y editar antes de sincronizar
 
-Parte de `AB` compartido. Borra `B` en A y añade `C` al final en B antes del intercambio. Comprueba que ambas réplicas terminan con el mismo texto y que el borrado y la inserción quedan reflejados. Añade un test sin depender de una identidad de réplica fija y repite el intercambio para verificar que no cambia el resultado.
+La prueba añadida parte de `AB` compartido: borra `B` en A y añade `C` al final en B antes del intercambio. Ambas réplicas terminan con `AC`; repetir el intercambio conserva ese resultado. El test no fija la identidad de ninguna réplica.
+
+Como ampliación, parte otra vez de `AB`, borra `A` en una réplica y `B` en la otra, y comprueba qué sucede al intercambiar los updates en ambos órdenes. Explica qué cambios se aplicaron antes de afirmar que las réplicas convergen.
 
 Para seguir con la persistencia, revisa [cómo recuperar ediciones locales con Yjs e IndexedDB](/posts/yjs-indexeddb-recuperar-ediciones-locales). Después, la serie continúa con [audio y conexión entre pares mediante WebRTC](/posts/webrtc-audio-ice-stun-turn).
 
