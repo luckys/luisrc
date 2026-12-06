@@ -83,3 +83,5 @@ La función que retenía el array devolvió `2000000` antes de eliminar su refer
 Las tres pruebas comprueban la semántica: observar cambios en el array, conservar solo la longitud inicial y compartir estado entre dos métodos de una closure. No afirman que el recolector deba ejecutarse en un instante concreto.
 
 Como ejercicio, cambia el tamaño del array y repite el programa varias veces. Después plantea un requisito que necesite el valor actualizado y otro que necesite una fotografía: ¿qué versión elegirías en cada caso y quién debería dejar de conservar la función?
+
+Continúa con [prototipos y búsqueda de propiedades](/posts/javascript-prototipos-clases-busqueda-propiedades) y [ES modules y enlaces vivos](/posts/javascript-es-modules-importaciones-bindings) para completar estos fundamentos del runtime.

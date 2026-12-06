@@ -2396,5 +2396,10 @@ pura o segura. Las tres entregas siguen en español y draft.
 Dos borradores en español cubren valores, referencias, copias superficiales,
 coerción y retención mediante closures. El laboratorio `packages/javascript-runtime`
 comprueba semántica y observa heap de V8 con `--expose-gc`; las cifras son locales
-y la alternativa de capturar la longitud tiene una semántica distinta. Quedan por
-desarrollar prototipos, módulos y más detalles del runtime. Los artículos son draft.
+y la alternativa de capturar la longitud tiene una semántica distinta. La continuación desarrolla prototipos y módulos; quedan más detalles del runtime
+para posteriores entregas. Los artículos son draft.
+
+Continuación P013: dos borradores adicionales explican la búsqueda por la cadena
+de prototipos y los live bindings de ES modules. El laboratorio verifica métodos
+compartidos, ocultación de propiedades y exportaciones observadas entre módulos
+en Node.js. No prueba bundlers, navegadores ni rendimiento. Todo permanece draft.
