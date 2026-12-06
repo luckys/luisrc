@@ -2390,3 +2390,11 @@ funciones intercambiables, incluida una closure configurada por umbral. El
 laboratorio comprueba el contrato de salida, entradas inválidas y que no se
 llame a la política antes de validar. No afirma que una política arbitraria sea
 pura o segura. Las tres entregas siguen en español y draft.
+
+## 21. JavaScript por dentro: inicio de P013
+
+Dos borradores en español cubren valores, referencias, copias superficiales,
+coerción y retención mediante closures. El laboratorio `packages/javascript-runtime`
+comprueba semántica y observa heap de V8 con `--expose-gc`; las cifras son locales
+y la alternativa de capturar la longitud tiene una semántica distinta. Quedan por
+desarrollar prototipos, módulos y más detalles del runtime. Los artículos son draft.
