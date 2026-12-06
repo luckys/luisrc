@@ -2358,3 +2358,14 @@ entregas. Validación tiene conceptos comunes, Zod y alternativa Pydantic; error
 separa contrato público de diagnóstico; paginación separa navegación, consistencia y
 rendimiento; evolución separa compatibilidad de transición. URLs originales y tres
 laboratorios conservados. No se aumenta el número de fichas cubiertas del catálogo.
+
+## 19. Git y colaboración: inicio de P010
+
+La ficha P010 se desarrolla como una serie independiente de la serie dedicada a
+estructuras de datos y algoritmos. Los primeros borradores explican staging,
+commits, ramas, merge y rebase, y reproducen un conflicto en un repositorio local.
+El laboratorio vive en `packages/git-conflict-lab` del repositorio de ejemplos;
+comprueba el contenido resuelto, los padres del merge y el árbol limpio. No crea
+una pull request real ni verifica reglas de una plataforma. Queda pendiente
+profundizar en revisión compartida y completar la comprobación de la ficha antes
+de considerarla terminada. Los artículos permanecen en español y draft.
