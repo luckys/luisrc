@@ -2416,3 +2416,11 @@ Continuación P014: dos borradores explican inferencia, relaciones entre tipos
 genéricos y mapped types para errores de formulario. El laboratorio comprueba
 los tipos esperados y ejecuta cuatro pruebas; la regla de correo es deliberadamente
 simple y no verifica entregabilidad. Todo permanece en español y draft.
+
+## 23. Asincronía en Node.js: inicio de P015
+
+Dos borradores cubren promesas, microtasks y un experimento HTTP con cálculo en
+el hilo principal o un worker. El laboratorio `packages/node-worker-responsiveness`
+comprueba respuestas y orden de un ejemplo; la comparación de latencias es una
+muestra local, no un benchmark de producción. Quedan por desarrollar streams,
+buffers y backpressure. Todo permanece en español y draft.
