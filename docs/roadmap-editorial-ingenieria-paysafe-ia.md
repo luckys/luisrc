@@ -2374,3 +2374,13 @@ Continuación P010: una tercera entrega explica referencias de seguimiento remot
 push rechazado y revisión de una propuesta. Un segundo laboratorio usa un remoto
 bare local y dos clones temporales; comprueba el rechazo, el merge y los archivos
 de ambas contribuciones. No abre una pull request ni prueba reglas de plataforma.
+
+## 20. Paradigmas y diseño de código: inicio de P012
+
+Dos borradores en español comparan una regla de carrito con acumulación
+imperativa, funciones sin efectos externos y un objeto con estado privado.
+El laboratorio `packages/programming-paradigms` verifica umbrales, entradas
+inválidas y conservación del estado. Herencia, polimorfismo y composición se
+introducen como decisiones de diseño; la política inyectable se propone como
+extensión, no como código ya probado. Queda pendiente desarrollar y comprobar
+esa comparación antes de considerar completa la ficha P012. Todo sigue en draft.
