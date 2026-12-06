@@ -2369,3 +2369,8 @@ comprueba el contenido resuelto, los padres del merge y el árbol limpio. No cre
 una pull request real ni verifica reglas de una plataforma. Queda pendiente
 profundizar en revisión compartida y completar la comprobación de la ficha antes
 de considerarla terminada. Los artículos permanecen en español y draft.
+
+Continuación P010: una tercera entrega explica referencias de seguimiento remoto,
+push rechazado y revisión de una propuesta. Un segundo laboratorio usa un remoto
+bare local y dos clones temporales; comprueba el rechazo, el merge y los archivos
+de ambas contribuciones. No abre una pull request ni prueba reglas de plataforma.

@@ -93,3 +93,5 @@ Antes de compartir una rama, comprueba `git status`, examina el diff frente a la
 El laboratorio no crea una pull request. En una plataforma real, la revisión y las reglas de protección dependen de su configuración; una conversación favorable no sustituye automáticamente las comprobaciones exigidas por el repositorio. La [guía de revisión de GitHub](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/reviewing-proposed-changes-in-a-pull-request) explica el flujo de esa plataforma.
 
 Como ejercicio, repite el conflicto manualmente en un repositorio temporal y cambia la decisión a 15. Antes de concluir el merge, compara las tres entradas del índice y explica por qué ese resultado sería adecuado para el requisito imaginado.
+
+En la siguiente entrega veremos [qué hacer cuando otra persona actualiza una rama remota](/posts/git-ramas-remotas-push-revision) mientras preparamos una revisión.
