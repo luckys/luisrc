@@ -97,13 +97,15 @@ Con Node.js 24 o superior, desde la raíz del [repositorio de ejemplos](https://
 node --test packages/snapshot-stream/tests/*.test.mjs
 ```
 
-Las seis pruebas pasan en Linux con Node 26.13.1. Cada una crea un servidor en un puerto local temporal. Comprueban el cambio perdido, el replay, el reset por retención insuficiente, la prioridad de cabecera, cursores inválidos y la entrega posterior al replay.
+Las siete pruebas pasan en Linux con Node 26.13.1. Cada una crea un servidor en un puerto local temporal. Comprueban el cambio perdido, el replay, el límite exacto de retención con dos eventos en orden, el reset por retención insuficiente, la prioridad de cabecera, cursores inválidos y la entrega posterior al replay.
 
 No hay base de datos, persistencia, autenticación, múltiples procesos, proxy ni pruebas de consumidores lentos. Tampoco se demuestra entrega exactamente una vez. El [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/snapshot-stream/README.md) recoge los límites y comandos.
 
 ## Ejercicio: quedarse justo dentro de la retención
 
-Lee el snapshot inicial, genera exactamente dos incrementos y conéctate desde su cursor. Debes recibir ambos en orden, sin `reset`. Repite con tres incrementos: como solo quedan dos retenidos, debe llegar un snapshot de reset con valor y cursor tres. Añade la primera comprobación a las pruebas; la segunda ya está cubierta.
+Lee el snapshot inicial, genera exactamente dos incrementos y conéctate desde su cursor. Debes recibir ambos en orden, sin `reset`. Repite con tres incrementos: como solo quedan dos retenidos, debe llegar un snapshot de reset con valor y cursor tres. Las pruebas cubren ambas fronteras.
+
+Como ampliación, toma un snapshot después del primer incremento, genera dos incrementos más y conéctate desde ese cursor. Comprueba que se recuperan los eventos con cursor `2` y `3` en orden. Explica por qué ese cursor todavía está justo dentro del historial retenido.
 
 Con una vista que puede recuperar cambios, la siguiente entrega aborda otro problema: [cómo conservar ediciones concurrentes hechas sin conexión](/posts/crdt-yjs-offline-convergencia).
 
