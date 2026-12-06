@@ -2403,3 +2403,11 @@ Continuación P013: dos borradores adicionales explican la búsqueda por la cade
 de prototipos y los live bindings de ES modules. El laboratorio verifica métodos
 compartidos, ocultación de propiedades y exportaciones observadas entre módulos
 en Node.js. No prueba bundlers, navegadores ni rendimiento. Todo permanece draft.
+
+## 22. TypeScript y tipos seguros: inicio de P014
+
+Dos borradores en español presentan uniones discriminadas, narrowing, never,
+unknown y validación runtime con Zod. El laboratorio `packages/typescript-payment`
+compila con TypeScript estricto y valida tres estados ficticios sin red ni pagos
+reales. Queda por desarrollar inferencia, genéricos y mapped types con ejemplos
+comprobados. Los artículos permanecen en draft.
