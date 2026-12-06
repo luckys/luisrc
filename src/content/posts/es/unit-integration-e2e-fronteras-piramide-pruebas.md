@@ -109,7 +109,26 @@ test('HTTP: dos comandos con versión cero no reciben ambos éxito', async (t) =
 
 Esto comprueba el contrato observable para esas dos solicitudes. No fuerza un intercalado específico entre las lecturas y las escrituras, y SQLite se usa desde una única conexión síncrona. Para demostrar una carrera entre escritores independientes necesitaríamos controlar ese intercalado y usar conexiones o procesos apropiados.
 
-No añadimos sleeps para intentar que la carrera «salga». Tampoco inferimos seguridad frente a cualquier carrera porque esta ejecución termine bien.
+## Dos procesos con la misma versión inicial
+
+El laboratorio incluye una [prueba adicional](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/testing-strategy/tests/sqlite-processes.test.mjs) con dos procesos Node y un archivo SQLite temporal compartido. Ambos leen `j-1` en `queued`, versión `0`, antes de que se permita escribir a ninguno. Después, el controlador ordena las escrituras:
+
+```text
+proceso A: lee v0 ───────→ guarda running/v1 ─→ éxito
+proceso B: lee v0 ────────────────────────────→ intenta guardar con v0 ─→ conflicto
+```
+
+El primer `compareAndSet` modifica una fila. El segundo usa la versión que había leído, pero el `WHERE version = 0` ya no encuentra la fila; devuelve `false`. Una tercera conexión comprueba que el estado final es `running`, versión `1`.
+
+La prueba usa mensajes entre procesos como barreras, no pausas para intentar que la carrera «salga». Los dos escritores **no ejecutan el `UPDATE` simultáneamente**: el controlador espera al resultado de A antes de permitir el intento de B. El caso demuestra que una lectura desactualizada no sobrescribe la actualización anterior bajo ese intercalado; no mide contención de locks, cargas reales ni todos los posibles fallos de SQLite.
+
+Para repetirla desde el repositorio de ejemplos con una versión de Node compatible con el laboratorio:
+
+```bash
+node --test packages/testing-strategy/tests/sqlite-processes.test.mjs
+```
+
+El test crea y elimina su propio directorio temporal. Tampoco inferimos seguridad frente a cualquier carrera porque esta ejecución termine bien.
 
 ## Qué conservar en una futura E2E
 
