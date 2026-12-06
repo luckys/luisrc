@@ -81,7 +81,7 @@ pnpm --ignore-workspace run start
 
 Abre `http://127.0.0.1:4191/broken`. En la consola del navegador ejecuta `localStorage.setItem('order', 'Pedido local')` y recarga. Compara el contador de errores con la ruta `/fixed`, que comparte el almacenamiento del mismo origen. El servidor solo escucha en loopback.
 
-Las cuatro pruebas pasaron en Linux con React 19.2.0, Playwright 1.56.1 y Chromium Headless Shell 141. Comprueban el HTML devuelto, la discrepancia recuperable en `broken`, la ausencia de esa discrepancia observada en `fixed` el funcionamiento del botón y el caso sin preferencia guardada. El [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/hydration-mismatch/README.md) documenta una incidencia de extracción del navegador y cómo se ejecutó el experimento.
+Las cinco pruebas pasaron en Linux con React 19.2.0, Playwright 1.56.1 y Chromium Headless Shell 141. Comprueban el HTML devuelto, la discrepancia recuperable en `broken`, la ausencia de esa discrepancia en `fixed`, el funcionamiento del botón y el caso sin preferencia guardada. También simulan un error `SecurityError` al acceder a `localStorage`: en ambas rutas se conserva el valor del servidor y el botón sigue funcionando. La simulación no comprueba una política real del navegador. El [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/hydration-mismatch/README.md) explica cómo se ejecutó el experimento.
 
 No medimos tiempos, flashes visuales, tráfico real ni comportamiento en otros navegadores. `renderToString` se usa para simplificar el ejemplo: [no espera contenido ni implementa streaming](https://react.dev/reference/react-dom/server/renderToString).
 
