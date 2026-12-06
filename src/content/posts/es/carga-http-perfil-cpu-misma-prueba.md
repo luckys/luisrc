@@ -41,7 +41,17 @@ En una campaña local del 29 de noviembre de 2026, con Node 26.13.1 y k6 2.3.0 e
 
 En la fase de 300, el p95 está cerca del timeout configurado y aparecen checks fallidos. El resumen archivado no identifica la causa individual de cada fallo. Además, k6 descartó 628 iteraciones porque no había VUs disponibles para iniciarlas según el calendario. Esas iteraciones no son respuestas `500` del servidor: son trabajo que el generador no llegó a lanzar.
 
+## Por qué pueden faltar usuarios virtuales
+
+En este escenario, cada **usuario virtual** (**VU**) ejecuta una iteración a la vez. Mientras espera a que termine, no está disponible para iniciar otra. Si las iteraciones duran más, hacen falta más VUs para mantener la misma tasa de inicio.
+
+Como ejemplo hipotético, imaginemos una tasa sostenida de `300` iteraciones por segundo y una duración **media** de `0,2` segundos por iteración. En condiciones estables, necesitaríamos en torno a `300 × 0,2 = 60` iteraciones simultáneas. Con un máximo de 60 VUs no quedaría margen para variaciones ni para el trabajo adicional del script; si algunos tardan más, k6 puede no encontrar un VU libre cuando toca iniciar otra iteración.
+
+Esa cuenta es una aproximación para entender la relación entre tasa, duración media y concurrencia. **No calcula cuántos VUs necesitó la campaña archivada**: no hemos usado aquí la duración media de sus iteraciones ni medido por separado el coste del generador. Tampoco se debe sustituir la media por el p95 de la tabla y presentar el resultado como concurrencia medida. Para dimensionar el ensayo habría que observar duración, recursos y VUs, y dejar margen para su variabilidad.
+
 `http_req_duration` es la métrica de duración HTTP de k6, no toda la latencia experimentada por un usuario. Los resúmenes incluyen peticiones fallidas. La fase duró solo cuatro segundos y el profiler estaba activo: estos datos muestran degradación en este ensayo, pero no permiten fijar un punto exacto de saturación ni separar con certeza el límite del generador del de la aplicación. [Referencia de métricas de k6](https://grafana.com/docs/k6/latest/using-k6/metrics/reference/).
+
+El timeout también condiciona la lectura del p95: una petición que el cliente abandona no nos dice cuánto habría tardado en completarse si hubiera seguido esperando. Conviene presentar ese percentil junto con los fallos, el timeout y las iteraciones descartadas, no usarlo como una descripción completa de todas las solicitudes que se quisieron ofrecer.
 
 ## Qué añade el perfil de CPU
 
