@@ -2382,5 +2382,11 @@ imperativa, funciones sin efectos externos y un objeto con estado privado.
 El laboratorio `packages/programming-paradigms` verifica umbrales, entradas
 inválidas y conservación del estado. Herencia, polimorfismo y composición se
 introducen como decisiones de diseño; la política inyectable se propone como
-extensión, no como código ya probado. Queda pendiente desarrollar y comprobar
-esa comparación antes de considerar completa la ficha P012. Todo sigue en draft.
+extensión en esa primera entrega; la continuación documentada a continuación
+implementa y prueba dicha comparación. Todo sigue en draft.
+
+Continuación P012: una tercera entrega implementa políticas de descuento como
+funciones intercambiables, incluida una closure configurada por umbral. El
+laboratorio comprueba el contrato de salida, entradas inválidas y que no se
+llame a la política antes de validar. No afirma que una política arbitraria sea
+pura o segura. Las tres entregas siguen en español y draft.

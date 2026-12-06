@@ -65,7 +65,7 @@ El **polimorfismo** permite trabajar con distintas implementaciones mediante un 
 
 La **herencia** comparte o especializa comportamiento mediante una relación entre clases. Puede ser apropiada cuando la sustitución tiene sentido y se mantiene el contrato; una jerarquía creada solo para reutilizar unas líneas puede acoplar cambios que deberían evolucionar por separado. No necesitamos ninguna jerarquía para la regla de este ejemplo.
 
-La política inyectable y las variantes son propuestas para ampliar el ejercicio, no forman parte del laboratorio ejecutado. Para el caso actual, compartir la función de cálculo mantiene una sola definición del descuento.
+Para el caso actual, compartir la función de cálculo mantiene una sola definición del descuento. En la [siguiente entrega](/posts/politicas-descuento-composicion-closures) implementamos y probamos políticas intercambiables por separado.
 
 ## Comprobar el comportamiento, no la implementación privada
 
