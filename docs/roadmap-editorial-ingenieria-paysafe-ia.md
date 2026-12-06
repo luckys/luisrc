@@ -2422,5 +2422,10 @@ simple y no verifica entregabilidad. Todo permanece en español y draft.
 Dos borradores cubren promesas, microtasks y un experimento HTTP con cálculo en
 el hilo principal o un worker. El laboratorio `packages/node-worker-responsiveness`
 comprueba respuestas y orden de un ejemplo; la comparación de latencias es una
-muestra local, no un benchmark de producción. Quedan por desarrollar streams,
+muestra local, no un benchmark de producción. La continuación desarrolla streams,
 buffers y backpressure. Todo permanece en español y draft.
+
+Continuación P015: dos borradores explican UTF-8 entre fragmentos, streams,
+backpressure y pipeline. `packages/node-streams-lab` comprueba reconstrucción,
+señales y propagación de error; acumula el resultado y no demuestra memoria
+acotada. Los artículos siguen en draft.
