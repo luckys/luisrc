@@ -2409,5 +2409,10 @@ en Node.js. No prueba bundlers, navegadores ni rendimiento. Todo permanece draft
 Dos borradores en español presentan uniones discriminadas, narrowing, never,
 unknown y validación runtime con Zod. El laboratorio `packages/typescript-payment`
 compila con TypeScript estricto y valida tres estados ficticios sin red ni pagos
-reales. Queda por desarrollar inferencia, genéricos y mapped types con ejemplos
+reales. La continuación desarrolla inferencia, genéricos y mapped types con ejemplos
 comprobados. Los artículos permanecen en draft.
+
+Continuación P014: dos borradores explican inferencia, relaciones entre tipos
+genéricos y mapped types para errores de formulario. El laboratorio comprueba
+los tipos esperados y ejecuta cuatro pruebas; la regla de correo es deliberadamente
+simple y no verifica entregabilidad. Todo permanece en español y draft.
