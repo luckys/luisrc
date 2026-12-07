@@ -2492,3 +2492,11 @@ como tutoriales independientes de sintaxis. Los dos borradores P016 ya existente
 se conservan pendientes de revisión con el criterio editorial vigente de la serie 02.
 La continuación priorizará preguntas de ingeniería y evitará duplicar los cursos
 locales, que también cubren aspectos internos y concurrencia.
+
+## 26. Revisión de TypeScript orientada a mecanismos
+
+Se retiran los cuatro borradores introductorios de uniones, validación, genéricos
+ y mapped types y su laboratorio de práctica. Se sustituyen por un artículo sobre
+compatibilidad estructural y serialización, con código incluido y comprobado. No se
+considera terminada la revisión de JavaScript, Node.js y Python: faltan leer sus
+artículos y contrastar el valor de cada práctica con los cursos correspondientes.
