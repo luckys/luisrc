@@ -244,6 +244,52 @@ El diagrama es una simplificación: cada ficha más abajo incluye prerrequisitos
 - **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
 
 
+### Criterio editorial vigente para lenguajes y runtimes
+
+Este criterio sustituye las instrucciones anteriores de P013–P018 que pidan cubrir
+fundamentos de un lenguaje como si fueran un curso. El objetivo es ayudar a tomar
+mejores decisiones de ingeniería mediante modelos de ejecución, límites, costes,
+fallos y mediciones reproducibles. No se pretende repetir la sintaxis, la
+referencia oficial ni los ejercicios de los cursos locales de Learning Hard Yourself.
+Los fundamentos mínimos necesarios pueden explicarse brevemente o enlazarse.
+
+Antes de proponer cada artículo, contrastar su pregunta y su alcance con los cursos
+locales `content/es/00.javascript-fundamentals`, `01.nodejs-fundamentals`,
+`02.typescript-fundamentals` y `03.python-fundamentals`. Algunos cursos también
+explican mecanismos internos: la profundidad por sí sola no evita duplicación.
+El borrador debe aportar una perspectiva identificable, por ejemplo una investigación
+de un fallo, un experimento reproducible, una comparación con límites explícitos o
+una decisión técnica contextualizada. Consultar documentación y fuentes primarias;
+no afirmar que un tema está ausente de ellas. El curso [The Hard Parts of JavaScript](https://master.dev/courses/javascript-hard-parts-v3/)
+es una referencia para construir modelos mentales, no una fuente que copiar.
+
+- **P013 JavaScript:** ámbitos y closures, ejecución, prototipos, memoria y GC
+  relacionados con fallos observables; distinguir semántica ECMAScript de detalles
+  de implementación del motor y de APIs del entorno.
+- **P014 TypeScript:** límites y decisiones del análisis estático, inferencia,
+  compatibilidad estructural, coste y mantenimiento de tipos complejos, y fronteras
+  de validación. TypeScript no tiene un runtime propio: identificar compilador,
+  JavaScript emitido, motor y entorno cuando corresponda.
+- **P015 Node.js:** relacionar event loop, libuv, colas, streams, procesos y workers
+  con latencia, memoria, paralelismo y diagnóstico. Precisar versión y plataforma.
+- **P016 Python:** reemplazar la lista de sintaxis por preguntas sobre modelo de
+  objetos y referencias, gestión de memoria, iteración y ciclo de vida de recursos,
+  solo cuando añadan una explicación o evidencia que complemente los cursos.
+- **P017 Python profesional:** no hacer una guía genérica de packaging o type hints;
+  tratar fronteras y decisiones de arquitectura, importación o tipado únicamente
+  cuando exista una pregunta técnica específica y no duplicada.
+- **P018 concurrencia en Python:** explicar mecanismos y decisiones entre asyncio,
+  threads y procesos, incluyendo cancelación, I/O y CPU, costes y condiciones del
+  GIL. Identificar implementación y versión; contemplar builds free-threaded sin
+  suponer que todas las instalaciones de Python se comportan igual.
+- **P019 errores:** enfocarlo como diseño transversal y recuperación entre fronteras,
+  evitando convertirlo en un tutorial de excepciones de un lenguaje.
+
+Los artículos existentes no se eliminan automáticamente. Revisar individualmente su
+valor diferencial y alcance antes de ampliarlos, fusionarlos o proponer su retirada.
+Los futuros ejemplos y diagramas deben explicar decisiones y mecanismos concretos;
+una comparación de rendimiento debe especificar entorno, carga, medición y límites.
+
 ### Serie 02. Programación y fundamentos del código (posts 010–019)
 
 **Propósito de la serie:** Refrescar TypeScript y Python con énfasis en ejecución, modularidad, concurrencia y errores.
@@ -2437,3 +2483,12 @@ excepciones encadenadas y cierre de archivos con context managers. El laboratori
 `packages/python-iteration` incluye cuatro pruebas y compara picos rastreados con
 tracemalloc para una suma sintética. Quedan por desarrollar colecciones,
 unpacking y decoradores. Los artículos siguen en draft.
+
+## 25. Cambio de enfoque: lenguajes y runtimes
+
+La instrucción posterior del autor sustituye la propuesta de continuar P016 con
+artículos genéricos sobre colecciones, unpacking y decoradores. No se redactarán
+como tutoriales independientes de sintaxis. Los dos borradores P016 ya existentes
+se conservan pendientes de revisión con el criterio editorial vigente de la serie 02.
+La continuación priorizará preguntas de ingeniería y evitará duplicar los cursos
+locales, que también cubren aspectos internos y concurrencia.
