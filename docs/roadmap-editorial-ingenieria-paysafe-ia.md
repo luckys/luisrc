@@ -2550,3 +2550,7 @@ sin servidor ni persistencia, y no completa por sí solo todos los temas de P019
 P019 continúa con una decisión de propagación cuando fallan la operación y la
 limpieza. El ejemplo conserva ambos valores y cubre las cuatro combinaciones;
 no simula conexiones reales ni garantiza limpieza tras interrupción del proceso.
+
+P019 añade una entrega sobre clasificación de resultados parciales por elemento.
+El ejemplo exige respuesta completa y separa candidatos a reintento de resultados
+inciertos; no ejecuta reintentos, persiste resultados ni garantiza idempotencia.
