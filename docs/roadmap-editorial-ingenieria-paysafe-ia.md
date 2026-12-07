@@ -2536,3 +2536,7 @@ no pretende probar atomicidad de una expresión concreta ni coordinación distri
 P018 incluye una comparación local de cálculo Python secuencial, hilos y procesos
 con arranque `spawn` incluido. Se archivan tres muestras por configuración y sus
 límites; el experimento no representa pools calientes ni cargas nativas.
+
+El artículo de admisión P018 incorpora un visor de instantáneas hipotéticas con
+controles de elementos, consumidores y capacidad. El modelo y la conexión de sus
+controles tienen pruebas; no representa señales de cierre ni predice uso de memoria.

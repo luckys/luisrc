@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de admisión con asyncio</title>
+<style>
+:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;margin:0;padding:1rem}h2{font-size:1.2rem;margin:.2rem 0}label{display:block;font-weight:600;margin:.7rem 0 .2rem}input{font:inherit;width:100%;max-width:12rem;padding:.3rem;box-sizing:border-box}button{font:inherit;padding:.45rem .8rem;margin-top:.8rem;border:1px solid #a8bbd4;border-radius:.35rem;background:#25334a;color:white}table{width:100%;border-collapse:collapse;margin:1rem 0;text-align:left}th,td{border-bottom:1px solid #64748b;padding:.4rem}th{vertical-align:bottom}.note{background:#1e293b;padding:.75rem;border-radius:.5rem}#error{color:#fca5a5} :focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style>
+</head>
+<body>
+<h2>¿Dónde queda el trabajo pendiente?</h2>
+<p>Modelo conceptual: los consumidores están detenidos y el productor intenta llenar la cola. Modifica los valores para comparar dos diseños.</p>
+<form id="controls">
+<label for="total">Elementos totales (0 a 100.000)</label><input id="total" type="number" min="0" max="100000" step="1" value="1000" required>
+<label for="workers">Permisos o consumidores (1 a 100)</label><input id="workers" type="number" min="1" max="100" step="1" value="4" required>
+<label for="capacity">Capacidad de la cola (1 a 100.000)</label><input id="capacity" type="number" min="1" max="100000" step="1" value="8" required>
+<button type="submit">Calcular</button>
+</form>
+<p id="error" role="alert"></p>
+<section id="output" class="note" aria-live="polite">
+<table><caption>Instantánea antes de liberar las operaciones activas</caption><thead><tr><th scope="col">Concepto</th><th scope="col">Semáforo</th><th scope="col">Cola acotada</th></tr></thead><tbody>
+<tr><th scope="row">Tareas de trabajo creadas</th><td id="sem-tasks"></td><td id="queue-tasks"></td></tr>
+<tr><th scope="row">Elementos activos</th><td id="sem-active"></td><td id="queue-active"></td></tr>
+<tr><th scope="row">Tareas esperando permiso</th><td id="sem-waiting"></td><td>—</td></tr>
+<tr><th scope="row">Elementos dentro de la cola</th><td>—</td><td id="queue-queued"></td></tr>
+<tr><th scope="row">Elemento que intenta insertar el productor</th><td>—</td><td id="queue-held"></td></tr>
+<tr><th scope="row">Elementos aún no obtenidos de la fuente</th><td>—</td><td id="queue-remaining"></td></tr>
+</tbody></table><p id="status"></p>
+</section>
+<p>Es una instantánea calculada, no una medición ni una simulación del event loop. Supone una fuente perezosa, un productor y consumidores detenidos; no estima bytes ni incluye tareas internas de asyncio o señales de cierre.</p>
+<script type="module" src="./explorer.mjs"></script>
+</body></html>

@@ -99,6 +99,14 @@ python3 packages/python-asyncio-admission/admission.py
 
 Las pruebas comprueban los conteos de una configuración más pequeña, la finalización de todos los elementos y el rechazo de una capacidad no positiva. Los límites de espera de la instrumentación evitan que una regresión deje colgada la prueba; no son límites de servicio.
 
+## Explorar otras cantidades
+
+El siguiente visor calcula una instantánea conceptual con los mismos supuestos: una fuente perezosa, consumidores detenidos y un productor que intenta llenar la cola. Cambia el número de elementos, los consumidores y la capacidad para ver dónde queda el trabajo. La fila del productor cuenta el elemento que intenta insertar cuando la cola ya está llena.
+
+<iframe src="/assets/interactive/python-admission/explorer.html" title="Comparación interactiva de admisión con semáforo y cola acotada" loading="lazy" width="100%" height="900" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+
+[Abrir el visor en una pestaña](/assets/interactive/python-admission/explorer.html). No ejecuta Python, no predice memoria ni latencia y no representa tareas internas o señales de cierre. Los valores modificados son cálculos hipotéticos, no resultados del experimento.
+
 ## Qué queda fuera del límite de la cola
 
 Ocho elementos en cola no significan ocho elementos en toda la aplicación. En la instantánea hay además cuatro en manos de consumidores y el productor conserva el elemento que intenta insertar. También podrían existir datos en buffers de red, en una lista construida previamente o en resultados acumulados. Una cola limita **sus propias entradas**, no el tamaño en bytes de cada una ni la memoria de las demás etapas.
