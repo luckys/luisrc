@@ -2546,3 +2546,7 @@ controles tienen pruebas; no representa señales de cierre ni predice uso de mem
 P019 empieza con una comparación entre rechazo de negocio y fallo técnico,
 encadenamiento de causa y proyección pública de errores. El ejemplo es aislado,
 sin servidor ni persistencia, y no completa por sí solo todos los temas de P019.
+
+P019 continúa con una decisión de propagación cuando fallan la operación y la
+limpieza. El ejemplo conserva ambos valores y cubre las cuatro combinaciones;
+no simula conexiones reales ni garantiza limpieza tras interrupción del proceso.
