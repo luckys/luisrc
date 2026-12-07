@@ -2532,3 +2532,7 @@ barrera controlada; no afirman ahorro en bytes ni resultados de rendimiento.
 P018 incluye ahora una actualización perdida entre hilos coordinada por barrera y
 su variante con lock. El experimento demuestra la invariante dentro de un proceso;
 no pretende probar atomicidad de una expresión concreta ni coordinación distribuida.
+
+P018 incluye una comparación local de cálculo Python secuencial, hilos y procesos
+con arranque `spawn` incluido. Se archivan tres muestras por configuración y sus
+límites; el experimento no representa pools calientes ni cargas nativas.
