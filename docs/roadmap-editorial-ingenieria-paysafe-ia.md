@@ -2524,3 +2524,7 @@ P018 continúa con un borrador sobre awaitables ya preparados y suspensión real
 Un laboratorio compara `Event.wait()` con el evento activado o pendiente y una
 cesión mediante `sleep(0)`; sus pruebas verifican orden en el event loop por
 defecto, no una garantía de equidad ni de latencia en producción.
+
+P018 amplía la comparación de admisión con un experimento de semáforo frente a
+productor y cola acotada. Las cifras son conteos de tareas y elementos bajo una
+barrera controlada; no afirman ahorro en bytes ni resultados de rendimiento.
