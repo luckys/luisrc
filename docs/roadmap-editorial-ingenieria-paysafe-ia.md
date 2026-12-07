@@ -2528,3 +2528,7 @@ defecto, no una garantía de equidad ni de latencia en producción.
 P018 amplía la comparación de admisión con un experimento de semáforo frente a
 productor y cola acotada. Las cifras son conteos de tareas y elementos bajo una
 barrera controlada; no afirman ahorro en bytes ni resultados de rendimiento.
+
+P018 incluye ahora una actualización perdida entre hilos coordinada por barrera y
+su variante con lock. El experimento demuestra la invariante dentro de un proceso;
+no pretende probar atomicidad de una expresión concreta ni coordinación distribuida.
