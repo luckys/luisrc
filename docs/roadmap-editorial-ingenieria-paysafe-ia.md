@@ -2511,3 +2511,11 @@ P015-PROMISES ahora investiga una cadena acotada de microtasks frente a
 `setImmediate`, con un experimento y pruebas en `node-worker-responsiveness`.
 La comparación no sustituye los artículos existentes sobre CPU y race conditions,
 que responden preguntas diferentes. La revisión de los demás borradores continúa.
+
+## 27. Concurrencia en Python: cancelación y efectos en hilos
+
+P018 comienza con un borrador sobre la frontera entre cancelación de asyncio y
+trabajo ya iniciado con `to_thread`. El experimento coordina dos eventos sin
+servicios externos y comprueba que el hilo termina después de cancelarse la tarea.
+Complementa los cursos de TaskGroup y executors con una decisión sobre efectos,
+timeouts y reconciliación; no completa por sí solo toda la ficha P018.
