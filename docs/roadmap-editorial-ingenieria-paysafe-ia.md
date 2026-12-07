@@ -2540,3 +2540,9 @@ límites; el experimento no representa pools calientes ni cargas nativas.
 El artículo de admisión P018 incorpora un visor de instantáneas hipotéticas con
 controles de elementos, consumidores y capacidad. El modelo y la conexión de sus
 controles tienen pruebas; no representa señales de cierre ni predice uso de memoria.
+
+## 28. Diseño y tratamiento de errores: decisiones y fronteras
+
+P019 empieza con una comparación entre rechazo de negocio y fallo técnico,
+encadenamiento de causa y proyección pública de errores. El ejemplo es aislado,
+sin servidor ni persistencia, y no completa por sí solo todos los temas de P019.
