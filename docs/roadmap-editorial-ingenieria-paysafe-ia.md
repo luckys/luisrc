@@ -2506,3 +2506,8 @@ delegación; P013-CLOSURES incorpora rutas de retención y uso de heap snapshots
 Los ejemplos existentes se conservan como evidencia y sus pruebas pasan. Falta
 revisar las otras entregas y su posible solapamiento con los cursos, especialmente
 los artículos relacionados con asincronía que ya existían en el blog.
+
+P015-PROMISES ahora investiga una cadena acotada de microtasks frente a
+`setImmediate`, con un experimento y pruebas en `node-worker-responsiveness`.
+La comparación no sustituye los artículos existentes sobre CPU y race conditions,
+que responden preguntas diferentes. La revisión de los demás borradores continúa.

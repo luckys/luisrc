@@ -1,6 +1,6 @@
 ---
 id: P015-PROMISES
-title: 'Promesas y event loop en Node.js: cuándo continúa el código asíncrono'
+title: 'Por qué las microtasks pueden retrasar el event loop de Node.js'
 published: 2026-12-06T13:00:00Z
 locale: es
 translationKey: nodejs-promises-microtasks-event-loop
@@ -48,6 +48,35 @@ Timer:                                                                        ca
 
 El diagrama corresponde a este programa, no a una regla universal que ordene todos los callbacks de Node.js. El momento de un timer es un umbral, no una cita exacta. La relación entre `setImmediate`, timers y otras colas depende del contexto y de la versión; la [guía del event loop de Node.js](https://nodejs.org/learn/asynchronous-work/event-loop-timers-and-nexttick) detalla sus fases.
 
+## Encadenar microtasks puede retrasar otros callbacks
+
+Una microtask que termina rápidamente puede parecer inofensiva. El problema aparece si cada una programa otra y la cadena crece sin dejar que Node.js vuelva a atender otras fases del event loop. Que el trabajo esté dividido en callbacks no significa automáticamente que esté cediendo el turno a los timers o a la entrada y salida.
+
+El [experimento completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/node-worker-responsiveness/starvation.mjs) compara dos maneras de programar 1 000 pasos. Una sonda registrada con `setImmediate` observa cuántos han terminado cuando llega su turno:
+
+```js
+let completed = 0;
+
+setImmediate(() => console.log('Sonda:', completed));
+
+function step() {
+  completed += 1;
+  if (completed < 1000) queueMicrotask(step);
+}
+queueMicrotask(step);
+```
+
+En Node.js 26.13.1 el programa muestra `Sonda: 1000`: los pasos van encolando más microtasks antes de que se atienda la sonda. Si sustituimos las dos llamadas a `queueMicrotask(step)` por `setImmediate(step)`, la sonda se registra primero y observa `0`; los pasos se ejecutan después. Esta segunda variante no hace el trabajo antes: da una oportunidad al event loop para atender otros callbacks.
+
+```text
+microtasks:  paso 1 → paso 2 → … → paso 1000 → sonda immediate
+immediates:  sonda → paso 1 → … → paso 1000
+```
+
+La comparación ilustra el orden de **este programa**, no demuestra que `setImmediate` garantice equidad, un límite de latencia o prioridad frente a cualquier operación de red. Una cadena interminable de microtasks puede impedir que el programa llegue a otros trabajos; aquí usamos un límite precisamente para que el experimento termine. Programar demasiados callbacks también tiene coste. Si cada paso contiene un cálculo largo, dividirlo solo ayuda si cada fragmento es suficientemente corto; para trabajo CPU intensivo puede ser más apropiado un worker.
+
+Node.js tiene además la cola propia de `process.nextTick`. Su orden relativo con las microtasks depende del contexto, incluidos CommonJS y ES modules, por lo que no se debe deducir una regla universal a partir de este ejemplo. La [documentación de Node.js sobre setImmediate](https://nodejs.org/learn/asynchronous-work/understanding-setimmediate) explica esa distinción.
+
 ## Qué hace await con el trabajo que ya ha empezado
 
 `await` suspende la continuación de una función asíncrona hasta que se resuelve o rechaza el valor esperado. Esto permite que el hilo atienda otro trabajo mientras espera, siempre que el hilo no esté ejecutando código síncrono largo.
@@ -81,7 +110,7 @@ En el repositorio de ejemplos, con Node.js 20 o posterior:
 
 ```bash
 cd packages/node-worker-responsiveness
-node --test ordering.test.mjs
+node --test ordering.test.mjs starvation.test.mjs
 ```
 
-La prueba verifica el orden de este ejemplo concreto. En la [siguiente entrega](/posts/nodejs-worker-threads-peticiones-cpu) compararemos una petición de cálculo en el hilo principal con otra ejecutada en un worker. Para las carreras lógicas que pueden ocurrir incluso en un solo hilo, consulta también [asincronía y race conditions](/posts/asincronia-nodejs-carreras-concurrencia).
+Las pruebas verifican el orden del ejemplo inicial y los contadores de ambas variantes acotadas; no miden latencia real ni rendimiento de producción. En la [siguiente entrega](/posts/nodejs-worker-threads-peticiones-cpu) compararemos una petición de cálculo en el hilo principal con otra ejecutada en un worker. Para las carreras lógicas que pueden ocurrir incluso en un solo hilo, consulta también [asincronía y race conditions](/posts/asincronia-nodejs-carreras-concurrencia).
