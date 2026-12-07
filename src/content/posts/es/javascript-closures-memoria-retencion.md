@@ -40,6 +40,20 @@ código que conserva count ──> función ──> rows ──> elementos del a
 
 Los motores pueden optimizar la representación interna, pero deben respetar ese comportamiento observable. Mientras el array siga siendo alcanzable a través de una referencia necesaria, el recolector no puede tratarlo como un dato inaccesible.
 
+## La pregunta de diagnóstico es quién conserva la función
+
+Una closure no necesita que la función que la creó siga en la pila. Si una estructura de larga vida conserva la función, la información necesaria para resolver sus variables libres también debe seguir disponible mientras pueda observarse. El motor es libre de optimizar cómo la representa: un diagrama de referencias es un modelo de razonamiento, no una promesa sobre los objetos internos exactos de V8.
+
+Por ejemplo, una caché de callbacks que nunca elimina entradas puede conservar una función por cada informe. Si cada una necesita el array correspondiente, liberar la variable local del código que registró el callback no basta:
+
+```text
+raíz del programa → caché de callbacks → closure → array → filas
+```
+
+La reparación depende de la vida útil deseada. Si el callback ya no debe usarse, eliminarlo de la caché corta esa ruta. Si debe seguir disponible y necesita la longitud actual, quizá haya que cambiar el contrato o limitar la vida del informe: capturar solo una cifra fija cambiaría el resultado. Y si existe otra ruta hacia el array, eliminar el callback por sí solo no hará que el array sea inalcanzable.
+
+Un **heap snapshot** ayuda a investigar estas rutas. En Chrome DevTools se pueden comparar capturas tomadas tras repetir una operación y consultar los *retainers* del objeto sospechoso. El tamaño propio describe el objeto en sí; el tamaño retenido intenta reflejar lo que quedaría liberable si se eliminara ese objeto junto con los objetos que dependen exclusivamente de él. Ninguna de las dos cifras demuestra por sí sola que exista una fuga: hace falta relacionar la ruta con la vida útil esperada y repetir la operación bajo condiciones comparables. La [guía de heap snapshots](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots) explica las vistas disponibles.
+
 ## Capturar un número cambia el contrato
 
 Si el requisito es conservar la cantidad **en el momento de crear el contador**, podemos pasar solo ese número:
@@ -82,6 +96,6 @@ La función que retenía el array devolvió `2000000` antes de eliminar su refer
 
 Las tres pruebas comprueban la semántica: observar cambios en el array, conservar solo la longitud inicial y compartir estado entre dos métodos de una closure. No afirman que el recolector deba ejecutarse en un instante concreto.
 
-Como ejercicio, cambia el tamaño del array y repite el programa varias veces. Después plantea un requisito que necesite el valor actualizado y otro que necesite una fotografía: ¿qué versión elegirías en cada caso y quién debería dejar de conservar la función?
+Antes de cambiar la captura, identifica cuánto tiempo debe vivir el callback y si necesita el valor actualizado o una fotografía. Esa decisión determina si conviene liberar el callback, cambiar lo que conserva o mantener el array y acotar su propietario.
 
 Continúa con [prototipos y búsqueda de propiedades](/posts/javascript-prototipos-clases-busqueda-propiedades) y [ES modules y enlaces vivos](/posts/javascript-es-modules-importaciones-bindings) para completar estos fundamentos del runtime.

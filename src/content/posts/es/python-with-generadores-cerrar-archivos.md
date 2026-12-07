@@ -1,6 +1,6 @@
 ---
 id: P016-RESOURCES
-title: 'Python, with y generadores: cómo cerrar un archivo si dejas de leer antes'
+title: 'Por qué break no cierra un generador de Python y qué ocurre al llamar a close'
 published: 2026-12-06T14:01:00Z
 locale: es
 translationKey: python-with-generators-close-files
@@ -19,17 +19,33 @@ Un generador abre un archivo y entrega sus líneas una a una. Si leemos solo la 
 
 En la [entrega anterior](/posts/python-iteradores-generadores-listas-memoria) vimos el consumo diferido. Ahora seguiremos la vida del archivo para asegurarnos de que se cierra también cuando dejamos de leer antes de agotar el generador.
 
-## With libera el recurso al salir del bloque
+## Una interrupción del bucle no finaliza necesariamente el generador
 
-Para leer un archivo directamente, el patrón habitual es:
+Observa la vida del recurso sin depender de un archivo real:
 
 ```python
-with open('amounts.txt', encoding='utf-8') as file:
-    for line in file:
-        print(line.strip())
+events = []
+
+def reader():
+    try:
+        events.append('abierto')
+        yield 10
+        yield 20
+    finally:
+        events.append('cerrado')
+
+g = reader()
+for value in g:
+    break
+
+print(events)  # ['abierto']
+g.close()
+print(events)  # ['abierto', 'cerrado']
 ```
 
-Al salir del bloque, tanto si termina normalmente como si se produce una excepción, el gestor de contexto cierra el archivo. Esto no evita que `open` pueda fallar antes de entrar al bloque ni reemplaza el tratamiento apropiado de los errores.
+El bucle abandona el recorrido tras recibir el primer valor. Como conservamos `g`, el generador sigue suspendido en el primer `yield` y el bloque `finally` aún no se ha ejecutado. Llamar a `close()` provoca que el generador retome la salida desde ese punto y ejecute la limpieza pendiente.
+
+La diferencia importa en servicios que mantienen iteradores parcialmente consumidos: terminar el bucle y cerrar los recursos asociados son dos eventos distintos. Una ejecución concreta podría finalizar un generador cuando deje de estar referenciado, pero no es un contrato útil para decidir cuándo liberar un archivo.
 
 ## Un yield puede suspender el bloque abierto
 
@@ -50,6 +66,14 @@ crear generador ──> next() abre archivo ──> yield suspende
 ```
 
 No conviene depender del momento en que el recolector de basura destruya el generador para liberar un recurso que queremos cerrar de forma predecible.
+
+## Qué hace close durante la suspensión
+
+Cuando se llama a `close()` sobre un generador suspendido, Python provoca `GeneratorExit` en el punto donde quedó detenido. Esto permite ejecutar bloques `finally` y salir de gestores de contexto activos. Si el generador está suspendido en `yield from`, la operación se propaga al iterador delegado cuando este dispone de `close`, antes de continuar la salida del generador exterior. En el ejemplo, el `with` exterior termina cerrando el archivo.
+
+No hay que capturar `GeneratorExit` para seguir produciendo valores: si el generador vuelve a emitir uno durante el cierre, Python produce `RuntimeError`. Una excepción distinta que ocurra durante la limpieza puede propagarse a quien llama a `close`. Si el generador todavía no ha empezado, su cuerpo no ha abierto el archivo y cerrarlo no ejecuta ese cuerpo.
+
+Este análisis se refiere a generadores síncronos. Para generadores asíncronos existe `aclose()` y, cuando se necesita una limpieza determinista, `contextlib.aclosing`; hay que esperar esa limpieza en un contexto asíncrono adecuado.
 
 ## Cerrar explícitamente al terminar antes
 
@@ -77,4 +101,4 @@ python3 -m unittest -v
 
 Las cuatro pruebas incluyen una lectura detenida después del primer valor y un fallo de conversión. Usan `StringIO` y sustituyen `open` para observar si el recurso se cerró; no son una prueba de permisos o del sistema de archivos real. También comprueban que `InvalidRecord` conserve la excepción original como causa.
 
-Como ejercicio, elimina temporalmente `closing` de la primera prueba y observa el estado del archivo mientras aún conservas el generador. Después restaura el cierre. La [documentación de contextlib](https://docs.python.org/3/library/contextlib.html#contextlib.closing) describe esta utilidad y el protocolo de context managers.
+El ejemplo con `events` se ejecutó con Python 3.12.3. Para contrastar la delegación y sus casos límite, consulta [PEP 380](https://peps.python.org/pep-0380/) y la [referencia del protocolo de generadores](https://docs.python.org/3/reference/expressions.html#generator-iterator-methods). La [documentación de contextlib](https://docs.python.org/3/library/contextlib.html#contextlib.closing) describe `closing` y `aclosing`.

@@ -2500,3 +2500,9 @@ Se retiran los cuatro borradores introductorios de uniones, validación, genéri
 compatibilidad estructural y serialización, con código incluido y comprobado. No se
 considera terminada la revisión de JavaScript, Node.js y Python: faltan leer sus
 artículos y contrastar el valor de cada práctica con los cursos correspondientes.
+
+Continuación: P016-RESOURCES se centra en `break`, `close`, `GeneratorExit` y la
+delegación; P013-CLOSURES incorpora rutas de retención y uso de heap snapshots.
+Los ejemplos existentes se conservan como evidencia y sus pruebas pasan. Falta
+revisar las otras entregas y su posible solapamiento con los cursos, especialmente
+los artículos relacionados con asincronía que ya existían en el blog.
