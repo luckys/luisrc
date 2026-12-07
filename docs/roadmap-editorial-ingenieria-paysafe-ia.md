@@ -2519,3 +2519,8 @@ trabajo ya iniciado con `to_thread`. El experimento coordina dos eventos sin
 servicios externos y comprueba que el hilo termina después de cancelarse la tarea.
 Complementa los cursos de TaskGroup y executors con una decisión sobre efectos,
 timeouts y reconciliación; no completa por sí solo toda la ficha P018.
+
+P018 continúa con un borrador sobre awaitables ya preparados y suspensión real.
+Un laboratorio compara `Event.wait()` con el evento activado o pendiente y una
+cesión mediante `sleep(0)`; sus pruebas verifican orden en el event loop por
+defecto, no una garantía de equidad ni de latencia en producción.
