@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The basic path of a short link</title>
+  <link rel="stylesheet" href="./workshop.css">
+  <link rel="stylesheet" href="./simple-path.css">
+</head>
+<body>
+  <h1>From browser to database</h1>
+  <div class="buttons" aria-label="Operation">
+    <button id="create" type="button" aria-pressed="true">Create link</button>
+    <button id="open" type="button" aria-pressed="false">Open link</button>
+  </div>
+  <svg viewBox="0 0 420 146" role="img" aria-labelledby="diagram-title">
+    <title id="diagram-title">Browser, API, and database connected in that order</title>
+    <defs>
+      <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M0 0L10 5 0 10Z" fill="#28714a"/>
+      </marker>
+    </defs>
+    <path class="wire" d="M107 67H159 M261 67H313"/>
+    <path id="signal" d="M107 67H159" marker-end="url(#tip)"/>
+    <circle id="packet" cx="110" cy="67" r="4"/>
+    <g class="node" data-node="0" transform="translate(5 29)">
+      <rect width="102" height="76" rx="12"/>
+      <path d="M36 15H66V34H36Z M36 21H66"/>
+      <text x="51" y="58">Browser</text>
+    </g>
+    <g class="node" data-node="1" transform="translate(159 29)">
+      <rect width="102" height="76" rx="12"/>
+      <path d="M38 18H64V25H38Z M38 29H64V36H38Z"/>
+      <text x="51" y="58">API</text>
+    </g>
+    <g class="node" data-node="2" transform="translate(313 29)">
+      <rect width="102" height="76" rx="12"/>
+      <ellipse cx="51" cy="19" rx="14" ry="5"/>
+      <path d="M37 19V33C37 40 65 40 65 33V19 M37 26C37 33 65 33 65 26"/>
+      <text x="51" y="58">Database</text>
+    </g>
+  </svg>
+  <div class="detail" role="status">
+    <small id="position">Step 1 of 4</small>
+    <p><strong id="message">POST /links</strong></p>
+    <p id="explanation">The browser sends the destination URL to the API.</p>
+  </div>
+  <div class="buttons">
+    <button id="previous" type="button">Previous</button>
+    <button id="next" type="button">Next</button>
+  </div>
+  <script type="module" src="./simple-path.mjs"></script>
+</body>
+</html>

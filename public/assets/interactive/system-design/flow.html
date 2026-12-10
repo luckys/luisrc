@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recorrido de una petición</title>
+  <link rel="stylesheet" href="./workshop.css">
+</head>
+<body>
+  <h1>Recorrido de una petición</h1>
+  <label for="scenario">Caso</label>
+  <select id="scenario"></select>
+  <p>Avanza y retrocede para seguir cada mensaje. El diagrama muestra los componentes relevantes de cada caso.</p>
+  <div id="route" class="route" aria-hidden="true"><span id="from"></span><strong>→</strong><span id="to"></span></div>
+  <div class="detail" role="status"><small id="position"></small><p id="message"></p></div>
+  <div class="buttons">
+    <button id="back" type="button">Paso anterior</button>
+    <button id="forward" type="button">Paso siguiente</button>
+  </div>
+  <details><summary>Leer la secuencia completa</summary><ol id="timeline"></ol></details>
+  <noscript>Los diagramas y el texto del artículo describen estos recorridos sin JavaScript.</noscript>
+  <script type="module" src="./flow.mjs"></script>
+</body>
+</html>

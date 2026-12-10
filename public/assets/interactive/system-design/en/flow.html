@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request flow</title>
+  <link rel="stylesheet" href="./workshop.css">
+</head>
+<body>
+  <h1>Request flow</h1>
+  <label for="scenario">Scenario</label>
+  <select id="scenario"></select>
+  <p>Step forward and backward to follow each message. The diagram shows the relevant components.</p>
+  <div id="route" class="route" aria-hidden="true"><span id="from"></span><strong>→</strong><span id="to"></span></div>
+  <div class="detail" role="status"><small id="position"></small><p id="message"></p></div>
+  <div class="buttons">
+    <button id="back" type="button">Previous step</button>
+    <button id="forward" type="button">Next step</button>
+  </div>
+  <details><summary>Read the full sequence</summary><ol id="timeline"></ol></details>
+  <noscript>The article and diagrams describe these flows without JavaScript.</noscript>
+  <script type="module" src="./flow.mjs"></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cómo se acumulan los mensajes</title>
+  <link rel="stylesheet" href="./workshop.css">
+  <style>svg { width: 100%; max-height: 15rem; display: block; }</style>
+</head>
+<body>
+  <h1>Cómo se acumulan los mensajes</h1>
+  <label for="arrival">Entradas por segundo <output id="arrival-value">150</output></label>
+  <input id="arrival" type="range" min="0" max="300" step="10" value="150">
+  <label for="capacity">Capacidad de consumo por segundo <output id="capacity-value">100</output></label>
+  <input id="capacity" type="range" min="0" max="300" step="10" value="100">
+  <svg viewBox="0 0 360 170" role="img" aria-labelledby="chart-title">
+    <title id="chart-title">Mensajes pendientes durante 60 segundos</title>
+    <path d="M56 20V135H318" fill="none" stroke="#94a3b8"/>
+    <g fill="#e2e8f0" font-size="12">
+      <text x="50" y="24" text-anchor="end">18.000</text>
+      <text x="50" y="81" text-anchor="end">9.000</text>
+      <text x="50" y="138" text-anchor="end">0</text>
+      <text x="56" y="155">0 s</text><text x="300" y="155">60 s</text>
+    </g>
+    <path id="line" fill="none" stroke="#67e8f9" stroke-width="4"/>
+  </svg>
+  <p id="result" class="detail" role="status"></p>
+  <p>Cola inicialmente vacía. El modelo supone tasas constantes y capacidad ilimitada durante 60 segundos. Una cola real tiene límites y el tráfico fluctúa.</p>
+  <script type="module" src="./queue.mjs"></script>
+</body>
+</html>

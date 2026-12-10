@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  background: #faf9f5;
+  color: #202c26;
+}
+select, input, button { background: white; color: #22372c; border-color: #83998a; }
+button[aria-pressed="true"] { border-color: #28714a; background: #d7eddd; }
+button:focus-visible { outline-color: #28714a; }
+.detail { background: #f0efe8; border: 1px solid #ddd9ce; }
+svg {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  margin-top: .8rem;
+  background: radial-gradient(#cdcfc2 1px, transparent 1px) 0 0 / 12px 12px, #fffefa;
+  border: 1px solid #ddd9ce;
+  border-radius: .6rem;
+}
+.node rect { fill: #f5f4ec; stroke: #88948b; stroke-width: 1.5; }
+.node path, .node ellipse { fill: none; stroke: #355a46; stroke-width: 1.6; }
+.node text { fill: #202c26; font-size: 13px; font-weight: 650; text-anchor: middle; }
+.node.active rect { fill: #cfebd5; stroke: #3a7953; }
+.node[data-node="2"].active rect { fill: #fff0cc; stroke: #9c7328; }
+.wire { fill: none; stroke: #829287; stroke-width: 2; stroke-dasharray: 4 5; }
+#signal { fill: none; stroke: #28714a; stroke-width: 2.5; }
+#packet { fill: #a55321; }

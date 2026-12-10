@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de capacidad para System Design</title>
+<style>
+:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#111827;color:#f8fafc;padding:1rem;margin:0}h2{font-size:1.2rem;margin:.2rem 0}label{display:block;font-weight:600;margin:.7rem 0 .2rem}input{font:inherit;width:100%;max-width:14rem;padding:.3rem;box-sizing:border-box}table{width:100%;border-collapse:collapse;text-align:left;margin:1rem 0}th,td{border-bottom:1px solid #64748b;padding:.4rem}button{font:inherit;padding:.45rem .8rem;margin-top:.8rem;border:1px solid #a8bbd4;border-radius:.35rem;background:#25334a;color:white}.note{background:#1e293b;padding:.8rem;border-radius:.5rem}#error{color:#fca5a5}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h2>¿Qué tráfico llega a la base de datos?</h2>
+<p>Cambia las hipótesis para observar cómo varía una estimación de pico.</p>
+<form id="controls">
+<label for="daily">Peticiones al día (0 a 1.000 millones)</label><input id="daily" type="number" min="0" max="1000000000" step="1" value="1000000" required>
+<label for="peak">Factor de pico respecto a la media (1 a 100)</label><input id="peak" type="number" min="1" max="100" step="0.1" value="5" required>
+<label for="reads">Lecturas sobre el total (%)</label><input id="reads" type="number" min="0" max="100" step="1" value="90" required>
+<label for="hit">Lecturas resueltas en caché (%)</label><input id="hit" type="number" min="0" max="100" step="1" value="80" required>
+<button type="submit">Calcular</button>
+</form><p id="error" role="alert"></p>
+<section id="output" class="note" aria-live="polite"><table><caption>Estimaciones en peticiones por segundo</caption><tbody>
+<tr><th scope="row">Tráfico medio</th><td id="average"></td></tr>
+<tr><th scope="row">Tráfico en pico</th><td id="peak-result"></td></tr>
+<tr><th scope="row">Lecturas que llegan a la base de datos en pico</th><td id="db-reads"></td></tr>
+<tr><th scope="row">Escrituras que llegan a la base de datos en pico</th><td id="db-writes"></td></tr>
+</tbody></table></section>
+<p>Modelo ilustrativo: cada lectura no resuelta en caché y cada escritura generan una operación en la base de datos. No incluye reintentos, TTL, invalidaciones, varias consultas por petición ni fallos; no predice capacidad ni latencia.</p>
+<script type="module" src="./app.mjs"></script></body></html>
