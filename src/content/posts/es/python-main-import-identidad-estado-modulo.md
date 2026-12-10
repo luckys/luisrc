@@ -117,3 +117,5 @@ python3 -m app.shared
 ```
 
 Las pruebas lanzan cada comando en un proceso nuevo y comprueban las identidades y listas observadas. No prueban recarga de módulos, todos los tipos de importación ni comunicación entre procesos. Para diagnosticar un caso real, identifica el punto de entrada, compara `__name__` y `__spec__`, y revisa bajo qué nombres aparecen los módulos relevantes en `sys.modules`. La [documentación de `__main__`](https://docs.python.org/3/library/__main__.html) explica el entorno de ejecución superior.
+
+La siguiente entrega explica [qué sucede cuando una importación falla después de producir efectos](/posts/python-importacion-fallida-efectos-secundarios).

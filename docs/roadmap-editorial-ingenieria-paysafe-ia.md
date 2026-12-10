@@ -2560,3 +2560,7 @@ inciertos; no ejecuta reintentos, persiste resultados ni garantiza idempotencia.
 P017 comienza con un análisis de ejecución como `__main__` e importación por
 nombre canónico. Dos procesos de prueba contrastan el estado duplicado con un
 módulo propietario compartido; no se presenta como un tutorial de empaquetado.
+
+P017 continúa con un experimento de importación fallida: distingue la retirada de
+la entrada fallida en `sys.modules` de los efectos que persisten en otro módulo.
+La prueba usa un proceso nuevo y no modela recursos externos ni carga concurrente.
