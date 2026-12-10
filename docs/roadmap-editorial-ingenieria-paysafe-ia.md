@@ -2554,3 +2554,9 @@ no simula conexiones reales ni garantiza limpieza tras interrupción del proceso
 P019 añade una entrega sobre clasificación de resultados parciales por elemento.
 El ejemplo exige respuesta completa y separa candidatos a reintento de resultados
 inciertos; no ejecuta reintentos, persiste resultados ni garantiza idempotencia.
+
+## 29. Python profesional: identidad de módulos
+
+P017 comienza con un análisis de ejecución como `__main__` e importación por
+nombre canónico. Dos procesos de prueba contrastan el estado duplicado con un
+módulo propietario compartido; no se presenta como un tutorial de empaquetado.

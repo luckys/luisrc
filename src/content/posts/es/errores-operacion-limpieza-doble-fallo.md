@@ -111,3 +111,5 @@ node --test packages/error-boundaries/cleanup.test.mjs
 ```
 
 Las pruebas cubren las cuatro combinaciones de operación y limpieza y un rechazo con `undefined`. Comprueban además que, si fallan ambas fases, los dos valores originales se conservan en el orden elegido. Usan funciones simuladas: no abren una conexión real ni prueban rollback, cancelación o recuperación de recursos de una biblioteca concreta.
+
+La serie continúa con [resultados parciales y recuperación de lotes](/posts/errores-lotes-resultados-parciales-reintentos).

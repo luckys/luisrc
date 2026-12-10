@@ -114,3 +114,5 @@ Si un bucle puede procesar muchos elementos que ya están disponibles, mide si m
 Si el trabajo es bloqueante, considera trasladarlo a un hilo cuando corresponda; si es cálculo intensivo, evalúa procesos u otras alternativas según la implementación y la carga. En cualquier caso, revisa cómo se cancelan las operaciones y qué efectos pueden quedar pendientes. La entrega sobre [cancelar una tarea que espera un hilo](/posts/python-asyncio-cancelar-hilo-to-thread) muestra una frontera donde dejar de esperar no detiene el trabajo.
 
 También conviene comprobar las invariantes alrededor de un `await`: si la operación se suspende, otras tareas pueden cambiar el estado compartido antes de que la corrutina continúe. La [referencia de `asyncio.Event`](https://docs.python.org/3/library/asyncio-sync.html#asyncio.Event) describe su comportamiento; no es una primitiva segura para sincronizar hilos del sistema operativo.
+
+La siguiente entrega compara [semáforos y colas para limitar trabajo pendiente](/posts/python-asyncio-semaforo-cola-admision).

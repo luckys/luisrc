@@ -113,3 +113,5 @@ node --test packages/error-boundaries/errors.test.mjs
 ```
 
 Las cinco pruebas comprueban las dos decisiones de stock, la conservación de la causa, la propagación de un error no reconocido y dos respuestas públicas sin el mensaje privado. No prueban una base de datos, una reserva concurrente, reintentos, logs ni una API real. Una comprobación de disponibilidad aislada tampoco garantiza que las unidades sigan disponibles cuando se intente reservarlas: esa invariante necesita protección en la capa que realiza la escritura.
+
+La siguiente entrega examina [qué ocurre cuando también falla la limpieza](/posts/errores-operacion-limpieza-doble-fallo).

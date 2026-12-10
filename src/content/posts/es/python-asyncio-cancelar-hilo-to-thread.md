@@ -122,3 +122,5 @@ El evento `release` del experimento controla un punto de espera artificial. No e
 Cuando una operación necesita aislamiento o límites de ejecución más fuertes, un proceso separado puede ofrecer otras opciones, con costes y obligaciones propios: comunicación, limpieza y tratamiento de efectos que ya hayan ocurrido. Cambiar a procesos tampoco deshace una escritura externa.
 
 La [referencia de `asyncio.to_thread`](https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread), la [cancelación de tareas](https://docs.python.org/3/library/asyncio-task.html#task-cancellation) y la [guía de comunicación entre hilos y el event loop](https://docs.python.org/3/library/asyncio-dev.html#concurrency-and-multithreading) detallan los mecanismos que usa este ejemplo.
+
+Continúa con [por qué un `await` no siempre suspende la tarea](/posts/python-asyncio-await-no-siempre-suspende).

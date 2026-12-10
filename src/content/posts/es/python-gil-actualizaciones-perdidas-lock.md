@@ -120,3 +120,5 @@ python3 packages/python-gil-invariants/invariants.py
 ```
 
 Las pruebas repiten cada intercalación controlada diez veces y comprueban `1` y `2`. Los límites de espera de la barrera ayudan a detectar que un hilo no llega a ella; no miden rendimiento ni garantizan que cualquier diseño con locks esté libre de interbloqueos. La [documentación de `threading`](https://docs.python.org/3/library/threading.html#lock-objects) describe el comportamiento de estas primitivas.
+
+La siguiente entrega compara [cálculo secuencial, hilos y procesos](/posts/python-procesos-hilos-cpu-coste-arranque).

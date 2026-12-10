@@ -114,3 +114,5 @@ Ocho elementos en cola no significan ocho elementos en toda la aplicación. En l
 La cola tampoco resuelve por sí sola el fallo de un consumidor, la cancelación, el orden de los resultados o el cierre. En producción hay que supervisar las tareas, decidir si los elementos fallidos se reintentan y definir qué hacer con lo pendiente al detener el servicio. Si la fuente no puede reducir su velocidad, habrá que decidir dónde rechazar, persistir o descartar trabajo.
 
 Usa un semáforo cuando quieras limitar una operación compartida y la cantidad de tareas esté controlada por otro medio. Añade admisión acotada cuando también necesites contener el trabajo pendiente. Pueden usarse juntos si los consumidores hacen varias operaciones con límites distintos, pero cada límite debe proteger un recurso concreto.
+
+La serie continúa con [el GIL y las actualizaciones perdidas entre hilos](/posts/python-gil-actualizaciones-perdidas-lock).
