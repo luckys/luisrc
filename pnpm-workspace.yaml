@@ -11,4 +11,4 @@ allowBuilds:
   sharp: true
 
 minimumReleaseAgeExclude:
-  - astro@7.4.1
+  - astro@7.5.2
