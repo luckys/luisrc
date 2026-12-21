@@ -19,6 +19,11 @@ import type {
   GitHubActivityMonthLabel,
 } from '~/types'
 import { getLocale, type Locale } from '~/i18n/ui'
+import fallbackActivity from '~/data/github-activity-fallback.json'
+
+const API_URL = 'https://github-contributions-api.jogruber.de/v4/'
+const FETCH_TIMEOUT_MS = 10_000
+const FETCH_ATTEMPTS = 3
 
 interface Props {
   username: string
@@ -30,34 +35,70 @@ function range(n: number) {
   return [...Array(n).keys()]
 }
 
+function validateActivities(activities: Array<GitHubActivityDay>) {
+  if (activities.length === 0) {
+    throw new Error('Activity data must not be empty.')
+  }
+  for (const { date, count } of activities) {
+    if (!isValid(parseISO(date))) {
+      throw new Error(`Activity date '${date}' is not a valid ISO 8601 date string.`)
+    }
+    if (count < 0) {
+      throw new RangeError(`Activity count must not be negative, found ${count}.`)
+    }
+  }
+}
+
+function getFallbackActivity(
+  username: string,
+  year: number | 'last',
+): GitHubActivityApiResponse {
+  if (username !== 'luckys' || year !== 'last') {
+    throw new Error(
+      `No fallback GitHub activity data available for "${username}" (${String(year)}).`,
+    )
+  }
+  const data = fallbackActivity as GitHubActivityApiResponse
+  validateActivities(data.contributions)
+  return data
+}
+
 async function fetchData(
   username: string,
   year: number | 'last',
 ): Promise<GitHubActivityApiResponse> {
-  function validateActivities(activities: Array<GitHubActivityDay>) {
-    if (activities.length === 0) {
-      throw new Error('Activity data must not be empty.')
-    }
-    for (const { date, count } of activities) {
-      if (!isValid(parseISO(date))) {
-        throw new Error(`Activity date '${date}' is not a valid ISO 8601 date string.`)
+  let lastError: unknown
+
+  for (let attempt = 1; attempt <= FETCH_ATTEMPTS; attempt++) {
+    try {
+      const response = await fetch(`${API_URL}${username}?y=${String(year)}`, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      })
+      const data = (await response.json()) as GitHubActivityApiResponse
+      if (!response.ok) {
+        const message = data.error || 'Unknown error'
+        throw Error(
+          `Fetching GitHub contribution data for "${username}" failed: ${message}`,
+        )
       }
-      if (count < 0) {
-        throw new RangeError(`Activity count must not be negative, found ${count}.`)
+
+      validateActivities(data.contributions)
+
+      return data
+    } catch (error) {
+      lastError = error
+      if (attempt < FETCH_ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 500))
       }
     }
   }
-  const apiUrl = 'https://github-contributions-api.jogruber.de/v4/'
-  const response = await fetch(`${apiUrl}${username}?y=${String(year)}`)
-  const data = (await response.json()) as GitHubActivityApiResponse
-  if (!response.ok) {
-    const message = data.error || 'Unknown error'
-    throw Error(`Fetching GitHub contribution data for "${username}" failed: ${message}`)
-  }
 
-  validateActivities(data.contributions)
+  console.warn(
+    `[GitHubActivityCalendar] Could not fetch GitHub contributions for "${username}" (${String(year)}): ${lastError instanceof Error ? lastError.message : String(lastError)}. Using local fallback snapshot.`,
+  )
 
-  return data
+  return getFallbackActivity(username, year)
 }
 
 function calcColorScale([start, end]: [string, string], steps: number): Array<string> {
