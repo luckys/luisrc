@@ -1,0 +1,28 @@
+{
+  "python": "3.12.3",
+  "report": {
+    "global": {
+      "total": 100,
+      "baseline": 88,
+      "candidate": 88,
+      "passes": true
+    },
+    "groups": {
+      "comun": {
+        "status": "evaluated",
+        "total": 90,
+        "baseline": 80,
+        "candidate": 85,
+        "passes": true
+      },
+      "raro": {
+        "status": "evaluated",
+        "total": 10,
+        "baseline": 8,
+        "candidate": 3,
+        "passes": false
+      }
+    },
+    "decision": "reject"
+  }
+}

@@ -1,74 +1,99 @@
 ---
 id: P013-MODULES
-title: 'ES modules: qué se comparte cuando importas un módulo JavaScript'
+title: 'El mismo archivo, dos módulos: cómo una URL puede dividir el estado en Node.js'
 published: 2026-12-06T11:03:00Z
 locale: es
 translationKey: javascript-es-modules-live-bindings
 slug: javascript-es-modules-importaciones-bindings
 draft: true
 status: draft
-level: intermedio
+level: avanzado
 prerequisites: [P013-CLOSURES]
-description: 'Comprende exportaciones, live bindings, estado compartido y ciclos de importación con un ejemplo comprobado en Node.js.'
+description: 'Compara dos importaciones del mismo archivo con URL distintas y sigue su estado, sus clases y una dependencia compartida.'
 author: 'Luis Ramírez Calle'
 series: 'JavaScript por dentro'
-tags: [javascript, nodejs, fundamentos]
+tags: [javascript, nodejs, modulos]
 ---
 
-Un módulo exporta un contador y otro lo importa. Después de incrementar el contador, el segundo módulo también observa el nuevo valor. ¿Se copió el número al importar? En los **ES modules**, las importaciones son enlaces vivos a las exportaciones, no una fotografía tomada en ese instante.
+Un módulo mantiene un contador y registra un componente al inicializarse. Dos partes de la aplicación lo importan desde el mismo archivo, pero cada una ve un contador distinto; además, el registro contiene dos entradas. El archivo no se ha duplicado en disco. En Node.js, las URL resueltas de las importaciones son distintas.
 
-Este comportamiento es útil para compartir código, pero puede sorprender cuando un módulo contiene estado mutable. Vamos a seguir un ejemplo pequeño y a separar lo que garantiza el lenguaje de las decisiones del entorno que carga los archivos.
+El [curso de JavaScript](https://github.com/Learning-Hard-Yourself/learning-hard-yourself-mooc/blob/main/content/es/00.javascript-fundamentals/21.module-plugin-loader/01.cycle-1-dynamic-esm.md) explica *live bindings* y cómo se reutiliza un módulo con la misma URL. Aquí investigaremos el caso contrario y una sutileza: duplicar la instancia del módulo principal no necesariamente duplica sus dependencias.
 
-## Exportar un valor y observarlo desde otro módulo
+## Dos URL para un mismo archivo
 
-El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/javascript-runtime/modules) tiene dos archivos. El primero es responsable de cambiar el contador:
-
-```js
-// counter.mjs
-export let count = 0;
-export function increment() { count += 1; }
-export function reset() { count = 0; }
-```
-
-El segundo importa el enlace y lo consulta cuando se llama a `readCount`:
+El [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/node-esm-identidad/component.mjs) contiene un módulo con un contador local y una clase:
 
 ```js
-// reader.mjs
-import { count } from './counter.mjs';
-export function readCount() { return count; }
+// component.mjs
+import { registrations } from './registry.mjs';
+
+const variant = new URL(import.meta.url).searchParams.get('variant');
+registrations.push(variant);
+let count = 0;
+export const registry = registrations;
+export class Ticket {}
+export function add() { count++; }
+export function read() { return count; }
 ```
 
-```text
-counter.mjs: count ── export ──> enlace importado en reader.mjs
-       │                                   │
-   increment() cambia count          readCount() lee el valor actual
+Un proceso Node importa dos URL del archivo y vuelve a importar la primera:
+
+```js
+const aUrl = new URL('./component.mjs?variant=a', import.meta.url);
+const bUrl = new URL('./component.mjs?variant=b', import.meta.url);
+const a = await import(aUrl.href);
+const sameA = await import(aUrl.href);
+const b = await import(bUrl.href);
+a.add();
 ```
 
-Si otro archivo llama a `increment()` y después a `readCount()`, obtiene `1`. El importador no puede reasignar directamente el enlace importado: debe usar una operación proporcionada por el módulo que lo exporta. Si el valor exportado fuera un objeto mutable, la imposibilidad de reasignar el enlace no impediría por sí sola modificar propiedades del objeto.
+Con Node.js 22.22.0 y el cargador estándar, `a === sameA` es `true`, mientras que `a !== b` es `true`. Los valores de `a.read()`, `sameA.read()` y `b.read()` son `1`, `1` y `0`. Se ha evaluado el código del componente para cada una de esas dos URL; volver a importar la primera reutiliza su instancia en este proceso.
 
-## Compartir módulo no significa evitar todo el estado global
+[Node documenta](https://nodejs.org/api/esm.html#file-urls) que los módulos ES con URL `file:` se cargan de nuevo cuando cambia la query o el fragmento. Esto describe las reglas del cargador de Node, no una promesa de que cualquier empaquetador o plataforma resuelva todas las rutas del mismo modo.
 
-Para la misma identidad de módulo resuelta en una ejecución de Node.js, los importadores del ejemplo observan la misma instancia y su estado. Las pruebas también comprueban una segunda importación dinámica del mismo archivo. Esto no significa que nombres parecidos identifiquen siempre el mismo módulo: el entorno resuelve los identificadores y las URL distintas pueden dar lugar a instancias distintas.
+## Compartir archivo no implica compartir identidad de clase
 
-El contador compartido es deliberadamente sencillo. En una aplicación puede hacer que pruebas o peticiones interfieran entre sí si todas cambian el mismo estado. Una alternativa es exportar una función que cree un contador nuevo por cada contexto y pasar esa instancia a quienes la necesiten. La decisión depende de si se busca compartir o aislar ese estado.
+Cada evaluación también crea su propia clase `Ticket`:
 
-## Archivos, exportaciones y ciclos
+```js
+const ticket = new a.Ticket();
+console.log(ticket instanceof a.Ticket); // true
+console.log(ticket instanceof b.Ticket); // false
+```
 
-Las exportaciones con nombre permiten importar partes concretas: `import { increment } from './counter.mjs'`. También existe la exportación `default`, que se importa con otra sintaxis; ninguna de las dos formas determina por sí sola cómo debes organizar un proyecto.
+Ambas clases proceden del mismo texto de archivo, pero son funciones constructoras distintas en este experimento. Un registro por clase, una comprobación `instanceof` o una comparación por identidad pueden producir resultados inesperados si se asumía una única instancia del módulo.
 
-En Node.js, `.mjs` identifica explícitamente un módulo ES y las rutas relativas de `import` requieren la extensión en la resolución habitual. En un navegador, un `<script type="module">` utiliza el cargador del navegador; herramientas de build y otros entornos pueden aplicar reglas de resolución diferentes. Consulta la [documentación de módulos ES de Node.js](https://nodejs.org/api/esm.html) para las reglas de ese runtime.
+Eso no significa que `instanceof` sea una validación de datos suficiente ni que dos objetos con el mismo contenido sean equivalentes para todas las operaciones. La decisión depende del contrato entre componentes: a veces es más apropiado intercambiar datos explícitos o una interfaz que dependa menos de la identidad de un constructor.
 
-Dos módulos pueden importarse mutuamente. Un ciclo no falla siempre, pero acceder a un enlace léxico antes de que se inicialice puede producir un `ReferenceError`. Si aparece una dependencia circular difícil de seguir, revisa si una responsabilidad compartida debe extraerse o si se puede invertir una dependencia. Cambiar archivos de lugar sin entender el ciclo puede simplemente trasladar el problema.
+## La dependencia puede seguir siendo compartida
 
-## Ejecutar la prueba
+`component.mjs` importa `./registry.mjs` sin query. En estas dos importaciones la dependencia se resuelve a la misma URL de `registry.mjs`: el parámetro del componente no se añade automáticamente a la referencia relativa. Por eso `a.registry === b.registry` es `true` y el registro contiene `['a', 'b']`.
 
-Clona el repositorio de ejemplos y ejecuta:
+![Dos URL de component tienen contadores separados; ambas apuntan a la misma URL de registry y comparten el registro](/assets/visuals/node-esm-identidad/grafo.svg)
+
+El experimento muestra una situación mixta: **estado local separado y dependencia compartida**. Introducir una nueva URL para un módulo no equivale a recrear todo su grafo. Si el código de nivel superior registra callbacks, abre recursos o modifica una dependencia compartida, volver a evaluarlo puede repetir esos efectos. Hay que diseñar explícitamente su inicialización y limpieza.
+
+<iframe src="/assets/interactive/node-esm-identidad/explorer.html" title="Comparar contadores, clases y dependencia compartida entre dos URL de módulo" loading="lazy" width="100%" height="430" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor en una página completa](/assets/interactive/node-esm-identidad/explorer.html). Muestra una captura del proceso Node; el navegador no ejecuta esos módulos.
+
+## Qué comprobar al diagnosticar el problema
+
+Compara las URL resueltas, incluidos query y fragmento, y sigue también las dependencias relevantes. En Node puedes registrar `import.meta.url` desde el módulo y examinar cómo se construyen los especificadores. Si necesitas cargar una ruta de sistema de archivos como URL, la [documentación de Node](https://nodejs.org/api/esm.html#file-urls) recomienda considerar `pathToFileURL`, entre otras razones por la codificación de caracteres especiales.
+
+No uses un parámetro cambiante en cada `import()` como solución general de recarga: puede crear numerosas identidades de módulo y no garantiza aislamiento del grafo ni limpieza de efectos. La [referencia de `import()` de MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import) también advierte sobre la retención de módulos al generar especificadores únicos.
+
+Si la aplicación necesita varios contadores deliberadamente, una fábrica que cree instancias explícitas puede hacer visible quién posee cada estado. Si necesita una única instancia, revisa la resolución y evita inicializaciones con efectos globales inesperados. Ninguna de las dos decisiones resuelve por sí sola el ciclo de vida de recursos externos.
+
+## Reproducir el experimento
+
+Desde la raíz del proyecto, con Node.js:
 
 ```bash
-cd packages/javascript-runtime
-node --test modules.test.mjs
+node examples/node-esm-identidad/experiment.mjs
+node --test tests/node-esm-identidad.test.mjs tests/node-esm-identidad-view.test.mjs
 ```
 
-La prueba reinicia el contador, llama a `increment`, comprueba el valor mediante ambos importadores y vuelve a reiniciarlo. Una importación dinámica del mismo identificador observa el mismo valor. Se ejecutó en Node.js; no prueba el comportamiento de un bundler ni de varios procesos.
+La prueba inicia un proceso nuevo y comprueba namespaces, contadores, identidad de clase y registro compartido. La segunda compara los valores funcionales con la captura del visor. Las URL son locales y fijas; no se hace red.
 
-Como ejercicio, crea una función `createCounter` que devuelva un contador independiente y comprueba que incrementar uno no cambia otro. Para ampliar, consulta la [referencia de `import` de MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import), que describe los *live bindings*.
+No hemos probado navegadores, CommonJS, loaders personalizados, múltiples procesos ni empaquetadores. Tampoco medimos memoria o demostramos que una instancia pueda descargarse: esas preguntas necesitan experimentos y contratos propios del entorno.

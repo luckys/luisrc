@@ -1,0 +1,28 @@
+[
+  {
+    "mode": "naive",
+    "after_crash": {
+      "total": 1,
+      "state": "pending",
+      "inbox_count": 0
+    },
+    "after_retry": {
+      "total": 2,
+      "state": "acked",
+      "inbox_count": 0
+    }
+  },
+  {
+    "mode": "inbox",
+    "after_crash": {
+      "total": 1,
+      "state": "pending",
+      "inbox_count": 1
+    },
+    "after_retry": {
+      "total": 1,
+      "state": "acked",
+      "inbox_count": 1
+    }
+  }
+]

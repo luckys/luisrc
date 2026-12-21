@@ -1,0 +1,18 @@
+{
+  "note": "Minutos UTC desde 2026-01-01 00:00; datos ficticios.",
+  "ttl_minutes": 45,
+  "features": [
+    {"id": 1, "entity": "A", "event_min": 690, "available_min": 691, "value": 2},
+    {"id": 2, "entity": "A", "event_min": 715, "available_min": 725, "value": 7},
+    {"id": 3, "entity": "A", "event_min": 715, "available_min": 732, "value": 9},
+    {"id": 4, "entity": "A", "event_min": 728, "available_min": 728, "value": 8},
+    {"id": 5, "entity": "B", "event_min": 710, "available_min": 710, "value": 4}
+  ],
+  "decisions": [
+    {"id": "D1", "entity": "A", "decision_min": 720},
+    {"id": "D2", "entity": "A", "decision_min": 730},
+    {"id": "D3", "entity": "A", "decision_min": 800},
+    {"id": "D4", "entity": "B", "decision_min": 720},
+    {"id": "D5", "entity": "C", "decision_min": 720}
+  ]
+}

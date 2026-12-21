@@ -32,7 +32,7 @@ Por eso un gate de RAG no debe colapsar todo en un único promedio. Necesita mir
 - **Mejoras (`bWins`):** preguntas donde el candidato supera a la línea base.
 - **Regresiones (`aWins`):** preguntas donde el candidato empeora respecto a la línea base.
 - **Empates (`ties`):** preguntas con el mismo resultado en ambos.
-- **No comparables (`unpaired`):** preguntas donde falta una salida válida en al menos uno de los dos modelos.
+- **No comparables (`unpaired`):** preguntas donde falta una salida válida o una evaluación semántica utilizable en al menos uno de los dos modelos.
 
 Separar estas cuatro cifras permite poner un límite explícito a `aWins` (por ejemplo, cero regresiones en preguntas críticas o un techo acotado que exige revisión manual antes de desplegar).
 
@@ -49,48 +49,16 @@ Candidato evaluado sobre split fijado
         ├─► ¿Latencia p95 > presupuesto máximo? ────────► FAIL
         ├─► ¿Regresiones emparejadas (aWins) > límite? ─► FAIL
         │
-        ├─► ¿Pares válidos (pairedValid) < mínimo? ─────► INSUFFICIENT_EVIDENCE
+        ├─► ¿Pares puntuados < mínimo? ─────► INSUFFICIENT_EVIDENCE
         │
         └─► Todo dentro de contrato y denominador suficiente ─► PASS
 ```
 
-En [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs), esta lógica se implementa sin mezclar los fallos duros con la falta de denominador:
+La [versión original del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs) comprueba el mínimo de pares técnicamente válidos, pero su comparador asigna `1` por defecto a una puntuación semántica ausente. Además, el gate omite la barrera de latencia cuando recibe `null`. Por tanto, no es una implementación general segura para aprobar cambios: puede confundir validez de JSON con calidad evaluada o aceptar un presupuesto sin medición.
 
-```javascript
-export function evaluateRegressionGate({
-  pairedSummary,
-  candidateValidRate,
-  minValidRate,
-  minPairedEligible,
-  maxAllowedLosses,
-  candidateP95Ms,
-  maxP95Ms
-}) {
-  const reasons = [];
-  if (candidateValidRate < minValidRate) {
-    reasons.push('contract_validity_below_floor');
-  }
-  if (candidateP95Ms !== null && candidateP95Ms > maxP95Ms) {
-    reasons.push('latency_p95_above_budget');
-  }
-  if (pairedSummary.counts.aWins > maxAllowedLosses) {
-    reasons.push('paired_regressions_exceed_limit');
-  }
-  if (reasons.length > 0) {
-    return {decision: 'fail', reasons};
-  }
-  if (pairedSummary.counts.pairedValid < minPairedEligible) {
-    return {decision: 'insufficient_evidence', reasons: ['paired_eligible_below_minimum']};
-  }
-  return {decision: 'pass', reasons: []};
-}
-```
+Una [versión corregida y probada](https://github.com/luckys/luisrc/blob/posts-series/examples/rag-evaluacion/comparacion.mjs) cuenta únicamente pares con dos puntuaciones semánticas finitas y válidas. Las barreras incumplidas producen `fail`; si no hay incumplimientos observados pero falta tasa de validez, latencia o el número mínimo de pares puntuados, devuelve `insufficient_evidence`. Este es un ejemplo de política, no una regla universal: el umbral y la tolerancia de regresiones deben fijarse antes de observar los resultados.
 
-El orden de las comprobaciones importa:
-
-1. **Primero se verifican las barreras duras:** si la validez técnica cae por debajo del suelo (`contract_validity_below_floor`), la latencia p95 rompe el presupuesto (`latency_p95_above_budget`) o hay más regresiones por caso de las permitidas (`paired_regressions_exceed_limit`), el veredicto es `fail` con todas las razones acumuladas, no sólo la primera.
-2. **Después se comprueba el denominador emparejado:** aunque no haya ninguna derrota registrada (`aWins = 0`), si sólo hubo 2 pares válidos frente a un mínimo de 10, el gate devuelve `insufficient_evidence`. Nunca promociona un cambio por falta de datos.
-3. **Sólo al final se devuelve `pass`:** cuando la calidad técnica, el presupuesto de latencia, las regresiones emparejadas y el tamaño mínimo del denominador se cumplen simultáneamente.
+El resultado real descrito a continuación no cambia por esa corrección: B tiene 0/20 respuestas válidas y ninguna pareja semánticamente comparable. Esa tasa incumple cualquier umbral de validez positivo; los datos no permiten inferir diferencias de calidad semántica.
 
 ## Qué veredicto reciben nuestras capturas reales A/B
 
@@ -101,9 +69,9 @@ Si aplicamos este gate a la captura conjunta de nuestro laboratorio (modelo A en
 | Validez técnica de contrato | `0 / 20` (0,0 %) | **Falla** (`contract_validity_below_floor`) |
 | Pares comparables para semántica | `0 / 20` (`A-Q011` interrumpida, 39 JSON inválidos) | Denominador insuficiente |
 | Regresiones semánticas emparejadas (`aWins`) | `0` (sobre 0 pares) | No interpretable como «sin regresiones» |
-| Latencia `generateMs` p95 | `62.771,0 ms` (2,1x frente a A) | Rompe cualquier presupuesto interactivo |
+| Latencia `generateMs` p95 | `62.771,0 ms` (2,1x frente a A) | Comparar con el presupuesto definido para el caso |
 
-El gate devuelve **`fail`** desde la primera barrera, antes siquiera de discutir si B es más fiel o más completo que A. Y si alguien intentara evaluar sólo el bloque semántico aislado ignorando la validez técnica, el segundo filtro impediría declarar un empate favorable al exigir un `minPairedEligible` mayor que cero.
+Con un umbral de validez mayor que cero, el gate devuelve **`fail`** por la primera barrera, antes de discutir si B es más fiel o más completo que A. Y si alguien intentara evaluar sólo el bloque semántico aislado ignorando la validez técnica, el segundo filtro impediría declarar un empate favorable al exigir un `minPairedEligible` mayor que cero.
 
 ## Incertidumbre en muestras pequeñas: cuánto dice realmente `n = 15`
 
@@ -147,7 +115,7 @@ Por eso un benchmark de 15 o 20 preguntas es excelente como **red de seguridad d
 Un buen regression gate no tiene por qué detener el despliegue con la misma dureza ante cualquier señal. En práctica, suele funcionar mejor dividir las reglas en tres niveles:
 
 1. **Bloqueo automático (`fail`):** rotura de contrato JSON o de citas permitidas, caída por debajo del suelo de abstención en preguntas unanswerable críticas, regresión en casos canónicos fijados o superación del presupuesto de latencia p95.
-2. **Bloqueo por falta de evidencia (`insufficient_evidence`):** denominador de pares válidos por debajo del mínimo, interrupciones sin salida recuperable o cambios en el corpus/gold sin nueva versión de referencia.
+2. **Bloqueo por falta de evidencia (`insufficient_evidence`):** denominador de pares puntuados por debajo del mínimo, interrupciones sin salida recuperable o cambios en el corpus/gold sin nueva versión de referencia.
 3. **Revisión humana obligatoria:** empate en tasa global con casos discordantes (`bWins > 0` y `aWins > 0`), o mejoras dentro del margen de incertidumbre donde el coste o la latencia suben de forma apreciable.
 
 Hay una regla de disciplina que protege todo el sistema: **los umbrales del gate se fijan antes de ver los resultados de `test`**. Si un candidato falla por una pregunta de `test` y decides relajar `maxAllowedLosses` de 0 a 1 para que el pipeline pase en verde, el gate ha dejado de medir regresiones y se ha convertido en un trámite decorativo.

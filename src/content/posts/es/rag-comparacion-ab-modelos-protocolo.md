@@ -35,9 +35,11 @@ Esta disciplina no garantiza que los modelos vayan a rendir bien. Garantiza que,
 
 ## Emparejar por pregunta revela lo que la media global oculta
 
+![De consultas planificadas a respuestas válidas y pares puntuados; los fallos y las respuestas sin evaluación se conservan fuera de la comparación semántica](/assets/visuals/rag-comparacion/denominadores.svg)
+
 Un error habitual al comparar A y B es calcular un promedio independiente para cada modelo y restar los dos números. Esa resta pierde la estructura emparejada del experimento: ambos modelos contestaron exactamente a la misma consulta `Q008` con el mismo contexto.
 
-Cuando emparejamos caso por caso, cada pregunta elegible cae en una de cuatro categorías: gana B sobre A, gana A sobre B (una regresión), empate o par incompleto (`unpaired`) porque al menos uno de los dos modelos no produjo una salida evaluable.
+Al emparejar por pregunta distinguimos victorias de B, victorias de A, empates y pares sin comparación. Un par puede quedar sin puntuar porque falta una salida, falla el contrato o falta una evaluación semántica, aunque el JSON sea válido.
 
 ```text
 Misma pregunta (Q001..Q020) + Mismo contexto top-3
@@ -49,39 +51,30 @@ Misma pregunta (Q001..Q020) + Mismo contexto top-3
    ¿JSON válido?     ¿JSON válido?
         └────────┬────────┘
                  ▼
-   Ambos válidos → Par comparable (gana B / gana A / empate)
-   Uno o ambos inválidos → Par incompleto (se conserva como fallo)
+   Ambos válidos y puntuados → Par comparable (gana B / gana A / empate)
+   Inválido o sin puntuación → Par no puntuado (se conserva su estado)
 ```
 
-En [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs) el resumen emparejado conserva todos los recuentos sin descartar silenciosamente las preguntas fallidas:
+La validez del contrato es necesaria, pero no suficiente para comparar calidad. Cada lado también necesita una puntuación semántica obtenida con la misma rúbrica y una revisión trazable. Por ejemplo, con una escala explícita de 0 a 1:
 
 ```javascript
-    const aOk = Boolean(aGen && a.validation?.valid);
-    const bOk = Boolean(bGen && b.validation?.valid);
-    if (aOk) counts.aValid++;
-    if (bOk) counts.bValid++;
+const evaluable = record =>
+  record?.outcome === 'generated' &&
+  record.validation?.valid === true &&
+  Number.isFinite(record.score) && record.score >= 0 && record.score <= 1;
 
-    let comparison = 'unpaired';
-    if (aOk && bOk) {
-      counts.pairedValid++;
-      const aScore = a.score ?? 1;
-      const bScore = b.score ?? 1;
-      if (bScore > aScore) {
-        comparison = 'b_win';
-        counts.bWins++;
-      } else if (aScore > bScore) {
-        comparison = 'a_win';
-        counts.aWins++;
-      } else {
-        comparison = 'tie';
-        counts.ties++;
-      }
-    } else {
-      counts.unpaired++;
-    }
+if (evaluable(a) && evaluable(b)) {
+  // Comparar las puntuaciones reales; conservar el identificador de consulta.
+} else {
+  // Registrar el par sin puntuación, sin convertirlo en empate.
+}
 ```
 
-Separar `pairedValid` de `unpaired` evita un espejismo frecuente. Si A produce 18 respuestas válidas con una media de 0,75 y B produce sólo 2 respuestas válidas con una media de 1,00, mirar las medias por separado haría parecer que B gana por 25 puntos. El resumen emparejado deja visible de inmediato que 18 de los 20 pares quedaron sin comparación válida.
+La versión original de [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs) usa `score ?? 1`: si una respuesta válida carece de puntuación, podría inventar un empate o un ganador. **No debe usarse para comparar calidad semántica de nuevos casos sin corregir esa condición.** En esta captura concreta ninguna respuesta fue válida, así que ese valor por defecto no se ejecutó y no altera los recuentos de cero pares válidos.
+
+La [versión de comprobación](https://github.com/luckys/luisrc/blob/posts-series/examples/rag-evaluacion/comparacion.mjs) cuenta por separado los pares puntuados y los no puntuados, rechaza identificadores duplicados y no asigna un valor a puntuaciones ausentes. Sus pruebas usan controles sintéticos; no son nuevas respuestas del modelo. La implementación une los IDs recibidos: si faltan ambas respuestas de una consulta, necesita una lista externa de casos planificados para detectar esa ausencia. Tampoco comprueba por sí sola la procedencia de las puntuaciones ni que ambos lados usen la misma rúbrica y contexto.
+
+Separar pares puntuados de pares no puntuados evita un espejismo frecuente. Si A produce 18 respuestas válidas con una media de 0,75 y B produce sólo 2 respuestas válidas con una media de 1,00, mirar las medias por separado haría parecer que B gana por 25 puntos. El resumen emparejado debe mostrar cuántos pares tienen dos respuestas válidas y puntuaciones trazables; con solo dos respuestas válidas de B no puede haber más de dos pares comparables.
 
 ## Qué hacer cuando la infraestructura falla a mitad del benchmark
 

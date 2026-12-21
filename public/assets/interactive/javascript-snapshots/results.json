@@ -1,0 +1,27 @@
+{
+  "node": "v22.22.0",
+  "shallow": {
+    "source": 2,
+    "firstError": false,
+    "second": 99,
+    "history": 99,
+    "aliasPreserved": true,
+    "cyclePreserved": true
+  },
+  "separate": {
+    "source": 2,
+    "firstError": false,
+    "second": 2,
+    "history": 99,
+    "aliasPreserved": true,
+    "cyclePreserved": true
+  },
+  "deep": {
+    "source": 2,
+    "firstError": true,
+    "second": 2,
+    "history": 2,
+    "aliasPreserved": true,
+    "cyclePreserved": true
+  }
+}

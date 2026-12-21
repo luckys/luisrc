@@ -1,0 +1,16 @@
+{
+  "node": "v22.22.0",
+  "highWaterMark": 16384,
+  "chunkSize": 65536,
+  "writes": 40,
+  "ignoring": {
+    "peak": 2621440,
+    "signals": 40,
+    "received": 2621440
+  },
+  "respecting": {
+    "peak": 65536,
+    "signals": 40,
+    "received": 2621440
+  }
+}

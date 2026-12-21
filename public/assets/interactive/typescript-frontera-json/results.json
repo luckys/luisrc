@@ -1,0 +1,27 @@
+{
+  "node": "v22.22.0",
+  "typescript": "Version 5.9.3",
+  "results": {
+    "narrow": {
+      "id": "42",
+      "token": "simulado",
+      "profile": {
+        "displayName": "Ada",
+        "internalNote": "interna"
+      }
+    },
+    "shallow": {
+      "id": "42",
+      "profile": {
+        "displayName": "Ada",
+        "internalNote": "interna"
+      }
+    },
+    "project": {
+      "id": "42",
+      "profile": {
+        "displayName": "Ada"
+      }
+    }
+  }
+}

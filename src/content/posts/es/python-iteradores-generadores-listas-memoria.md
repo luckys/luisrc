@@ -1,114 +1,87 @@
 ---
 id: P016-ITERATORS
-title: 'Qué conserva un generador de Python cuando se detiene en yield'
+title: 'Un generador suspendido puede conservar un lote entero en memoria'
 published: 2026-12-06T14:00:00Z
 locale: es
 translationKey: python-iterators-generators-memory
 slug: python-iteradores-generadores-listas-memoria
 draft: true
 status: draft
-level: intermedio
+level: avanzado
 prerequisites: []
-description: 'Compara listas y generadores, comprende yield y mide una suma incremental con tracemalloc.'
+description: 'Sigue un objeto mediante una referencia débil mientras un generador se suspende, se cierra y deja de estar referenciado.'
 author: 'Luis Ramírez Calle'
 series: 'Python: fundamentos y recursos'
-tags: [python, fundamentos, memoria]
+tags: [python, generadores, memoria]
 ---
 
-Un proceso consume registros de un archivo y deja de leer a mitad. Aunque la función que los produce ya haya devuelto varios valores, puede seguir reteniendo variables y recursos. Para entender su memoria y su ciclo de vida hay que mirar qué ocurre cuando un generador queda suspendido.
+Un consumidor lee el primer resultado de un generador y lo guarda para continuar más tarde. La función ya devolvió un valor, pero el lote de datos que necesitará al reanudarse sigue vivo. Si el consumidor mantiene muchos generadores suspendidos, también puede mantener muchos lotes accesibles.
 
-La llamada a una función generadora crea un objeto generador. El cuerpo comienza a ejecutarse cuando se solicita el primer valor y se suspende en `yield`; las variables locales y el punto de continuación forman parte del estado necesario para reanudarlo. Esto permite consumo diferido, pero también puede prolongar la vida de los objetos a los que ese estado hace referencia.
+La pereza evita construir necesariamente todos los resultados por adelantado. No garantiza que el estado suspendido sea pequeño. Vamos a observar la vida de un objeto sin convertir nuestra herramienta de observación en otra referencia fuerte que lo conserve.
 
-## Seguir el estado de un generador
+## El estado suspendido puede necesitar una referencia
 
-Python permite observar el estado mediante `inspect.getgeneratorstate`:
+El [curso de Python](https://github.com/Learning-Hard-Yourself/learning-hard-yourself-mooc/blob/main/content/es/03.python-fundamentals/12.lazy-log-stream/01.cycle-1-iterators-and-generators.md) desarrolla el protocolo de iteración, `yield` y consumo perezoso. Aquí partimos de ese conocimiento para investigar una consecuencia sobre la vida de los objetos.
 
-```python
-import inspect
-
-def values():
-    value = 10
-    yield value
-    value += 1
-    yield value
-
-g = values()
-print(inspect.getgeneratorstate(g))  # GEN_CREATED
-print(next(g))                     # 10
-print(inspect.getgeneratorstate(g))  # GEN_SUSPENDED
-print(next(g))                     # 11
-try:
-    next(g)
-except StopIteration:
-    pass
-print(inspect.getgeneratorstate(g))  # GEN_CLOSED
-```
-
-La primera llamada a `next` inicia el cuerpo; la segunda continúa después del primer `yield`, con `value` todavía disponible. Tras el segundo valor, una petición adicional llega al final y produce `StopIteration`. Un `for` realiza esa gestión automáticamente. El generador agotado no vuelve al principio; para repetir el recorrido hay que crear otro.
-
-```text
-crear → GEN_CREATED → next → ejecutar → yield → GEN_SUSPENDED
-                                      ↑                   │
-                                      └────── next ───────┘
-                              fin o cierre → GEN_CLOSED
-```
-
-`GEN_RUNNING` representa la ejecución activa. Este diagrama describe el comportamiento visible de generadores síncronos; no pretende describir la organización interna de todos los intérpretes de Python.
-
-## Yield produce un valor y conserva el punto de continuación
-
-El [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-iteration/records.py) transforma líneas en importes enteros:
+El generador del [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/python-generador-retencion/retention.py) crea un objeto `Batch` que contiene un `bytearray` de 1 MiB. Primero entrega una **referencia débil** al objeto y queda suspendido; la continuación todavía necesita el lote para calcular su longitud:
 
 ```python
-def parse_amounts(lines):
-    for number, line in enumerate(lines, start=1):
-        try:
-            amount = int(line.strip())
-            if amount < 0:
-                raise ValueError('importe negativo')
-        except ValueError as exc:
-            raise InvalidRecord(f'Importe inválido en línea {number}') from exc
-        yield amount
+import weakref
+
+class Batch:
+    def __init__(self, size):
+        self.data = bytearray(size)
+
+def pending_batch(size=1024 * 1024):
+    batch = Batch(size)
+    yield weakref.ref(batch)
+    yield len(batch.data)
 ```
 
-Llamar a `parse_amounts(lines)` crea el generador; el cuerpo avanza cuando se solicitan valores. Cada `yield` entrega un importe y suspende la función hasta la siguiente petición. El ejemplo completo define `InvalidRecord` y sus anotaciones; la conversión acepta lo que admite `int` y rechaza importes negativos.
+La referencia débil permite preguntar si `Batch` sigue vivo sin ser, por sí sola, una referencia que lo mantenga vivo. Mientras el generador está suspendido, la primera comprobación devuelve que sí; al reanudarlo, el segundo `next` obtiene `1048576`. La [referencia del lenguaje](https://docs.python.org/3.12/reference/expressions.html#yield-expressions) explica que la suspensión conserva el estado local necesario para continuar.
 
-```text
-línea 1 ── convertir ──> 10 ──> sum
-línea 2 ── convertir ──> 20 ──> sum
-línea 3 ── convertir ──> 30 ──> sum
-```
+![Un generador suspendido y, opcionalmente, otra referencia fuerte apuntan a un lote; una referencia débil permite observarlo](/assets/visuals/python-generador-retencion/referencias.svg)
 
-La excepción de una línea incorrecta aparece cuando se intenta consumir esa línea, no necesariamente cuando se crea el generador. El mensaje conserva el número de línea y `raise ... from exc` mantiene la causa original para diagnosticarla.
+## Cerrar el generador y soltarlo son observaciones distintas
 
-## El consumo diferido cambia cuándo se reserva memoria
+El control llama a `close()`, pide una recolección con `gc.collect()` y observa de nuevo la referencia débil. Después elimina la referencia al propio generador y vuelve a comprobar. La captura se ejecutó en **CPython 3.12.3**:
 
-Ambas expresiones pueden producir la misma suma:
+| Momento | Estado del generador | ¿El lote sigue vivo? |
+| --- | --- | --- |
+| Suspendido tras el primer `yield` | `GEN_SUSPENDED` | Sí |
+| Después de `close()`, conservando el generador | `GEN_CLOSED` | Sí |
+| Después de soltar el generador | No se conserva | No |
 
-```python
-sum([number for number in range(200_000)])  # crea una lista
-sum(number for number in range(200_000))    # consume un generador
-```
+Este resultado concreto impide sacar una conclusión intuitiva pero falsa para esta ejecución: **ver `GEN_CLOSED` no demuestra que todos los objetos que estuvieron en su estado ya se hayan liberado**. En la misma captura, `generator.gi_frame` es `None` y `gc.get_referents(generator)` todavía reporta el objeto `Batch`. La función del módulo `gc` muestra referencias expuestas por el mecanismo de recorrido del recolector; no es una herramienta universal que enumere toda referencia de cualquier extensión.
 
-La primera es una **comprensión de lista**; la segunda es una expresión generadora. La lista es útil si necesitamos acceso por índice, varios recorridos o conservar los resultados. El generador evita crear esa lista intermedia en este caso, pero `list(generator)` volvería a acumular todos los valores.
+Existe un [informe en CPython sobre retención tras `generator.close()`](https://github.com/python/cpython/issues/118272) que reproduce un problema relacionado en Python 3.12.3. No hemos verificado aquí qué versiones posteriores incorporan cada corrección ni afirmamos que todos los intérpretes o generadores muestren este resultado. Comprueba la versión y reproduce el caso de tu aplicación antes de atribuir una retención a la misma causa.
 
-El [script de medición](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-iteration/memory.py) inicia `tracemalloc` por separado para cada variante y suma 200 000 enteros. Una ejecución local con Python 3.12.3 en Linux produjo la misma suma, `19999900000`:
+## Otra referencia puede mantener vivo el lote
 
-| Variante | Pico de asignaciones rastreadas |
-| --- | ---: |
-| Lista | 8 015 880 bytes |
-| Generador | 456 bytes |
+La segunda variante guarda una referencia fuerte adicional al lote antes de cerrar el generador. En la captura, soltar el generador ya no basta: el lote sigue vivo hasta soltar también esa otra referencia. La prueba muestra que puede haber más de una ruta hacia el objeto; no demuestra que una aplicación real tenga esa ruta concreta.
 
-Estas cifras describen esa ejecución y ese trabajo. `tracemalloc` rastrea asignaciones de Python desde que se activa; no es una medición de RSS ni de toda la memoria nativa. El experimento tampoco compara tiempos. Consulta la [documentación de tracemalloc](https://docs.python.org/3/library/tracemalloc.html) para interpretar sus métricas.
+<iframe src="/assets/interactive/python-generador-retencion/explorer.html" title="Observar la vida del lote con y sin una referencia externa" loading="lazy" width="100%" height="470" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
 
-## Cuándo merece la pena y cómo comprobarlo
+[Abre el visor en una página completa](/assets/interactive/python-generador-retencion/explorer.html). Muestra las dos capturas de CPython 3.12.3; no ejecuta Python en el navegador.
 
-Con Python 3.10 o posterior, desde el repositorio de ejemplos:
+Una referencia débil no es una medida de memoria residente. Que deje de devolver el objeto indica que ese objeto ya no está vivo en el control; no garantiza que el proceso devuelva inmediatamente sus páginas al sistema operativo. A la inversa, conservar una referencia fuerte temporal al resultado de `observe()` durante una investigación puede alterar lo que intentas medir. La [documentación de `weakref`](https://docs.python.org/3.12/library/weakref.html) describe su semántica y sus límites.
+
+## Recursos abiertos y memoria no son la misma pregunta
+
+`close()` permite ejecutar la limpieza pendiente de un generador, incluidos los bloques `finally` y `with` activos cuando la ejecución sale de ellos. El comportamiento de retención observado arriba no demuestra que un `with` haya dejado de cerrar su archivo. La [siguiente entrega](/posts/python-with-generadores-cerrar-archivos) comprueba por separado cuándo se cierra ese recurso tras una interrupción temprana.
+
+Para un pipeline real, identifica quién conserva el generador, qué datos necesita su continuación y qué otras estructuras apuntan al mismo lote. Un generador puede ser adecuado si su propietario y su vida útil están claros; convertirlo en lista para investigar o conservar sus resultados puede cambiar el perfil de memoria por completo. Si comparas memoria, especifica si observas objetos vivos, asignaciones rastreadas o RSS: no son medidas intercambiables.
+
+## Reproducir el experimento
+
+Desde la raíz del proyecto:
 
 ```bash
-cd packages/python-iteration
-python3 -m unittest -v
-python3 memory.py
+PYTHONDONTWRITEBYTECODE=1 python3 examples/python-generador-retencion/retention.py
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s examples/python-generador-retencion -v
+node --test tests/python-generador-retencion.test.mjs
 ```
 
-La traza de estados y la medición se comprobaron con Python 3.12.3. Las pruebas comprueban el consumo diferido y el error con su causa. Un generador conserva también las referencias necesarias para continuar: si una variable local apunta a un objeto grande, ese objeto puede permanecer accesible durante la suspensión. La memoria ahorrada depende de todo el pipeline, no solo de sustituir corchetes por paréntesis. En la [siguiente entrega](/posts/python-with-generadores-cerrar-archivos) veremos qué ocurre cuando dejamos de consumir un generador que todavía tiene un archivo abierto. La [documentación de generadores](https://docs.python.org/3/howto/functional.html#generators) amplía su funcionamiento.
+Las pruebas comprueban que el lote necesario sigue vivo durante la suspensión, que agotar el generador permite completar el recorrido, y que una segunda referencia conserva el objeto aun después de soltar el generador. El visor compara la captura completa con una nueva ejecución **cuando coinciden implementación y versión**; otras versiones pueden mostrar un resultado distinto después de `close()`.
+
+La práctica usa un único objeto y no mide tiempos, consumo total de un proceso ni rendimiento de un pipeline real. `gc.collect()` se emplea para reducir incertidumbre en la observación, no como recomendación de llamarlo en cada petición.

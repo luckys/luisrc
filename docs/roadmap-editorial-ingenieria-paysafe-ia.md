@@ -285,6 +285,8 @@ es una referencia para construir modelos mentales, no una fuente que copiar.
 - **P019 errores:** enfocarlo como diseño transversal y recuperación entre fronteras,
   evitando convertirlo en un tutorial de excepciones de un lenguaje.
 
+La evaluación y prioridades de borradores se mantienen en [revision-editorial-lenguajes.md](revision-editorial-lenguajes.md).
+
 Los artículos existentes no se eliminan automáticamente. Revisar individualmente su
 valor diferencial y alcance antes de ampliarlos, fusionarlos o proponer su retirada.
 Los futuros ejemplos y diagramas deben explicar decisiones y mecanismos concretos;
@@ -322,51 +324,51 @@ una comparación de rendimiento debe especificar entorno, carga, medición y lí
 
 #### P013. JavaScript por dentro
 
-- **Objetivo:** Comprender el comportamiento runtime que origina bugs de rendimiento y referencias.
-- **Temario obligatorio:** Coerción, tipos y referencias, prototipos, closures, ámbitos léxicos, ES modules, garbage collector, modelos de memoria.
-- **Laboratorio verificable:** Construir una prueba que retenga memoria por una closure y verificar la corrección.
-- **Prerrequisitos conceptuales:** P012
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Explicar fallos observables mediante el modelo de ejecución, alcance, identidad y memoria.
+- **Preguntas candidatas:** ¿qué mantiene vivo un objeto capturado?, ¿cómo diagnosticar referencias retenidas?, ¿qué estado comparten los módulos?
+- **Evidencia:** un caso reproducible, su diagnóstico y sus límites; separar semántica ECMAScript de detalles del motor y del entorno.
+- **Prerrequisitos conceptuales:** P012.
+- **Criterio:** contrastar con el curso de JavaScript y la [revisión de lenguajes](revision-editorial-lenguajes.md); evitar lecciones independientes de sintaxis o cobertura exhaustiva.
 
-#### P014. TypeScript y diseño de tipos seguros
+#### P014. TypeScript: límites del análisis estático
 
-- **Objetivo:** Modelar estados de negocio imposibles de confundir durante el desarrollo.
-- **Temario obligatorio:** Inferencia, generics, discriminated unions, narrowing, unknown, never, mapped types, types vs runtime validation.
-- **Laboratorio verificable:** Modelar estados de un pago usando uniones discriminadas y validar entrada externa con esquema runtime.
-- **Prerrequisitos conceptuales:** P012
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Comprender qué garantiza el compilador, qué JavaScript se emite y dónde hace falta una frontera en ejecución.
+- **Preguntas candidatas:** ¿por qué un tipo no elimina campos al serializar?, ¿qué costes de mantenimiento y compilación introducen tipos complejos?
+- **Evidencia:** ejemplo comprobado con versión del compilador, JavaScript generado cuando sea relevante y alternativa explícita.
+- **Prerrequisitos conceptuales:** P012.
+- **Criterio:** contrastar con el curso de TypeScript; no convertir genéricos, narrowing o mapped types en capítulos introductorios independientes.
 
-#### P015. Asincronía en JavaScript y Node.js
+#### P015. Concurrencia y runtime de Node.js
 
-- **Objetivo:** Diferenciar trabajo bloqueante de I/O asíncrono y ejecutar tareas sin degradar una API.
-- **Temario obligatorio:** Call stack, event loop, Promise, async/await, microtask queue, libuv, streams, buffers, worker threads.
-- **Laboratorio verificable:** Medir efecto de una función CPU-bound sobre las peticiones y llevarla a worker thread.
-- **Prerrequisitos conceptuales:** P003, P013
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Relacionar event loop, E/S, workers y flujos con latencia, memoria y fallos reales.
+- **Preguntas candidatas:** ¿qué trabajo retrasa otros callbacks?, ¿dónde se acumulan tareas?, ¿cuándo compensa un worker y cuánto cuesta transferir datos?
+- **Evidencia:** experimento reproducible con versión, carga y límites; diferenciar V8, Node.js, libuv y sistema operativo cuando corresponda.
+- **Prerrequisitos conceptuales:** P003, P013.
+- **Criterio:** comparar con las lecciones de event loop, streams y workers del curso y con los artículos existentes; no repetir una guía de API.
 
-#### P016. Python desde sus fundamentos
+#### P016. Python: objetos, memoria y recursos
 
-- **Objetivo:** Dominar el lenguaje que se utilizará en ML, NLP y Computer Vision.
-- **Temario obligatorio:** Tipos y colecciones, funciones, unpacking, comprehensions, exceptions, iteradores, generadores, decoradores y context managers.
-- **Laboratorio verificable:** Transformar entradas de datos con generadores, documentar errores y comparar memoria.
-- **Prerrequisitos conceptuales:** ninguno específico dentro de esta biblioteca; conocimientos universitarios generales.
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Explicar comportamientos de objetos, referencias y recursos que afectan a la corrección o al consumo de memoria.
+- **Preguntas candidatas:** ¿qué mantiene vivo un generador suspendido?, ¿cuándo se libera un recurso si se abandona la iteración?
+- **Evidencia:** caso reproducible, implementación y versión de Python, alternativas y límites de la medición.
+- **Prerrequisitos conceptuales:** los fundamentos enlazados del curso cuando se necesiten.
+- **Criterio:** contrastar con las lecciones de iteradores y context managers; no crear un curso paralelo de sintaxis.
 
-#### P017. Python profesional: tipado, paquetes y modularidad
+#### P017. Python: fronteras de módulos y arquitectura
 
-- **Objetivo:** Construir paquetes mantenibles y reproducibles en proyectos científicos.
-- **Temario obligatorio:** Type hints, dataclasses, Protocol, módulos, packaging, entornos virtuales, dependencias, lint, formatter, estructura src/tests.
-- **Laboratorio verificable:** Publicar localmente una biblioteca tipada con CLI, tests y configuración de herramientas.
-- **Prerrequisitos conceptuales:** P016
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Analizar fallos y decisiones alrededor de identidad, importación, inicialización y tipado.
+- **Preguntas candidatas:** ¿cómo puede un archivo dar lugar a dos estados de módulo?, ¿qué efectos sobreviven a una importación fallida?
+- **Evidencia:** reproducción aislada que distinga garantías de implementación y consecuencias para el diseño.
+- **Prerrequisitos conceptuales:** P016 cuando sea relevante.
+- **Criterio:** contrastar con los cursos; no escribir una guía general de packaging, entornos o type hints.
 
 #### P018. Concurrencia en Python
 
-- **Objetivo:** Elegir procesos, hilos o asyncio según naturaleza del trabajo.
-- **Temario obligatorio:** GIL y sus matices, threads, multiprocessing, asyncio, await, task cancellation, CPU-bound/I/O-bound, recursos compartidos.
-- **Laboratorio verificable:** Implementar un procesador de archivos con tres estrategias y comparar latencia y uso de CPU.
-- **Prerrequisitos conceptuales:** P003, P016
-- **Instrucciones al agente:** abrir con una incidencia o decisión técnica ligada al objetivo; profundizar en el mecanismo, explicar cada elemento del temario con ejemplos; aportar diagrama/fórmula y código con rutas, pruebas, trade-offs y fallos; cerrar con evidencia obtenida en el laboratorio y referencias oficiales.
+- **Objetivo:** Elegir entre asyncio, hilos y procesos según el trabajo, las garantías y los costes observados.
+- **Preguntas candidatas:** ¿cuándo una cancelación deja trabajo en marcha?, ¿dónde limitar la admisión?, ¿cuándo amortizan los procesos su coste?
+- **Evidencia:** experimentos con carga y entorno explícitos; distinguir CPython con GIL y compilaciones free-threaded, sin extrapolar resultados locales.
+- **Prerrequisitos conceptuales:** P003, P016 cuando sea relevante.
+- **Criterio:** comparar con TaskGroup, semáforos y ejecutores del curso y con los borradores ya existentes; evitar duplicar sus ejercicios.
 
 #### P019. Diseño y tratamiento de errores
 
@@ -2564,3 +2566,157 @@ módulo propietario compartido; no se presenta como un tutorial de empaquetado.
 P017 continúa con un experimento de importación fallida: distingue la retirada de
 la entrada fallida en `sys.modules` de los efectos que persisten en otro módulo.
 La prueba usa un proceso nuevo y no modela recursos externos ni carga concurrente.
+
+## 30. Git: comparar una propuesta con su base
+
+P010 continúa con un borrador sobre la comparación de puntas y de cambios desde
+la base común. `examples/git-diff-review/check.sh` crea una historia divergente
+en un repositorio temporal y comprueba ambas salidas. El diagrama explica una
+historia simple con una base común; no reproduce una PR ni una integración real.
+La entrega no completa por sí sola el objetivo editorial ni certifica la ficha.
+
+## 31. Git: etiquetas y trazabilidad de una versión
+
+P010 añade un borrador sobre etiquetas ligeras y anotadas, publicación explícita y
+rechazo al mover una etiqueta existente. El laboratorio usa un remoto bare local,
+sin plataforma o despliegue; el visor reproduce sus estados sin ejecutar Git. La
+etiqueta no prueba qué artefacto se ejecutó y esta entrega no completa por sí sola
+la ficha P010 ni el roadmap.
+
+## 32. Evaluación RAG: corregir el denominador semántico
+
+Se contrastó la continuación histórica con el árbol actual: los diez borradores
+P116 existen, aunque su presencia no demuestra aceptación editorial completa.
+El verificador v1 y las pruebas de v2 confirman respectivamente 19 salidas A y
+20 B, ninguna técnicamente válida, y una A interrumpida. No se repitió inferencia;
+no se redecodificaron tokens ni se verificaron de nuevo los pesos.
+
+La revisión detectó que el comparador original asigna 1 a puntuaciones ausentes y
+que su gate omite latencia `null`. Esto no cambia la captura concreta, que tiene
+cero pares válidos, pero impide generalizar la implementación. Se corrigieron los
+borradores de comparación y gates y se añadió una implementación alternativa
+con pruebas en `examples/rag-evaluacion`; las fuentes y capturas congeladas no se
+modificaron. La alternativa requiere una lista externa para detectar una consulta
+ausente de ambos lados y no verifica la procedencia semántica de las puntuaciones.
+
+## 33. Node.js: contención entre operaciones del pool de libuv
+
+P015 añade un borrador sobre interferencia entre compresión asíncrona y stat, con
+una comparación local de doce muestras, procesos aislados, diagrama y visor de los
+datos archivados. No mide la cola interna, no usa tráfico real y no establece un
+valor óptimo de UV_THREADPOOL_SIZE. El curso ya explicaba el pool y una carga de
+una clase; esta entrega analiza la interacción entre dos tipos de operación.
+
+## 34. MLOps: disponibilidad histórica de características
+
+P158 se amplía con una entrega sobre joins históricos que separan fecha del evento
+y fecha de disponibilidad. Un laboratorio SQLite con datos sintéticos y pruebas
+reproduce una corrección tardía, límites de TTL y ausencia de valores; un visor usa
+el mismo conjunto. No se ejecutó Feast ni se entrenó un modelo. El artículo no
+completa por sí solo todos los requisitos de versionado y reproducibilidad de P158.
+
+## 35. MLOps: identidad de etapas y caché
+
+P160 se amplía con una entrega sobre dependencias omitidas en la clave de caché.
+Un ejemplo en memoria reproduce un resultado obsoleto al cambiar el contenido sin
+cambiar la ruta; datos, factor y versión declarada permiten invalidar la etapa.
+Incluye pruebas y visor didáctico. No ejecuta Prefect, DVC ni un entrenamiento, y
+no demuestra persistencia, recuperación ante fallos de disco o coordinación.
+
+## 36. MLOps: drift conjunto con marginales estables
+
+P162 se amplía con una entrega que compara distribuciones individuales y conjuntas.
+La simulación conserva 50 unos por columna mientras cambia las combinaciones y
+calcula la accuracy de un predictor constante con etiquetas XOR ficticias. Hay
+pruebas para los 51 estados, diagrama y visor; no hay modelo entrenado, detección
+estadística en datos reales ni calibración de alertas. No completa P162 por sí sola.
+
+## 37. SQL: anti-joins y claves nulas
+
+P033 se amplía con una entrega sobre NOT IN, NOT EXISTS, nulos en ambos lados y
+subconsultas vacías. El laboratorio ejecuta SQLite 3.45.1 en memoria y alimenta
+un visor con sus resultados; los tests comprueban predicados y concordancia de
+los datos visualizados. No se ejecutó PostgreSQL ni se midió rendimiento.
+
+## 38. Colas: proceso terminado después del efecto y antes del ACK
+
+P050 añade una reproducción local del ejercicio pendiente: el controlador termina
+un proceso hijo con SIGKILL tras el commit y reintenta manualmente el mensaje.
+La variante ingenua duplica un incremento; una Inbox y el efecto en la misma
+transacción evitan repetirlo en SQLite. El ejemplo no usa broker, lease, proveedor
+externo ni trabajadores concurrentes y no demuestra efectos externos exactly once.
+
+## 39. Sagas: replay y decisiones deterministas
+
+P053 se amplía con un simulador que registra resultados ficticios, reproduce una
+historia completa y detecta un cambio de tipo de actividad. Compara estrictamente
+argumentos, una regla propia que el artículo distingue del comportamiento de
+Temporal. Incluye pruebas, diagrama y visor; no ejecuta Temporal, persistencia
+durable, actividades de red ni recuperación de una historia parcial.
+
+## 40. Resiliencia: amplificación de reintentos por capas
+
+P054 añade un recorrido determinista de reintentos encadenados y un visor con
+límites por solicitud. La entrega distingue intentos de reintentos y un cupo por
+petición de un presupuesto agregado por proceso. No ejecuta servicios reales,
+plazos, concurrencia ni un presupuesto distribuido.
+
+## 41. Python: contexto de tareas y trabajo en hilos
+
+P018 se amplía con controles de ContextVar para create_task, to_thread y un
+ThreadPoolExecutor nuevo, incluida la diferencia entre reasignar un valor y mutar
+un objeto compartido. Se ejecutó en CPython 3.12.3 con ocho pruebas y un visor de
+resultados. No cubre procesos, frameworks web ni propagación entre servicios.
+
+## 42. Python: objetos retenidos por generadores
+
+P016-ITERATORS se reorienta desde una explicación de listas y generadores hacia
+la vida de un lote observado con weakref. En CPython 3.12.3, el control conserva
+el lote tras close mientras existe el generador; el artículo enlaza el informe
+correspondiente de CPython y no generaliza a otras versiones. También comprueba
+una referencia externa, agotamiento y liberación, sin medir RSS ni otros runtimes.
+
+## 43. JavaScript: identidad de módulos y dependencia compartida
+
+P013-MODULES se reorienta hacia dos URL file del mismo componente que generan
+estados y clases separados en Node 22.22.0, mientras una dependencia relativa sin
+query sigue compartida. Conserva su URL; el ejemplo no prueba navegadores,
+CommonJS, loaders, procesos múltiples ni recolección de módulos.
+
+## 44. Node: umbral de presión y longitud de la cola
+
+P015-STREAMS se reorienta hacia un experimento reproducible: compara ignorar
+la señal de escritura con esperar drain en Node 22.22.0. El visor muestra datos
+archivados y el artículo distingue la longitud lógica de la cola de la memoria
+física; no presenta resultados de rendimiento ni de redes o discos reales.
+
+## 45. JavaScript: aislamiento de instantáneas
+
+P013-VALUES se reorienta desde fundamentos de copia hacia aislamiento entre
+suscriptores. Compara tres contratos con pruebas en Node 22.22.0 y un visor de
+resultados archivados. No cubre todos los tipos clonables ni mide costes.
+
+## 46. JavaScript: estado heredado y asignación
+
+P013-PROTOTYPES dispone de un experimento reproducible con cuatro pruebas y
+un visor de resultados en Node 22.22.0. Distingue mutación y asignación,
+propiedad propia y referencia independiente, y los casos de setter y propiedad
+heredada no escribible. No mide rendimiento ni prueba proxies.
+
+## 47. Node: UTF-8 inválido y efectos anteriores al error
+
+P015-BUFFERS compara sustitución y rechazo en un pipeline Node 22.22.0,
+incluido un error detectado al finalizar. Tres pruebas y un visor registran la
+salida parcial; el laboratorio no prueba atomicidad de servicios externos.
+
+## 48. TypeScript: datos anidados en la salida
+
+P014-STRUCTURAL añade pruebas con TypeScript 5.9.3 y Node 22.22.0: una
+proyección superficial todavía expone una nota anidada. El visor muestra JSON
+ficticio generado por el laboratorio; no cubre HTTP, autorización ni logs.
+
+## 49. MLOps: regresiones ocultas por el promedio
+
+P167-SUBGROUP-GATE añade un experimento emparejado con datos sintéticos,
+cinco pruebas y un visor. La puerta distingue rechazo de evidencia insuficiente;
+no calcula incertidumbre, entrena modelos ni despliega servicios.

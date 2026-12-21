@@ -1,6 +1,6 @@
 ---
 id: P018-THREAD-CANCELLATION
-title: 'Cancelar una tarea de asyncio no detiene el hilo que está esperando'
+title: 'Cancelar una tarea de asyncio no detiene el trabajo que ya empezó en un hilo'
 published: 2026-12-07T16:00:00Z
 locale: es
 translationKey: python-asyncio-cancellation-running-thread

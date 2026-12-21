@@ -1,0 +1,83 @@
+{
+  "sqlite_version": "3.45.1",
+  "scenarios": {
+    "null_on_right": [
+      {
+        "name": "Ana",
+        "customer_key": 1,
+        "not_in": 0,
+        "not_exists": 0,
+        "filtered_not_in": 0,
+        "known_key_not_exists": 0
+      },
+      {
+        "name": "Beto",
+        "customer_key": 2,
+        "not_in": null,
+        "not_exists": 1,
+        "filtered_not_in": 1,
+        "known_key_not_exists": 1
+      },
+      {
+        "name": "Sin clave",
+        "customer_key": null,
+        "not_in": null,
+        "not_exists": 1,
+        "filtered_not_in": null,
+        "known_key_not_exists": 0
+      }
+    ],
+    "no_null_on_right": [
+      {
+        "name": "Ana",
+        "customer_key": 1,
+        "not_in": 0,
+        "not_exists": 0,
+        "filtered_not_in": 0,
+        "known_key_not_exists": 0
+      },
+      {
+        "name": "Beto",
+        "customer_key": 2,
+        "not_in": 1,
+        "not_exists": 1,
+        "filtered_not_in": 1,
+        "known_key_not_exists": 1
+      },
+      {
+        "name": "Sin clave",
+        "customer_key": null,
+        "not_in": null,
+        "not_exists": 1,
+        "filtered_not_in": null,
+        "known_key_not_exists": 0
+      }
+    ],
+    "empty_right": [
+      {
+        "name": "Ana",
+        "customer_key": 1,
+        "not_in": 1,
+        "not_exists": 1,
+        "filtered_not_in": 1,
+        "known_key_not_exists": 1
+      },
+      {
+        "name": "Beto",
+        "customer_key": 2,
+        "not_in": 1,
+        "not_exists": 1,
+        "filtered_not_in": 1,
+        "known_key_not_exists": 1
+      },
+      {
+        "name": "Sin clave",
+        "customer_key": null,
+        "not_in": 1,
+        "not_exists": 1,
+        "filtered_not_in": 1,
+        "known_key_not_exists": 0
+      }
+    ]
+  }
+}

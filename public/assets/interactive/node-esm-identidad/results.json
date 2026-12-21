@@ -1,0 +1,17 @@
+{
+  "node": "v22.22.0",
+  "aAgainSameNamespace": true,
+  "aAndBDifferentNamespace": true,
+  "counters": {
+    "a": 1,
+    "sameA": 1,
+    "b": 0
+  },
+  "ticketInstanceOfA": true,
+  "ticketInstanceOfB": false,
+  "sameRegistry": true,
+  "registrations": [
+    "a",
+    "b"
+  ]
+}

@@ -9,7 +9,7 @@ draft: true
 status: draft
 level: intermedio
 prerequisites: [P013-MODULES]
-description: 'Sigue un ejemplo de código síncrono, una reacción de promesa y un timer para entender qué cambia al usar async y await.'
+description: 'Observa cómo una cadena de microtasks puede retrasar otros callbacks y compara ese comportamiento con ceder mediante setImmediate.'
 author: 'Luis Ramírez Calle'
 series: 'Asincronía en Node.js'
 tags: [javascript, nodejs, asincronia]

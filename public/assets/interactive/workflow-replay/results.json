@@ -1,0 +1,10 @@
+{
+  "unrecorded_branch": "mismatch",
+  "recorded_decision": "express",
+  "replay_activity_calls": 0,
+  "recorded_steps": [
+    "reserve",
+    "choose_shipping",
+    "ship"
+  ]
+}

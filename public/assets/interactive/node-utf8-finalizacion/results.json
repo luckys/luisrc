@@ -1,0 +1,35 @@
+{
+  "node": "v22.22.0",
+  "cases": {
+    "complete": {
+      "replace": {
+        "output": "A€",
+        "error": null
+      },
+      "fatal": {
+        "output": "A€",
+        "error": null
+      }
+    },
+    "truncated": {
+      "replace": {
+        "output": "A�",
+        "error": null
+      },
+      "fatal": {
+        "output": "A",
+        "error": "TypeError"
+      }
+    },
+    "invalid": {
+      "replace": {
+        "output": "A�B",
+        "error": null
+      },
+      "fatal": {
+        "output": "A",
+        "error": "TypeError"
+      }
+    }
+  }
+}

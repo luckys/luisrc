@@ -1,0 +1,27 @@
+{
+  "task": {
+    "child": "A",
+    "parent": "B"
+  },
+  "to_thread_awaited": {
+    "thread": "B",
+    "parent": "B"
+  },
+  "to_thread_task": {
+    "thread": "A",
+    "parent": "B"
+  },
+  "executor": {
+    "executor_plain": "unset",
+    "executor_copied": "A",
+    "parent": "A"
+  },
+  "mutable": {
+    "child_after_set": [
+      "replacement"
+    ],
+    "parent_after_child": [
+      "child"
+    ]
+  }
+}

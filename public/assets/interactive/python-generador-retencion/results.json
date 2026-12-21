@@ -1,0 +1,44 @@
+{
+  "implementation": "CPython",
+  "python": "3.12.3",
+  "scenarios": [
+    {
+      "extra_owner": false,
+      "suspended": {
+        "state": "GEN_SUSPENDED",
+        "alive": true
+      },
+      "after_close": {
+        "state": "GEN_CLOSED",
+        "alive": true,
+        "frame_is_none": true,
+        "gc_reports_batch_referent": true
+      },
+      "after_generator_release": {
+        "alive": false
+      },
+      "after_owner_release": {
+        "alive": false
+      }
+    },
+    {
+      "extra_owner": true,
+      "suspended": {
+        "state": "GEN_SUSPENDED",
+        "alive": true
+      },
+      "after_close": {
+        "state": "GEN_CLOSED",
+        "alive": true,
+        "frame_is_none": true,
+        "gc_reports_batch_referent": true
+      },
+      "after_generator_release": {
+        "alive": true
+      },
+      "after_owner_release": {
+        "alive": false
+      }
+    }
+  ]
+}

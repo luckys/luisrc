@@ -1,0 +1,37 @@
+{
+  "node": "v22.22.0",
+  "shared": {
+    "ownBefore": false,
+    "sameArray": true,
+    "second": [
+      "libro"
+    ]
+  },
+  "shadow": {
+    "ownAfter": true,
+    "first": [
+      "bolígrafo"
+    ],
+    "second": [
+      "libro"
+    ]
+  },
+  "separate": {
+    "first": [
+      "libro"
+    ],
+    "second": [],
+    "sameArray": false,
+    "sameMethod": true
+  },
+  "accessor": {
+    "calls": 1,
+    "receiverIsInstance": true,
+    "ownLines": false
+  },
+  "readonly": {
+    "throws": true,
+    "ownLines": false,
+    "value": 1
+  }
+}
