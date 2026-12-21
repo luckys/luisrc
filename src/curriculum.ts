@@ -52,7 +52,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
     email: 'luis.ramirezcalle@outlook.com',
     downloadLabel: 'Download PDF',
     downloadHint: 'A PDF is generated from the content on this page.',
-    updated: 'Updated October 2026',
+    updated: 'Updated December 2026',
     contactLabel: 'Contact & profiles',
     sections: [
       {
@@ -61,7 +61,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         entries: [
           {
             title: 'Full-stack engineering, system design and technical leadership',
-            body: 'Senior Software Engineer and hands-on Tech Lead with nearly 10 years of experience designing and delivering scalable SaaS, e-health, e-commerce, aerospace, and logistics platforms. Specializes in TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres), and AWS Serverless & Microservices architectures. Proven track record leading distributed engineering teams (up to 4 engineers), scaling platforms to ~1,000 orders/day and ~5,000 deliveries/day with 99.9% uptime. Expertise spans end-to-end product delivery, Domain-Driven Design (DDD), automated testing (TDD), CI/CD pipelines, legacy modernization, and production Generative AI integrations (OpenAI API, RAG, Python microservices).',
+            body: 'Senior Software Engineer and hands-on Tech Lead with over 10 years of experience designing and delivering scalable SaaS, cloud infrastructure, e-health, e-commerce, aerospace, and logistics platforms. Specializes in TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres), and AWS Serverless & Microservices architectures. Proven track record leading distributed engineering teams (up to 4 engineers), scaling platforms to ~1,000 orders/day and ~5,000 deliveries/day with 99.9% uptime. Expertise spans end-to-end product delivery, Domain-Driven Design (DDD), automated testing (TDD), CI/CD pipelines, legacy modernization, and production Generative AI integrations (OpenAI API, RAG, Python microservices).',
           },
         ],
       },
@@ -70,9 +70,26 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         kind: 'experience',
         entries: [
           {
+            title: 'Senior Full-Stack Software Engineer',
+            subtitle: 'OpenNebula Systems · Remote',
+            period: 'Jan 2027 — Present',
+            body: 'Open source platform to build and manage enterprise clouds and virtualized data centers. It combines existing virtualization technologies with advanced features for multi-tenancy, automatic provisioning, and elasticity across private, hybrid, and edge environments, unifying the management of IT infrastructure and applications to prevent vendor lock-in and reduce complexity, resource consumption, and operational costs.',
+            bullets: [
+              'Design, develop, and maintain features across the OpenNebula web interface (Sunstone), working primarily on front-end development while contributing to back-end components when needed.',
+              'Own the implementation of new features from development through testing, documentation, and delivery.',
+              'Write well-tested, maintainable code with strong test coverage and a focus on long-term software quality.',
+              'Troubleshoot and solve development issues across the front-end/back-end boundary in Linux-based environments.',
+              'Produce clear and concise technical documentation and explain developments and technical decisions to the team.',
+              'Proactively propose ideas and improvements to the product, codebase, and development practices.',
+              'Collaborate closely with other developers and contribute beyond a single layer of the stack as priorities evolve.',
+            ],
+            technologies:
+              'OpenNebula (Sunstone, FireEdge), React, Redux (Redux Toolkit), Material UI (MUI), Webpack Module Federation, JavaScript (ES6+), Node.js, Express, REST APIs, XML-RPC, JWT, YAML, Linux, KVM, LXC',
+          },
+          {
             title: 'Chief Technology Officer (CTO) & Senior Software Engineer',
             subtitle: 'Medflow S.L.U. Oncoviva · Remote',
-            period: 'Jan 2026 — Present',
+            period: 'Jan 2026 — Dec 2026',
             body: 'E-health platform for oncology care coordination. Co-founded the company alongside the CEO, leading product engineering, technical roadmap, and architectural strategy.',
             bullets: [
               'Architected and delivered Oncoviva from zero to production as sole engineer, building a modular NestJS/TypeScript backend and React frontend with Domain-Driven Design (DDD) and Hexagonal Architecture.',
@@ -167,11 +184,11 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Backend & APIs',
-            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, RESTful APIs, GraphQL, WebSockets, Laravel, Symfony, Asynchronous Processing, Background Jobs & Queues (Redis, BullMQ), Microservices Architecture, Clean Architecture',
+            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, RESTful APIs, GraphQL, WebSockets, XML-RPC APIs, Laravel, Symfony, Asynchronous Processing, Background Jobs & Queues (Redis, BullMQ), Microservices Architecture, Clean Architecture',
           },
           {
             title: 'Frontend & UI',
-            body: 'React (React.js), Next.js, React Router, Vue.js, Nuxt, Angular, TypeScript, Vite, Tailwind CSS, Responsive Design, State Management, Web Performance, Core Web Vitals',
+            body: 'React (React.js), Redux (Redux Toolkit), Material UI (MUI), Next.js, React Router, Vue.js, Nuxt, Angular, TypeScript, Vite, Tailwind CSS, Responsive Design, State Management, Module Federation (Webpack), Web Performance, Core Web Vitals',
           },
           {
             title: 'AI Product Engineering & LLMs',
@@ -183,7 +200,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Cloud Infrastructure & DevOps',
-            body: 'Amazon Web Services (AWS: Lambda, SQS, SES, CloudWatch, S3, IAM, Bedrock), Serverless, Terraform (Infrastructure as Code / IaC), Docker, Docker Compose, Kubernetes, CI/CD Pipelines, GitHub Actions, GitLab CI, Cloudflare, Sentry, GlitchTip',
+            body: 'Amazon Web Services (AWS: Lambda, SQS, SES, CloudWatch, S3, IAM, Bedrock), Serverless, Terraform (Infrastructure as Code / IaC), Docker, Docker Compose, Kubernetes, Linux, OpenNebula, KVM, LXC, CI/CD Pipelines, GitHub Actions, GitLab CI, Cloudflare, Sentry, GlitchTip',
           },
           {
             title: 'Automated Testing & Methodologies',
@@ -281,7 +298,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
     email: 'luis.ramirezcalle@outlook.com',
     downloadLabel: 'Descargar PDF',
     downloadHint: 'El PDF se genera a partir del contenido de esta página.',
-    updated: 'Actualizado en octubre de 2026',
+    updated: 'Actualizado en diciembre de 2026',
     contactLabel: 'Contacto y perfiles',
     sections: [
       {
@@ -290,7 +307,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         entries: [
           {
             title: 'Desarrollo full stack, diseño de sistemas y liderazgo técnico',
-            body: 'Ingeniero de software sénior (Senior Software Engineer) y Tech Lead con casi 10 años de experiencia diseñando y entregando plataformas escalables SaaS, salud digital, e-commerce, sector aeroespacial y logística. Especializado en TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres) y arquitecturas serverless y de microservicios en AWS. Trayectoria liderando equipos distribuidos (hasta 4 ingenieros), escalando plataformas a ~1.000 pedidos/día y ~5.000 entregas/día con 99,9% de disponibilidad. Dominio de Domain-Driven Design (DDD), pruebas automatizadas (TDD), CI/CD, modernización de legacy e integración de IA generativa en producción (OpenAI API, RAG, microservicios en Python).',
+            body: 'Ingeniero de software sénior (Senior Software Engineer) y Tech Lead con más de 10 años de experiencia diseñando y entregando plataformas escalables SaaS, infraestructura cloud, salud digital, e-commerce, sector aeroespacial y logística. Especializado en TypeScript (Node.js, NestJS), PHP (Laravel, Symfony), Python (FastAPI), React, Vue.js, PostgreSQL (Postgres) y arquitecturas serverless y de microservicios en AWS. Trayectoria liderando equipos distribuidos (hasta 4 ingenieros), escalando plataformas a ~1.000 pedidos/día y ~5.000 entregas/día con 99,9% de disponibilidad. Dominio de Domain-Driven Design (DDD), pruebas automatizadas (TDD), CI/CD, modernización de legacy e integración de IA generativa en producción (OpenAI API, RAG, microservicios en Python).',
           },
         ],
       },
@@ -299,9 +316,26 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
         kind: 'experience',
         entries: [
           {
+            title: 'Senior Full-Stack Software Engineer',
+            subtitle: 'OpenNebula Systems · Remoto',
+            period: 'Ene 2027 — Actualidad',
+            body: 'Plataforma de código abierto para construir y gestionar nubes empresariales y centros de datos virtualizados. Combina tecnologías de virtualización existentes con funciones avanzadas de multiinquilinato (multi-tenancy), aprovisionamiento automático y elasticidad en entornos privados, híbridos y edge, unificando la gestión de infraestructura y aplicaciones de TI para evitar la dependencia de proveedor (vendor lock-in) y reducir la complejidad, el consumo de recursos y los costes operativos.',
+            bullets: [
+              'Diseño, desarrollo y mantengo funcionalidades de la interfaz web de OpenNebula (Sunstone), trabajando principalmente en front-end y contribuyendo a componentes de back-end cuando es necesario.',
+              'Asumo la implementación de nuevas funcionalidades de principio a fin: desarrollo, pruebas, documentación y entrega.',
+              'Escribo código bien probado y mantenible, con una cobertura de pruebas sólida y foco en la calidad del software a largo plazo.',
+              'Resuelvo incidencias de desarrollo en la frontera front-end/back-end dentro de entornos Linux.',
+              'Elaboro documentación técnica clara y concisa y explico los desarrollos y decisiones técnicas al equipo.',
+              'Propongo de forma proactiva ideas y mejoras para el producto, el código y las prácticas de desarrollo.',
+              'Colaboro estrechamente con otros desarrolladores y contribuyo más allá de una sola capa del stack según evolucionan las prioridades.',
+            ],
+            technologies:
+              'OpenNebula (Sunstone, FireEdge), React, Redux (Redux Toolkit), Material UI (MUI), Webpack Module Federation, JavaScript (ES6+), Node.js, Express, APIs REST, XML-RPC, JWT, YAML, Linux, KVM, LXC',
+          },
+          {
             title: 'Director de tecnología (CTO) e Ingeniero de software sénior',
             subtitle: 'Medflow S.L.U. Oncoviva · Remoto',
-            period: 'Ene 2026 — Actualidad',
+            period: 'Ene 2026 — Dic 2026',
             body: 'Plataforma de salud digital para la coordinación de la atención oncológica. Cofundador junto al CEO, liderando la ingeniería de producto, el roadmap técnico y la estrategia arquitectónica.',
             bullets: [
               'Diseñé y construí Oncoviva desde cero hasta producción como único ingeniero, con backend modular en NestJS/TypeScript y frontend en React con Domain-Driven Design (DDD) y Arquitectura Hexagonal.',
@@ -396,11 +430,11 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Backend y APIs',
-            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, APIs RESTful, GraphQL, WebSockets, Laravel, Symfony, procesamiento asíncrono, colas y background jobs (Redis, BullMQ), arquitectura de microservicios, arquitectura limpia (Clean Architecture)',
+            body: 'Node.js, NestJS, Express, FastAPI, Spring Boot, APIs REST, GraphQL, WebSockets, APIs XML-RPC, Laravel, Symfony, procesamiento asíncrono, colas y background jobs (Redis, BullMQ), arquitectura de microservicios, arquitectura limpia (Clean Architecture)',
           },
           {
             title: 'Frontend y UI',
-            body: 'React (React.js), Next.js, React Router, Vue.js, Nuxt, Angular, TypeScript, Vite, Tailwind CSS, diseño responsivo, gestión de estado, rendimiento web, Core Web Vitals',
+            body: 'React (React.js), Redux (Redux Toolkit), Material UI (MUI), Next.js, React Router, Vue.js, Nuxt, Angular, TypeScript, Vite, Tailwind CSS, diseño responsivo, gestión de estado, Module Federation (Webpack), rendimiento web, Core Web Vitals',
           },
           {
             title: 'Ingeniería de producto con IA y LLMs',
@@ -412,7 +446,7 @@ export const curriculum: Record<CurriculumLocale, CurriculumContent> = {
           },
           {
             title: 'Infraestructura cloud y DevOps',
-            body: 'Amazon Web Services (AWS: Lambda, SQS, SES, CloudWatch, S3, IAM, Bedrock), Serverless, Terraform (Infrastructure as Code / IaC), Docker, Docker Compose, Kubernetes, Linux, Cloudflare, pipelines de CI/CD, GitHub Actions, GitLab CI, monitorización con Sentry y GlitchTip',
+            body: 'Amazon Web Services (AWS: Lambda, SQS, SES, CloudWatch, S3, IAM, Bedrock), Serverless, Terraform (Infrastructure as Code / IaC), Docker, Docker Compose, Kubernetes, Linux, OpenNebula, KVM, LXC, Cloudflare, pipelines de CI/CD, GitHub Actions, GitLab CI, monitorización con Sentry y GlitchTip',
           },
           {
             title: 'Pruebas automatizadas y metodologías',
