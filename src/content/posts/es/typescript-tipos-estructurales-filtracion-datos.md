@@ -91,7 +91,7 @@ En objetos anidados hay que decidir también qué campos copiar en cada nivel. L
 
 ## Una proyección superficial puede filtrar datos anidados
 
-El [laboratorio](https://github.com/luckys/luisrc-blog/tree/main/examples/typescript-frontera-json) añade un perfil con `displayName` e `internalNote`. Las tres funciones siguientes declaran el mismo retorno `PublicUser`, que solo incluye `id` y `profile.displayName`. Los datos y el token del ejemplo son ficticios.
+El [laboratorio](/assets/laboratorios/typescript-frontera-json.zip) añade un perfil con `displayName` e `internalNote`. Las tres funciones siguientes declaran el mismo retorno `PublicUser`, que solo incluye `id` y `profile.displayName`. Los datos y el token del ejemplo son ficticios.
 
 Archivo: `examples/typescript-frontera-json/boundary.mts`.
 

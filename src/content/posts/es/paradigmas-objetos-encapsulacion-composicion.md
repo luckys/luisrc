@@ -57,6 +57,20 @@ Dos arrays con los mismos precios permiten calcular el mismo total. Dos objetos 
 
 Un objeto facilita agrupar las operaciones que mantienen una regla a lo largo del tiempo. A cambio, quien lea el código necesita seguir la secuencia de llamadas para saber cuál es su estado. Para una transformación puntual puede bastar una función; para una interacción con varias operaciones relacionadas, un objeto puede expresar mejor esa continuidad. Ninguna de las dos formas exige una capa adicional por defecto.
 
+## La protección también tiene un coste que se puede contar
+
+La implementación anterior construye un array candidato con `[...]` y valida su contenido completo **en cada adición**. En la inserción número `i`, copia `i−1` líneas anteriores y recorre `i` líneas para comprobarlas; `validate` también las recorre para sumar. Además, cada `add` valida el precio nuevo por separado.
+
+Para `n` adiciones válidas desde un carrito vacío, el número lógico de líneas candidatas comprobadas es `1 + 2 + … + n = n(n+1)/2`; el número de líneas anteriores copiadas es `0 + 1 + … + (n−1) = n(n−1)/2`. Con 1.000 adiciones son **500.500** y **499.500**, respectivamente. La pasada que suma vuelve a visitar 500.500 líneas candidatas; las validaciones individuales añaden 1.000 comprobaciones de precio.
+
+<iframe src="/assets/interactive/carrito-coste-estado/explorer.html" title="Recuentos de copias y validaciones al añadir líneas a un carrito" loading="lazy" width="100%" height="430" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/carrito-coste-estado/explorer.html). Estos son recuentos del modelo de código, no tiempos, bytes asignados ni accesos de hardware. El [modelo del visor](/assets/interactive/carrito-coste-estado/model.mjs) y sus pruebas contrastan las fórmulas con una suma paso a paso; se ejecutan con `node --test tests/carrito-coste-estado.test.mjs`.
+
+El crecimiento acumulado cuadrático puede ser aceptable para carritos pequeños y simplifica conservar el estado anterior cuando una validación falla. Si una carga real lo justifica, mantener un subtotal validado e insertar la nueva línea podría evitar recorrer todas las anteriores en cada paso, pero introduce otra invariante: el subtotal almacenado debe coincidir con las líneas incluso tras errores y cambios futuros. Exigiría pruebas de desbordamiento, fallo sin mutación y consistencia antes de sustituir la implementación. No hemos medido cuál es más rápida ni implementado esa alternativa aquí.
+
+Este coste pertenece a **esta implementación**, no a los objetos, la programación funcional o la inmutabilidad en general. Y `total()` vuelve a validar el carrito cuando se llama: su frecuencia también afecta al trabajo total, aunque el recuento anterior solo cubre las adiciones.
+
 ## Herencia, polimorfismo y composición
 
 El **polimorfismo** permite trabajar con distintas implementaciones mediante un contrato común. Por ejemplo, un cálculo podría recibir una política de descuento que exponga `apply(subtotal)`. Una política sin descuento y otra con descuento por umbral podrían cumplir el mismo contrato, siempre que respeten sus precondiciones y el significado del resultado.

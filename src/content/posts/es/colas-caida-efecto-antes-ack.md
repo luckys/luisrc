@@ -58,7 +58,7 @@ with sqlite3.connect(path) as db:
         db.execute('UPDATE totals SET total = total + 1 WHERE id = 1')
 ```
 
-La salida normal del bloque confirma ambas escrituras en SQLite. El [código completo](https://github.com/luckys/luisrc/blob/posts-series/examples/cola-efecto-ack/worker.py) mantiene el ACK en una operación posterior y comprueba el modo elegido.
+La salida normal del bloque confirma ambas escrituras en SQLite. El [código completo](/assets/laboratorios/cola-efecto-ack.zip) mantiene el ACK en una operación posterior y comprueba el modo elegido.
 
 Tras terminar el primer proceso hay una entrada de Inbox y el contador vale 1. Al reintentar el mismo ID para el mismo consumidor, la inserción no crea otra fila, por lo que no se repite el incremento. Después se confirma el mensaje:
 

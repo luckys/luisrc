@@ -1,0 +1,66 @@
+{
+  "node": "v22.22.0",
+  "compared": 2400,
+  "cases": [
+    {
+      "n": 1000,
+      "pattern": "first",
+      "queries": 200
+    },
+    {
+      "n": 1000,
+      "pattern": "last",
+      "queries": 200
+    },
+    {
+      "n": 1000,
+      "pattern": "miss",
+      "queries": 200
+    },
+    {
+      "n": 1000,
+      "pattern": "mixed",
+      "queries": 200
+    },
+    {
+      "n": 5000,
+      "pattern": "first",
+      "queries": 200
+    },
+    {
+      "n": 5000,
+      "pattern": "last",
+      "queries": 200
+    },
+    {
+      "n": 5000,
+      "pattern": "miss",
+      "queries": 200
+    },
+    {
+      "n": 5000,
+      "pattern": "mixed",
+      "queries": 200
+    },
+    {
+      "n": 20000,
+      "pattern": "first",
+      "queries": 200
+    },
+    {
+      "n": 20000,
+      "pattern": "last",
+      "queries": 200
+    },
+    {
+      "n": 20000,
+      "pattern": "miss",
+      "queries": 200
+    },
+    {
+      "n": 20000,
+      "pattern": "mixed",
+      "queries": 200
+    }
+  ]
+}

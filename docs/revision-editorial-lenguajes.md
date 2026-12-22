@@ -16,25 +16,25 @@ Las rutas de la tabla son relativas a `src/content/posts/es/`. «Mantener» sign
 
 | Archivo | Decisión | Motivo y comprobación pendiente |
 | --- | --- | --- |
-| `javascript-closures-memoria-retencion.md` | Mantener y revisar | Retención y diagnóstico son preguntas concretas; comprobar alcance y evidencia del heap. |
+| `javascript-closures-memoria-retencion.md` | Ampliado; pendiente de revisión final | Se repitieron tres pruebas y una observación de heap con Node 22; la guía del curso explica closures pero no diagnostica esta retención. |
 | `javascript-es-modules-importaciones-bindings.md` | Reorientado; pendiente de revisión final | Dos URL del mismo archivo crean estado y clases separados en Node, pero comparten una dependencia resuelta sin query. El curso ya cubre live bindings y caché de la misma URL. |
 | `javascript-prototipos-clases-busqueda-propiedades.md` | Reorientado; pendiente de revisión final | Reproduce estado mutable heredado y contrasta asignación ordinaria con setter y propiedad no escribible; cuatro pruebas locales. |
 | `javascript-valores-referencias-coercion.md` | Reorientado; pendiente de revisión final | Examina aislamiento entre suscriptores de snapshots anidados y compara tres contratos con pruebas; el curso ya enseña copias y congelación superficial. |
 | `nodejs-promesas-microtasks-event-loop.md` | Mantener y revisar | Investiga retraso de callbacks; comprobar versión y relación con el curso y artículos existentes. |
-| `nodejs-worker-threads-peticiones-cpu.md` | Profundizar | El curso tiene workers y pools; conservar si la medición aporta una pregunta diferente y detalla costes y límites. |
+| `nodejs-worker-threads-peticiones-cpu.md` | Ampliado; pendiente de revisión final | Tres repeticiones locales sobre respuesta HTTP; el curso cubre pools y transferencia. Se documentan orden fijo, duración y límites. |
 | `nodejs-buffers-utf8-fragmentos-stream.md` | Reorientado; pendiente de revisión final | Compara sustitución y rechazo de UTF-8 inválido o incompleto y muestra efectos previos a un error; tres pruebas de pipeline. |
 | `nodejs-streams-backpressure-pipeline.md` | Reorientado; pendiente de revisión final | Compara la cola observada al respetar o ignorar `drain` y explica por qué no mide memoria física; experimento propio con Node 22. |
 | `node-event-loop-cpu-espera-asincrona.md` | Mantener y revisar | Compara CPU y tiempo de reloj; comprobar que complemente la entrega de workers sin duplicarla. |
 | `asincronia-nodejs-carreras-concurrencia.md` | Mantener y revisar | Una carrera reproducible conecta asincronía con una garantía de aplicación. |
 | `python-iteradores-generadores-listas-memoria.md` | Reorientado; pendiente de revisión final | Investiga retención con weakref y controles en CPython 3.12.3, incluido close y otra referencia. El curso cubre el protocolo y la pereza. |
-| `python-with-generadores-cerrar-archivos.md` | Mantener y revisar | `break`, suspensión y `close` plantean una decisión sobre recursos; contrastar con el módulo de context managers. |
-| `python-asyncio-cancelar-hilo-to-thread.md` | Mantener y revisar | Distingue cancelación de tarea y efecto en un hilo, con consecuencias para timeouts. |
+| `python-with-generadores-cerrar-archivos.md` | Ampliado; pendiente de revisión final | Comprueba archivos reales, break, close con alias, agotamiento y fallo; el curso cubre context managers y generadores por separado. |
+| `python-asyncio-cancelar-hilo-to-thread.md` | Ampliado; pendiente de revisión final | Distingue cancelación asyncio de futuros pendientes y en ejecución, con controles de executor y consecuencias para timeouts. |
 | `python-asyncio-await-no-siempre-suspende.md` | Mantener y revisar | Investiga cuándo se cede el control, no solo el uso de `await`. |
-| `python-asyncio-semaforo-cola-admision.md` | Mantener y revisar | Distingue trabajo activo y admisión; no convertir conteos de objetos en cifras de memoria. |
+| `python-asyncio-semaforo-cola-admision.md` | Ampliado; pendiente de revisión final | Distingue admisión y trabajo activo y añade fallo de consumidor con gather y TaskGroup; no mide memoria. |
 | `python-gil-actualizaciones-perdidas-lock.md` | Mantener y revisar | Explica invariantes y límites del GIL con intercalación controlada. |
 | `python-procesos-hilos-cpu-coste-arranque.md` | Mantener y revisar | Compara costes locales; contrastar con el módulo de executors y evitar extrapolaciones. |
 | `python-main-import-identidad-estado-modulo.md` | Mantener y revisar | Explica identidad de módulos con un fallo reproducible. |
-| `python-importacion-fallida-efectos-secundarios.md` | Mantener y revisar | Analiza qué persiste tras un fallo de importación. |
+| `python-importacion-fallida-efectos-secundarios.md` | Ampliado; pendiente de revisión final | Prueba el fallo original y una inicialización local explícita con reintentos secuenciales; no cubre concurrencia ni efectos externos. |
 | `typescript-tipos-estructurales-filtracion-datos.md` | Ampliado; pendiente de revisión final | Laboratorio con TypeScript 5.9.3 y JSON real compara proyección superficial y anidada; la validación de entrada se trata en el curso. |
 
 También contrastar antes de nuevas entregas `cpu-profiling-nodejs-muestras-cuello-botella.md`, `memory-profiling-heap-snapshots-retencion-cache.md` y `dinero-tipos-validacion-typescript.md`. Sus preguntas son relacionadas, por lo que una nueva entrega debe declarar qué añade.
@@ -89,3 +89,7 @@ Revisión posterior de prototipos: P013-PROTOTYPES dispone de pruebas propias pa
 Revisión posterior de UTF-8: P015-BUFFERS conserva URL e ID, pero pasa de reconstrucción de fragmentos —cubierta por el curso— a políticas de error y efectos ya entregados. El laboratorio usa TextDecoder y una salida en memoria, no prueba atomicidad real ni integridad de transporte.
 
 Revisión posterior de TypeScript: P014-STRUCTURAL incluye pruebas del compilador y de JSON serializado para una filtración anidada. El curso cubre validación de entrada; el caso se centra en el contrato de salida. No verifica HTTP ni autorización.
+
+Revisión posterior de cancelación: P018-THREAD-CANCELLATION añade un control de ThreadPoolExecutor con un solo hilo, barreras y prueba de futuros pendiente/en ejecución. No predice el resultado de una carrera ni detiene una llamada bloqueante real.
+
+Revisión posterior de closures: la lección 09 del curso enseña alcance y estado capturado. El borrador del blog investiga la vida del callback y lecturas de heap sin asumir un layout interno; el curso describe el entorno como trasladado al heap, una explicación de implementación que no se ha modificado aquí.

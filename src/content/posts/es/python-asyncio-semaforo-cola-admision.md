@@ -113,6 +113,32 @@ Ocho elementos en cola no significan ocho elementos en toda la aplicación. En l
 
 La cola tampoco resuelve por sí sola el fallo de un consumidor, la cancelación, el orden de los resultados o el cierre. En producción hay que supervisar las tareas, decidir si los elementos fallidos se reintentan y definir qué hacer con lo pendiente al detener el servicio. Si la fuente no puede reducir su velocidad, habrá que decidir dónde rechazar, persistir o descartar trabajo.
 
+## Si falla un consumidor, ¿quién detiene al productor?
+
+Una cola acotada protege su capacidad, pero puede dejar a un productor esperando si el único consumidor falla cuando la cola está llena. El [control adicional](/assets/laboratorios/python-cola-fallo.zip) fuerza ese orden con eventos: un consumidor toma el elemento 0; el productor llena la cola de capacidad uno con el 1 e intenta insertar el 2; entonces el consumidor lanza una excepción.
+
+| Supervisión del ejemplo | Productor al observar el fallo | Elementos que quedan en cola |
+| --- | --- | ---: |
+| `gather` con sus valores por defecto | Sigue pendiente hasta que el experimento lo cancela explícitamente | 1 |
+| `TaskGroup` | Se cancela y termina antes de salir del grupo | 1 |
+
+<iframe src="/assets/interactive/python-cola-fallo/explorer.html" title="Fallo de consumidor y productor bloqueado con gather o TaskGroup" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/python-cola-fallo/explorer.html). Muestra una ejecución archivada con CPython 3.12.3, no ejecuta tareas en el navegador.
+
+Con `gather`, cuando una tarea lanza una excepción, se propaga al llamador y las demás no se cancelan automáticamente por ese fallo. El experimento cancela y espera al productor en `finally` para no dejarlo pendiente. Un `TaskGroup` solicita la cancelación de sus tareas restantes ante una excepción distinta de `CancelledError` y espera a que terminen antes de propagar el grupo de errores. La [documentación de tareas](https://docs.python.org/3.12/library/asyncio-task.html#task-groups) especifica estas diferencias.
+
+Ninguna de las dos variantes procesa o recupera automáticamente el elemento que queda en la cola. Tampoco resuelve un efecto externo ya realizado o una función que ignore la cancelación. Este control no utiliza `queue.join()` ni pretende demostrar entrega durable: una aplicación debe decidir cómo registrar, reintentar o descartar trabajo y cómo cerrar sus recursos. La [entrega sobre cancelación y hilos](/posts/python-asyncio-cancelar-hilo-to-thread) explica por qué cancelar la espera tampoco detiene necesariamente una función que ya corre en otro hilo.
+
+Con Python 3.11 o posterior y el ZIP extraído en la raíz del blog:
+
+```bash
+python3 examples/python-cola-fallo/run.py
+python3 -m unittest discover -s examples/python-cola-fallo -v
+```
+
+La prueba usa un límite de espera para detectar bloqueos del propio laboratorio. No mide latencia, ni compara rendimiento de `gather` y `TaskGroup`.
+
 Usa un semáforo cuando quieras limitar una operación compartida y la cantidad de tareas esté controlada por otro medio. Añade admisión acotada cuando también necesites contener el trabajo pendiente. Pueden usarse juntos si los consumidores hacen varias operaciones con límites distintos, pero cada límite debe proteger un recurso concreto.
 
 La serie continúa con [el GIL y las actualizaciones perdidas entre hilos](/posts/python-gil-actualizaciones-perdidas-lock).

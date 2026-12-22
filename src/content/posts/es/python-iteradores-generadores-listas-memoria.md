@@ -23,7 +23,7 @@ La pereza evita construir necesariamente todos los resultados por adelantado. No
 
 El [curso de Python](https://github.com/Learning-Hard-Yourself/learning-hard-yourself-mooc/blob/main/content/es/03.python-fundamentals/12.lazy-log-stream/01.cycle-1-iterators-and-generators.md) desarrolla el protocolo de iteración, `yield` y consumo perezoso. Aquí partimos de ese conocimiento para investigar una consecuencia sobre la vida de los objetos.
 
-El generador del [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/python-generador-retencion/retention.py) crea un objeto `Batch` que contiene un `bytearray` de 1 MiB. Primero entrega una **referencia débil** al objeto y queda suspendido; la continuación todavía necesita el lote para calcular su longitud:
+El generador del [laboratorio](/assets/laboratorios/python-generador-retencion.zip) crea un objeto `Batch` que contiene un `bytearray` de 1 MiB. Primero entrega una **referencia débil** al objeto y queda suspendido; la continuación todavía necesita el lote para calcular su longitud:
 
 ```python
 import weakref

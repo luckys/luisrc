@@ -72,7 +72,7 @@ ORDER BY d.id;
 
 La subconsulta elige primero el evento más reciente elegible y después la última versión disponible de ese evento. Si hay empate en ambos tiempos, usa el ID mayor para que la selección sea determinista. Ese desempate es una política del ejercicio; en un sistema real debe corresponder a una versión o prioridad de fuente definida. Al no encontrar coincidencia, devuelve `NULL` y la fila de decisión permanece en el resultado.
 
-El [código completo](https://github.com/luckys/luisrc/blob/posts-series/examples/ml-features-temporales/join.py) ejecuta esta consulta y una variante de control que omite el filtro de disponibilidad:
+El [código completo](/assets/laboratorios/ml-features-temporales.zip) ejecuta esta consulta y una variante de control que omite el filtro de disponibilidad:
 
 ```text
 Decisión       Solo evento       Evento y disponibilidad

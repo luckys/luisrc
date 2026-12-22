@@ -68,7 +68,13 @@ La prueba verifica el orden de eventos, no una duración idéntica. Carga del eq
 
 ## Las métricas de memoria necesitan un denominador y una unidad
 
-El mismo hijo crea y toca un Buffer de **8 MiB**. En la ejecución archivada, `arrayBuffers` aumentó en 8.388.608 bytes y RSS aproximadamente en esa cantidad; `heapUsed` cambió mucho menos. El registro conserva antes/después y CPU en microsegundos.
+El mismo hijo crea y toca un Buffer de **8 MiB**. En la ejecución archivada, `arrayBuffers` aumentó en **8.388.624 bytes**, RSS en **8.388.608 bytes** y `heapUsed` en **4.544 bytes**. El buffer solicitado era de 8.388.608 bytes: la diferencia observada en `arrayBuffers` incluye 16 bytes adicionales que no hemos atribuido a una causa concreta. El registro conserva antes/después y CPU en microsegundos.
+
+<iframe src="/assets/interactive/proceso-memoria-node/explorer.html" title="Diferencias entre métricas de memoria de un proceso Node" loading="lazy" width="100%" height="360" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/proceso-memoria-node/explorer.html). Muestra una copia de la captura, sin el PID original; no mide tu equipo. `arrayBuffers` está incluido en `external`, y estos contadores no son categorías independientes que deban sumarse con RSS. Consulta las definiciones de [`process.memoryUsage()`](https://nodejs.org/docs/latest-v24.x/api/process.html#processmemoryusage).
+
+El contador de CPU se inicia **antes** de crear el buffer y se consulta cuando se ejecuta el timer. Por tanto, incluye trabajo de asignación y del intervalo posterior, no mide de forma aislada el coste del bucle. Además, el tiempo de CPU se expresa en microsegundos y el tiempo del timer en milisegundos; sus ventanas de medición tampoco empiezan en el mismo instante.
 
 Esto explica por qué observar solo heap puede ocultar crecimiento relevante. No demuestra que RSS tenga que aumentar en la misma cantidad en todas las ejecuciones: asignadores, páginas compartidas y reutilización de memoria influyen en lo observado.
 

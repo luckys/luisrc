@@ -72,6 +72,12 @@ En la ejecución archivada, las medianas fueron **8,36 ms** para procesar el Buf
 
 [Ampliar las muestras](/assets/visuals/computing-series/memory-samples.svg).
 
+Puedes recorrer cada pareja y compararla con las medianas de la ejecución:
+
+<iframe src="/assets/interactive/cpu-memoria-muestras/explorer.html" title="Nueve muestras de procesamiento de buffer y lectura de fichero" loading="lazy" width="100%" height="360" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/cpu-memoria-muestras/explorer.html). Lee una copia de las muestras archivadas; no vuelve a ejecutar el benchmark. Por ejemplo, la novena muestra de lectura y procesamiento fue aproximadamente `25,30 ms`, por encima de la mediana de `11,85 ms`. Una muestra aislada no demuestra por qué ocurrió esa diferencia. El visor y sus comprobaciones se pueden verificar con `node --test tests/cpu-memoria-muestras.test.mjs`.
+
 La diferencia incluye API, asignación, copia, scheduling y posible variación de JIT o del host. Vaciar cachés globales para «arreglar» la prueba afectaría a otros procesos: este laboratorio no cambia la configuración del equipo.
 
 ## Medir el recorrido completo o aislar una capa son decisiones distintas

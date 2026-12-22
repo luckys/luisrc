@@ -101,4 +101,30 @@ python3 -m unittest -v
 
 Las cuatro pruebas incluyen una lectura detenida después del primer valor y un fallo de conversión. Usan `StringIO` y sustituyen `open` para observar si el recurso se cerró; no son una prueba de permisos o del sistema de archivos real. También comprueban que `InvalidRecord` conserve la excepción original como causa.
 
+## Un control adicional con archivos reales
+
+Un [segundo laboratorio](/assets/laboratorios/python-generador-recurso.zip) utiliza archivos temporales de texto y conserva los objetos de archivo para observar su propiedad `closed`. En CPython 3.12.3 se comprobaron estos casos:
+
+| Situación | Observación |
+| --- | --- |
+| Cerrar un generador que nunca se avanzó | No se abre ningún archivo. |
+| `break` con el generador conservado | El archivo sigue abierto; `close()` lo cierra incluso si existe otra referencia al generador. |
+| Agotar la lectura o lanzar `ValueError` al convertir | El archivo queda cerrado al salir del `with`. |
+| `break` dentro de `closing` | Sigue abierto dentro del bloque y se cierra al salir. |
+
+<iframe src="/assets/interactive/python-generador-recurso/explorer.html" title="Estado del archivo según cómo termina la lectura del generador" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/python-generador-recurso/explorer.html). Muestra una ejecución archivada; no abre archivos en el navegador.
+
+La referencia adicional mantiene vivo el objeto generador, pero no impide invocar su método `close`. Esto es distinto de esperar a que el recolector lo destruya. El experimento consulta el objeto de archivo que abrió el generador; no prueba qué ocurriría con otro recurso, errores de cierre o generadores asíncronos.
+
+Con el ZIP extraído en la raíz del blog y Python 3.10 o posterior:
+
+```bash
+python3 examples/python-generador-recurso/run.py
+python3 -m unittest discover -s examples/python-generador-recurso -v
+```
+
+Las cuatro pruebas usan archivos bajo un directorio temporal que se elimina al terminar; no modifican archivos del lector.
+
 El ejemplo con `events` se ejecutó con Python 3.12.3. Para contrastar la delegación y sus casos límite, consulta [PEP 380](https://peps.python.org/pep-0380/) y la [referencia del protocolo de generadores](https://docs.python.org/3/reference/expressions.html#generator-iterator-methods). La [documentación de contextlib](https://docs.python.org/3/library/contextlib.html#contextlib.closing) describe `closing` y `aclosing`.

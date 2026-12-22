@@ -43,7 +43,7 @@ mismos 100 casos ──→ referencia ──→ 88 aciertos ──┐
 
 ## Una política explícita y sus tres resultados
 
-El [laboratorio](https://github.com/luckys/luisrc-blog/tree/main/examples/ml-puerta-subgrupos) aplica, para la métrica global y cada condición obligatoria, una caída máxima de **cinco puntos porcentuales** respecto a la referencia. Exige diez casos por condición. Ambos umbrales son deliberadamente ilustrativos: diez casos no proporcionan una estimación precisa.
+El [laboratorio](/assets/laboratorios/ml-puerta-subgrupos.zip) aplica, para la métrica global y cada condición obligatoria, una caída máxima de **cinco puntos porcentuales** respecto a la referencia. Exige diez casos por condición. Ambos umbrales son deliberadamente ilustrativos: diez casos no proporcionan una estimación precisa.
 
 | Situación | Resultado de la puerta |
 | --- | --- |

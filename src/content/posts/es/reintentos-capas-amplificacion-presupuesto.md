@@ -37,7 +37,7 @@ El producto es un **máximo bajo estas condiciones**, no una medición ni una pr
 
 ## Recorrer el peor caso y limitar una solicitud
 
-El [modelo del visor](https://github.com/luckys/luisrc/blob/posts-series/public/assets/interactive/reintentos-capas/model.mjs) recorre las capas secuencialmente y cuenta cada intento. Todas las llamadas al backend fallan por construcción. Sin límite adicional, tres intentos por capa producen los recuentos anteriores.
+El [modelo del visor](/assets/interactive/reintentos-capas/model.mjs) recorre las capas secuencialmente y cuenta cada intento. Todas las llamadas al backend fallan por construcción. Sin límite adicional, tres intentos por capa producen los recuentos anteriores.
 
 Ahora añadimos una regla hipotética: **esta solicitud completa puede realizar como máximo cinco llamadas al backend**, incluida la primera. El modelo deja de descender cuando se agota ese cupo:
 

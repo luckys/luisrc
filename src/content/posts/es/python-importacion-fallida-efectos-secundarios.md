@@ -117,6 +117,31 @@ Aquí `Plugin` y `registry.add` representan componentes de la aplicación. La se
 
 Cuando un reintento sea necesario, decide qué significa repetir la operación: ¿se puede comprobar que el plugin ya existe?, ¿la operación es idempotente?, ¿pueden quedar recursos abiertos si falla a mitad? Para un efecto remoto, una respuesta perdida no demuestra que la operación no se haya realizado. Esas preguntas se resuelven en la frontera donde ocurre el efecto, no eliminando nombres de `sys.modules`.
 
+## Un control local de inicialización y reintentos
+
+El [segundo laboratorio](/assets/laboratorios/python-registro-explicito.zip) convierte esa idea en un caso ejecutable con un diccionario de registros en memoria y un `Plugin` sin efectos externos. En CPython 3.12.3, las pruebas comprueban tres decisiones:
+
+| Operación secuencial | Resultado observado |
+| --- | --- |
+| Configuración inválida antes de registrar | Error y cero entradas nuevas. |
+| Repetir clave y configuración idénticas | Se devuelve la entrada existente; sigue habiendo una. |
+| Repetir clave con otra configuración | Se rechaza el conflicto y se conserva la entrada anterior. |
+
+<iframe src="/assets/interactive/python-registro-explicito/explorer.html" title="Resultados de registro explícito e intentos repetidos" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/python-registro-explicito/explorer.html). Muestra resultados archivados de las pruebas, sin ejecutar plugins del usuario.
+
+La clave identifica una configuración concreta en **este proceso**. El código consulta y después modifica un diccionario sin sincronización; no promete exclusión mutua entre hilos ni coordinación entre procesos. Tampoco impide que otro código modifique directamente el diccionario. La construcción del `Plugin` es deliberadamente pura: si construirlo o registrarlo abre archivos, envía mensajes o escribe fuera del proceso, validar primero no revierte esos efectos. Hay que diseñar la idempotencia y la recuperación en cada frontera donde se produzcan.
+
+Con el ZIP extraído en la raíz del blog y Python 3.10 o posterior:
+
+```bash
+python3 examples/python-registro-explicito/run.py
+python3 -m unittest discover -s examples/python-registro-explicito -v
+```
+
+Las cuatro pruebas cubren entradas inválidas, repetición y conflicto para este registro local; no prueban concurrencia, persistencia ni fallos remotos. La prueba original de importación fallida también se repitió con Python 3.12.3 y pasó.
+
 ## Cómo investigar un caso real
 
 Empieza por la primera excepción y sigue las importaciones que la preceden. Comprueba qué código se ejecuta al nivel superior de cada módulo y dónde escribe: otros objetos en memoria, archivos, conexiones o servicios. Una ejecución en un proceso nuevo ayuda a distinguir el estado residual de ese intérprete de los efectos que sobreviven fuera de él.

@@ -51,7 +51,7 @@ En módulos ES la ejecución es estricta. Intentar escribir una propiedad realme
 
 ## Tres estrategias, tres contratos
 
-El [experimento completo](https://github.com/luckys/luisrc-blog/tree/main/examples/javascript-snapshots) ejecutado con Node.js 22.22.0 compara los siguientes resultados. El primer suscriptor siempre intenta escribir `99`:
+El [experimento completo](/assets/laboratorios/javascript-snapshots.zip) ejecutado con Node.js 22.22.0 compara los siguientes resultados. El primer suscriptor siempre intenta escribir `99`:
 
 | Estrategia | Estado original | Segundo suscriptor | Historial del primero | ¿Escritura rechazada? |
 | --- | ---: | ---: | ---: | --- |

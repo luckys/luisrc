@@ -102,6 +102,41 @@ python3 -m unittest discover -s packages/python-thread-cancellation -v
 python3 packages/python-thread-cancellation/cancellation.py
 ```
 
+## Control adicional: pendiente frente a ejecutándose
+
+Para aislar la frontera del executor, un [segundo laboratorio](/assets/laboratorios/python-future-cancelacion.zip) utiliza directamente `concurrent.futures.ThreadPoolExecutor`, no `asyncio.to_thread`. Con un único hilo, una primera función anuncia que ha comenzado y espera un evento. Mientras ocupa el hilo, enviamos una segunda función y solicitamos la cancelación de ambas.
+
+```text
+único hilo:   [ primera función: empezó ───── espera ───── termina ]
+cola:                                      [ segunda función ]
+                                              │
+                                      cancel() antes de empezar
+```
+
+En CPython 3.12.3, el resultado fue:
+
+| `concurrent.futures.Future` | Resultado de `cancel()` | Observación posterior |
+| --- | --- | --- |
+| Primera función ya iniciada | `False` | Termina al liberar el evento |
+| Segunda función pendiente | `True` | Permanece cancelada y no se ejecuta |
+
+<iframe src="/assets/interactive/python-future-cancelacion/explorer.html" title="Cancelación de un futuro pendiente o ya ejecutándose" loading="lazy" width="100%" height="350" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/python-future-cancelacion/explorer.html). Muestra el resultado archivado, no ejecuta hilos en el navegador.
+
+El experimento usa un evento para garantizar que la primera función ya se ejecuta y que la segunda sigue pendiente cuando se llama a `cancel()`. Un marcador posterior confirma que el hilo ha procesado la cola antes de comprobar que la segunda función no se ejecutó. No estamos infiriendo ese estado a partir de una pausa arbitraria.
+
+La llamada `Future.cancel()` del control es la de **`concurrent.futures`**. La cancelación de una `asyncio.Task` y la del futuro del executor son operaciones distintas; `to_thread` añade la frontera entre ambas. El resultado depende del estado cuando se intenta cancelar: en una aplicación real el trabajo puede empezar entre la solicitud y el intento de cancelación. El control demuestra ambos estados forzados, no predice qué lado ganará una carrera.
+
+Desde la raíz del blog:
+
+```bash
+python3 examples/python-future-cancelacion/run.py
+python3 -m unittest discover -s examples/python-future-cancelacion -v
+```
+
+La prueba verifica ambos valores de retorno, la finalización de la primera función y que la segunda no se ejecutó. Los timeouts evitan que la demostración quede esperando indefinidamente; no son límites de rendimiento ni una solución de cancelación para una operación bloqueante real.
+
 ## Un timeout no confirma que la operación se haya detenido
 
 Supongamos que la función del hilo llama a un proveedor externo para crear un pedido. La aplicación deja de esperar al agotarse su plazo, pero el proveedor podría recibir la solicitud y aceptarla después. Un reintento sin identificar la operación podría crear otro pedido.
@@ -124,3 +159,5 @@ Cuando una operación necesita aislamiento o límites de ejecución más fuertes
 La [referencia de `asyncio.to_thread`](https://docs.python.org/3/library/asyncio-task.html#asyncio.to_thread), la [cancelación de tareas](https://docs.python.org/3/library/asyncio-task.html#task-cancellation) y la [guía de comunicación entre hilos y el event loop](https://docs.python.org/3/library/asyncio-dev.html#concurrency-and-multithreading) detallan los mecanismos que usa este ejemplo.
 
 Continúa con [por qué un `await` no siempre suspende la tarea](/posts/python-asyncio-await-no-siempre-suspende).
+
+Fuentes primarias consultadas el 21 de diciembre de 2026: [cancelación de Future en Python 3.12](https://docs.python.org/3.12/library/concurrent.futures.html#concurrent.futures.Future.cancel) y [tareas y `to_thread` en Python 3.12](https://docs.python.org/3.12/library/asyncio-task.html#asyncio.to_thread).

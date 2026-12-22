@@ -1,0 +1,74 @@
+{
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "7.0.0-38-generic",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+    "logical_cpus": 16
+  },
+  "memory": {
+    "size_bytes": 2097152,
+    "checksum": 262139206,
+    "samples": [
+      {
+        "memory_ms": 8.759577000000007,
+        "file_ms": 11.852336000000008,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 10.146730999999988,
+        "file_ms": 17.256256000000008,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.690022999999997,
+        "file_ms": 10.799203000000006,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.397244,
+        "file_ms": 13.101088000000004,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.313399000000004,
+        "file_ms": 11.810316999999998,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.304855000000003,
+        "file_ms": 12.924605999999983,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.105623000000037,
+        "file_ms": 11.66987800000004,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.332853999999998,
+        "file_ms": 11.096156999999948,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      },
+      {
+        "memory_ms": 8.362141000000008,
+        "file_ms": 25.303192000000024,
+        "memory_sum": 262139206,
+        "file_sum": 262139206
+      }
+    ],
+    "median_memory_ms": 8.362141000000008,
+    "median_file_ms": 11.852336000000008,
+    "mode": 416,
+    "cache_state": "Warm-up y fichero recién escrito: page cache probable, no lectura física aislada"
+  }
+}

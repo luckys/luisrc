@@ -21,7 +21,7 @@ La diferencia importa al diseñar un servicio que transforma ficheros o envía r
 
 ## El experimento
 
-El [código reproducible](https://github.com/luckys/luisrc-blog/tree/main/examples/node-stream-backpressure) crea un destino que completa cada escritura en un turno posterior con `setImmediate`. Un productor le ofrece 40 veces el mismo `Buffer` de 64 KiB. Comparamos dos estrategias: seguir escribiendo y esperar `drain` cada vez que `write()` devuelve `false`. Ambas entregan 2.621.440 bytes al destino.
+El [código reproducible](/assets/laboratorios/node-stream-backpressure.zip) crea un destino que completa cada escritura en un turno posterior con `setImmediate`. Un productor le ofrece 40 veces el mismo `Buffer` de 64 KiB. Comparamos dos estrategias: seguir escribiendo y esperar `drain` cada vez que `write()` devuelve `false`. Ambas entregan 2.621.440 bytes al destino.
 
 ```text
 40 escrituras de 64 KiB → Writable (umbral: 16 KiB) → callback diferido

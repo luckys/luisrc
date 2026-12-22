@@ -55,6 +55,31 @@ worker.on('message', message => {
 
 Este fragmento muestra el mecanismo esencial; el [servidor completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/node-worker-responsiveness/server.mjs) también envía la señal de inicio y maneja errores del worker. El ejemplo crea un worker por petición, algo que no debemos extrapolar a producción sin evaluar su coste.
 
+## Tres repeticiones independientes, sin convertirlas en percentiles
+
+Una ejecución posterior repitió el mismo protocolo tres veces con Node **22.22.0** y Linux **7.0.0-56-generic**. Cada repetición inicia un proceso servidor nuevo y ejecuta primero el escenario del hilo principal y después el del worker:
+
+| Ejecución | Ping con hilo principal | Ping con worker |
+| --- | ---: | ---: |
+| 1 | 413,8 ms | 3,0 ms |
+| 2 | 412,6 ms | 2,2 ms |
+| 3 | 413,0 ms | 2,4 ms |
+
+<iframe src="/assets/interactive/node-workers-muestras/explorer.html" title="Tres mediciones locales de respuesta durante trabajo en hilo principal y worker" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/node-workers-muestras/explorer.html). También muestra las iteraciones, que varían porque el trabajo se detiene por tiempo. Los datos son tres observaciones locales; no bastan para estimar un p95 ni para comparar throughput o coste de creación.
+
+La señal de inicio marca que se ha enviado o recibido una notificación en el protocolo del experimento, no proporciona una barrera que garantice cuánto cálculo queda cuando llega `/ping`. La planificación y el orden fijo pueden influir. Para una decisión de capacidad harían falta una carga representativa, trabajo comparable, más muestras, órdenes variados y mediciones de cola, CPU y memoria.
+
+Con el repositorio de ejemplos disponible y el [comprobador](/assets/laboratorios/node-workers-muestras.zip) extraído en la raíz del blog:
+
+```bash
+node examples/node-workers-muestras/run.mjs ../luisrc-blog-examples/packages/node-worker-responsiveness
+node --test tests/node-workers-muestras.test.mjs
+```
+
+Ajusta la ruta al clon local. El comprobador crea procesos propios en loopback y tiene un timeout; la prueba del blog valida estructura y respuestas sin exigir que un escenario gane. El ZIP contiene el ejecutor, mientras que el test y la captura viven en el repositorio del blog.
+
 ## Cuándo considerar un worker
 
 Los workers son útiles para operaciones de JavaScript intensivas en CPU. Crear hilos, comunicar datos y coordinar resultados tiene coste; un pool acotado puede ser más apropiado para tareas repetidas. También hay que decidir qué ocurre con la cancelación, la saturación, el tamaño de las colas y un worker que falla.

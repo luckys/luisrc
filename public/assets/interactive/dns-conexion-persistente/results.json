@@ -1,0 +1,21 @@
+{
+  "python": "3.12.3",
+  "kernel": "7.0.0-44-generic",
+  "result": {
+    "responses": [
+      "A",
+      "A",
+      "B"
+    ],
+    "same_socket_first_two": true,
+    "resolutions": [
+      "127.0.0.1",
+      "127.0.0.2"
+    ],
+    "hosts": [
+      "service.example.test",
+      "service.example.test",
+      "service.example.test"
+    ]
+  }
+}

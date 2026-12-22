@@ -76,7 +76,7 @@ Con `k` pasos, los recuentos de `00` y `11` son `50 − k`, y los de `01` y `10`
 node --test tests/ml-drift-conjunto.test.mjs
 ```
 
-El [modelo del visor](https://github.com/luckys/luisrc/blob/posts-series/public/assets/interactive/ml-drift-conjunto/model.mjs) calcula los recuentos a partir de esas ecuaciones. Las pruebas verifican la aritmética y los límites del control, no la detección estadística en muestras reales.
+El [modelo del visor](/assets/interactive/ml-drift-conjunto/model.mjs) calcula los recuentos a partir de esas ecuaciones. Las pruebas verifican la aritmética y los límites del control, no la detección estadística en muestras reales.
 
 ## De una tabla pequeña a una alerta útil
 

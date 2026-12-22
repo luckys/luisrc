@@ -1,0 +1,21 @@
+{
+  "kernel": "7.0.0-44-generic",
+  "python": "3.12.3",
+  "page_bytes": 4096,
+  "requested_bytes": 8388608,
+  "madvise_nohuge": true,
+  "before": {
+    "Size": 8192,
+    "Rss": 0,
+    "Pss": 0,
+    "Private_Dirty": 0,
+    "AnonHugePages": 0
+  },
+  "after": {
+    "Size": 8192,
+    "Rss": 8192,
+    "Pss": 8192,
+    "Private_Dirty": 8192,
+    "AnonHugePages": 0
+  }
+}

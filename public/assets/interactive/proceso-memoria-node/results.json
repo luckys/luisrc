@@ -1,0 +1,35 @@
+{
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "7.0.0-38-generic",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+    "logical_cpus": 16
+  },
+  "process": {
+    "events": [
+      "busy:start",
+      "busy:end",
+      "timer"
+    ],
+    "before": {
+      "rss": 46354432,
+      "heapTotal": 5763072,
+      "heapUsed": 4203744,
+      "external": 1624374,
+      "arrayBuffers": 137503
+    },
+    "after": {
+      "rss": 54743040,
+      "heapTotal": 5763072,
+      "heapUsed": 4208288,
+      "external": 10013038,
+      "arrayBuffers": 8526127
+    },
+    "cpu_user_us": 81744,
+    "cpu_system_us": 3881,
+    "timer_elapsed_ms": 80.26572,
+    "touched": 1
+  }
+}

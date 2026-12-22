@@ -31,7 +31,7 @@ Temporal describe este mecanismo en su [documentación de workflows](https://doc
 
 ## Una decisión que cambia con la hora externa
 
-El [simulador](https://github.com/luckys/luisrc/blob/posts-series/examples/workflow-replay/replay.py) registra pares de comandos y resultados ficticios. El primer workflow recibe una hora externa directamente:
+El [simulador](/assets/laboratorios/workflow-replay.zip) registra pares de comandos y resultados ficticios. El primer workflow recibe una hora externa directamente:
 
 ```python
 def nondeterministic_flow(engine, local_hour):

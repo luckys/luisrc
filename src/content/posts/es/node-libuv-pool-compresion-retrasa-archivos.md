@@ -46,7 +46,7 @@ const [statMs, timerMs, outputs] = await Promise.all([
 ]);
 ```
 
-El [archivo completo](https://github.com/luckys/luisrc/blob/posts-series/examples/node-libuv-pool/probe.mjs) contiene imports, validación y mediciones. El ejecutor inicia un proceso nuevo por muestra con `UV_THREADPOOL_SIZE` fijado **antes de arrancar Node**, para no cambiar el tamaño después de inicializar el pool.
+El [archivo completo](/assets/laboratorios/node-libuv-pool.zip) contiene imports, validación y mediciones. El ejecutor inicia un proceso nuevo por muestra con `UV_THREADPOOL_SIZE` fijado **antes de arrancar Node**, para no cambiar el tamaño después de inicializar el pool.
 
 ## Qué observamos en esta máquina
 
@@ -85,6 +85,6 @@ node --test tests/node-libuv-pool.test.mjs tests/node-libuv-data.test.mjs
 node examples/node-libuv-pool/run.mjs
 ```
 
-El ejecutor imprime doce registros JSON nuevos, sin sobrescribir las [muestras archivadas](https://github.com/luckys/luisrc/blob/posts-series/examples/node-libuv-pool/results.jsonl). Las pruebas verifican estructura, límites de entrada y que el visor usa las mismas muestras; no exigen que un escenario sea más rápido, ya que el planificador y la máquina pueden cambiar el resultado.
+El ejecutor imprime doce registros JSON nuevos, sin sobrescribir las [muestras archivadas](/assets/laboratorios/node-libuv-pool.zip). Las pruebas verifican estructura, límites de entrada y que el visor usa las mismas muestras; no exigen que un escenario sea más rápido, ya que el planificador y la máquina pueden cambiar el resultado.
 
 Continúa con [workers y capacidad de respuesta](/posts/nodejs-worker-threads-peticiones-cpu) para estudiar otro problema: el cálculo JavaScript que ocupa el hilo principal.

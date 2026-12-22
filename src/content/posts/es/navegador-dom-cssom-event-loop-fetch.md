@@ -50,7 +50,7 @@ while (performance.now() - start < 80) {} // Solo para observar un bloqueo delib
 mark('busy:end')
 ```
 
-El handler registra el inicio, programa un timer y termina el cálculo antes de que se registre ese timer. Chromium también observa una **long task** de aproximadamente **81 ms** en la ejecución archivada. Es una observación de ese fixture, no una estimación del coste de un clic normal.
+El handler registra el inicio, programa un timer y termina el cálculo antes de que se registre ese timer. Chromium también observa una **long task** de aproximadamente **81 ms** en la ejecución archivada. Es una observación de ese fixture, no una estimación del coste de un clic normal. La interfaz `PerformanceLongTaskTiming` tiene disponibilidad limitada y no está estandarizada; consulta su [estado y compatibilidad en MDN](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming) antes de usarla como única fuente de observabilidad.
 
 ## Navigation Timing y los eventos responden a preguntas diferentes
 
@@ -63,6 +63,12 @@ La prueba comprueba relaciones de orden y la presencia de la tarea larga. No exi
 <img src="/assets/visuals/computing-series/browser-timeline.svg" alt="Instantes observados de navegación y eventos del fixture; el clic ocurre después de cargar y produce un intervalo de trabajo síncrono antes de que pueda ejecutarse el timer." width="900" height="480" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar la traza](/assets/visuals/computing-series/browser-timeline.svg). El hueco anterior al clic pertenece a la ejecución del experimento y no se atribuye al tiempo del servidor.
+
+Puedes explorar por separado los eventos de navegación y los de la interacción:
+
+<iframe src="/assets/interactive/navegador-traza/explorer.html" title="Eventos archivados de navegación y trabajo síncrono" loading="lazy" width="100%" height="430" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/navegador-traza/explorer.html). Utiliza una copia del JSON archivado de Chromium **141.0.7390.37** y conserva los tiempos relativos al origen de la navegación. No registra una nueva ejecución ni identifica cuándo se pintó un frame. Las pruebas del selector y de la correspondencia con esa traza se ejecutan con `node --test tests/navegador-traza.test.mjs`.
 
 ## Fetch incluye reglas de origen y credenciales además de la red
 
@@ -106,4 +112,4 @@ Para profundizar en la interfaz, puedes continuar con [frontend accesible](/post
 - [HTML Standard: event loops, tareas y renderizado](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops).
 - [Fetch Standard: credenciales y CORS](https://fetch.spec.whatwg.org/).
 - [W3C: Navigation Timing](https://www.w3.org/TR/navigation-timing-2/).
-- [W3C: Long Tasks API](https://www.w3.org/TR/longtasks-1/).
+- [MDN: PerformanceLongTaskTiming y compatibilidad](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming). El [borrador histórico de W3C](https://www.w3.org/TR/longtasks-1/) fue discontinuado en octubre de 2026; no se presenta como estándar vigente.

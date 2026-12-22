@@ -1,0 +1,15 @@
+{
+  "kernel": "7.0.0-44-generic",
+  "python": "3.12.3",
+  "result": {
+    "same_old_identity": true,
+    "different_new_identity": true,
+    "old_after_rotation": "antes\ndespues\n",
+    "new_before_reopen": "",
+    "deleted_open": true,
+    "deleted_links": 0,
+    "deleted_content": "antes\ndespues\n",
+    "new_after_reopen": "nuevo\n",
+    "visible_content": "nuevo\n"
+  }
+}

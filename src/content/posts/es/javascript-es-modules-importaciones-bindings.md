@@ -21,7 +21,7 @@ El [curso de JavaScript](https://github.com/Learning-Hard-Yourself/learning-hard
 
 ## Dos URL para un mismo archivo
 
-El [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/node-esm-identidad/component.mjs) contiene un módulo con un contador local y una clase:
+El [laboratorio](/assets/laboratorios/node-esm-identidad.zip) contiene un módulo con un contador local y una clase:
 
 ```js
 // component.mjs

@@ -43,7 +43,7 @@ La ruta sigue siendo `data.csv`. Con una clave basada solo en la ruta, la segund
 
 ## Diseñar la identidad alrededor del contrato
 
-El [código del laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/ml-cache-etapas/cache.py) construye una representación serializada de las entradas declaradas y calcula una huella para usarla como clave:
+El [código del laboratorio](/assets/laboratorios/ml-cache-etapas.zip) construye una representación serializada de las entradas declaradas y calcula una huella para usarla como clave:
 
 ```python
 identity = {

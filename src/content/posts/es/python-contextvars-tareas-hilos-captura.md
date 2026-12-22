@@ -57,7 +57,7 @@ request_id.set('B')
 value = await pending                        # el hilo observa B
 ```
 
-El resultado es `B`: el cuerpo de `to_thread` comienza en el contexto que tiene `B`. El bloque anterior es el núcleo de una función asíncrona; el [laboratorio completo](https://github.com/luckys/luisrc/blob/posts-series/examples/python-contexto-tareas/context_demo.py) incluye restauración y ejecución.
+El resultado es `B`: el cuerpo de `to_thread` comienza en el contexto que tiene `B`. El bloque anterior es el núcleo de una función asíncrona; el [laboratorio completo](/assets/laboratorios/python-contexto-tareas.zip) incluye restauración y ejecución.
 
 Ahora cambiemos solo cómo programamos ese trabajo:
 

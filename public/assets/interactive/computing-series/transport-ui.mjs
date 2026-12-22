@@ -48,8 +48,9 @@ function update() {
   const late = ordered.filter((row) => row.late).length
   const lost = datagram.filter((row) => row.delivered === null).length
   const onTime = datagram.filter((row) => row.delivered !== null && !row.late).length
+  const lateDatagrams = datagram.filter((row) => row.delivered !== null && row.late).length
   document.querySelector('#summary').textContent =
-    `Ordenada: ${late} unidades tarde. Datagramas: ${lost} sin entrega y ${onTime} dentro de plazo.`
+    `Ordenada: ${late} unidades tarde. Datagramas: ${lost} sin entrega, ${lateDatagrams} tarde y ${onTime} dentro de plazo.`
   document.querySelector('#curves').replaceChildren()
   draw(ordered, '#38bdf8', (row) => row.delivered)
   draw(datagram, '#fbbf24', (row) => row.delivered)

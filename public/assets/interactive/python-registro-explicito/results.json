@@ -1,0 +1,10 @@
+{
+  "python": "3.12.3",
+  "result": {
+    "after_invalid": 0,
+    "after_retry": 1,
+    "same_object": true,
+    "conflict_rejected": true,
+    "stored_timeout": 3
+  }
+}

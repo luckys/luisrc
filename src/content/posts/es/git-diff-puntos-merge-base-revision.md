@@ -75,7 +75,7 @@ Tampoco confundas `git diff main...feature` con `git log main...feature`: para `
 
 ## Reproduce la comparación sin tocar tus ramas
 
-El [laboratorio del artículo](https://github.com/luckys/luisrc/blob/posts-series/examples/git-diff-review/check.sh) crea un repositorio temporal con ambas ramas, verifica las salidas y lo elimina al terminar. Desde la raíz de este proyecto:
+El [laboratorio del artículo](/assets/laboratorios/git-diff-review.zip) crea un repositorio temporal con ambas ramas, verifica las salidas y lo elimina al terminar. Desde la raíz de este proyecto:
 
 ```bash
 bash examples/git-diff-review/check.sh

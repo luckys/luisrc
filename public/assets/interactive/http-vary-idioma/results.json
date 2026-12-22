@@ -1,0 +1,61 @@
+{
+  "python": "3.12.3",
+  "result": {
+    "bad": [
+      {
+        "body": "Hola",
+        "source": "origin",
+        "status": 200
+      },
+      {
+        "body": "Hola",
+        "source": "cache",
+        "status": null
+      }
+    ],
+    "good": [
+      {
+        "body": "Hola",
+        "source": "origin",
+        "status": 200
+      },
+      {
+        "body": "Hello",
+        "source": "origin",
+        "status": 200
+      },
+      {
+        "body": "Hola",
+        "source": "revalidated",
+        "status": 304
+      },
+      {
+        "body": "Hello",
+        "source": "revalidated",
+        "status": 304
+      }
+    ],
+    "origin_requests": [
+      [
+        "es",
+        null
+      ],
+      [
+        "es",
+        null
+      ],
+      [
+        "en",
+        null
+      ],
+      [
+        "es",
+        "\"es-1\""
+      ],
+      [
+        "en",
+        "\"en-1\""
+      ]
+    ]
+  }
+}

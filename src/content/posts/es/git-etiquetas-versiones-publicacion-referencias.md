@@ -64,7 +64,7 @@ Ese rechazo evita una actualización accidental en este caso, pero no hace impos
 
 ## Reproduce la historia y verifica el despliegue por separado
 
-El [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/git-etiquetas/check.sh) usa un directorio temporal, un repositorio local y un remoto *bare* también local. Desde la raíz del proyecto:
+El [laboratorio](/assets/laboratorios/git-etiquetas.zip) usa un directorio temporal, un repositorio local y un remoto *bare* también local. Desde la raíz del proyecto:
 
 ```bash
 bash examples/git-etiquetas/check.sh

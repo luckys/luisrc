@@ -2720,3 +2720,156 @@ ficticio generado por el laboratorio; no cubre HTTP, autorización ni logs.
 P167-SUBGROUP-GATE añade un experimento emparejado con datos sintéticos,
 cinco pruebas y un visor. La puerta distingue rechazo de evidencia insuficiente;
 no calcula incertidumbre, entrena modelos ni despliega servicios.
+
+## 50. Python: cancelar futuros pendientes o iniciados
+
+P018-THREAD-CANCELLATION añade un control reproducible de ThreadPoolExecutor:
+contrasta un futuro pendiente cancelado con uno ya iniciado. Una prueba y un
+visor muestran CPython 3.12.3; no se infiere que asyncio detenga hilos.
+
+## 51. PostgreSQL: leer un plan sin confundir métricas
+
+DB-PLANS incorpora un visor de los planes y muestras archivados de PostgreSQL
+18.4. Las pruebas contrastan medianas, tiempos de cada plan y bloques padre/hijo;
+no se ha vuelto a ejecutar la medición ni se extrapola a otra carga.
+
+## 52. Linux: tamaño virtual y residencia de páginas
+
+P003-MAPPING-RSS añade una observación reproducible de un mapeo anónimo en
+Linux 7.0 y CPython 3.12.3, dos pruebas y un visor de resultados archivados.
+No mide latencia, cgroups ni el consumo total del proceso.
+
+## 53. Linux: rotación de logs y descriptores
+
+P004-LOG-FD sigue un archivo temporal a través de renombrado, eliminación y
+reapertura en un proceso hijo. Incluye una prueba y visor de resultados; no mide
+espacio de disco ni ejecuta logrotate o señales contra servicios reales.
+
+## 54. Redes: resolver y reutilizar una conexión
+
+P005-PERSISTENT añade dos servidores HTTP locales y un resolver simulado para
+observar A, A, B al cambiar la dirección entre peticiones. La prueba y el visor
+no miden TTL, DNS real, TLS ni balanceadores.
+
+## 55. HTTP: seleccionar variantes al usar caché
+
+P008-VARY compara una caché didáctica que ignora el idioma con otra que separa
+variantes, usando un origen HTTP local, reloj simulado y prueba de revalidación.
+No implementa ni verifica una caché HTTP completa o un CDN real.
+
+## 56. Disponibilidad de laboratorios en el blog
+
+Se sustituyen enlaces a archivos aún no presentes en referencias remotas por
+descargas ZIP servidas con el blog o rutas existentes de assets. Un generador
+reproducible y una prueba comparan los archivos de los paquetes con su fuente;
+las dependencias y el entorno de cada laboratorio siguen indicados en su texto.
+
+## 57. Navegador: explorar la traza archivada
+
+P009 incorpora un visor de eventos de una ejecución anterior en Chromium 141
+y pruebas de la selección de eventos. La Long Tasks API se documenta como de
+disponibilidad limitada y el borrador W3C como discontinuado; no se repitió la
+medición ni se inferieron frames pintados.
+
+## 58. Evaluación RAG: agregación de recall
+
+P116-RECALL-AGGREGATION muestra una inversión entre media por consulta y
+proporción agregada de relevantes, con recuentos sintéticos, visor y pruebas.
+El gold vacío queda indefinido y se informa; no se ejecuta ningún retriever.
+
+## 59. Evaluación RAG: juicios incompletos
+
+P116-INCOMPLETE-JUDGMENTS distingue documentos irrelevantes de documentos sin
+juzgar. Incluye límites lógicos, datos ficticios, visor y pruebas; no presenta
+los límites como intervalos estadísticos ni ejecuta buscadores reales.
+
+## 60. Inventario de fichas y candidatos
+
+El [inventario generado](inventario-roadmap-articulos.md) relaciona las 175
+fichas con artículos candidatos, incluidos 13 enlaces manuales para IDs
+alternativos. La presencia no acredita que el temario, las pruebas o la revisión
+editorial estén completos; esos controles siguen pendientes por entrega.
+
+## 61. P001: explorar las muestras archivadas
+
+La entrega de CPU y memoria añade un visor de las nueve parejas archivadas y
+pruebas de medianas y checksum. No se repitió la medición ni se atribuye la
+variabilidad a una causa que el ensayo no controló.
+
+## 62. P002: reparto de unidades y política de restos
+
+P002-ALLOCATION desarrolla el ejercicio de reparto con pesos enteros, desempate
+determinado, visor y pruebas. Es un modelo didáctico; no establece una política
+contable ni demuestra corrección de un sistema de pagos.
+
+## 63. P003: corrección de contadores de memoria
+
+La comparación con la captura corrige el incremento de arrayBuffers a
+8.388.624 bytes, separa ese valor del tamaño solicitado y aclara la ventana de
+CPU. Se añade un visor de los contadores archivados y pruebas de sus diferencias.
+
+## 64. P004: asociar proceso y socket
+
+Se aclara que la prueba original observa PID y puerto por separado; un segundo
+laboratorio cruza el inode de un descriptor del hijo con la tabla TCP. La
+interfaz proc utilizada está obsoleta frente a tcp_diag y no prueba exclusividad.
+
+## 65. P006: pérdida, espera y vencimiento
+
+La revisión del modelo corrige el número de unidades posteriores retenidas:
+son tres, aunque la última llega justo al límite. El visor separa datagramas
+perdidos de los entregados tarde y dos pruebas verifican ambos casos.
+
+## 66. P007: comprobar confianza e identidad
+
+La prueba local de validación TLS se repitió con Node 22.22.0 y pasó. Un visor
+muestra los tres resultados archivados sin claves; se aclara que cambiar
+servername afecta tanto SNI como la identidad esperada en el ejemplo.
+
+## 67. Git: merge limpio e invariante incumplida
+
+P010-SEMANTIC-CONFLICT reproduce con Git 2.43 un merge textual sin conflicto
+que combina dos ramas válidas en una configuración inválida. Incluye prueba y
+visor; no crea una pull request ni verifica una regla de negocio real.
+
+## 68. P011: equivalencia de resultados por consulta
+
+Se aclara que la suma del benchmark no demuestra por sí sola equivalencia.
+Un comprobador externo al reloj comparó 2.400 resultados de los doce casos
+actuales con Node 22; no repite ni valida los tiempos históricos de Node 24.
+
+## 69. P012: coste del estado encapsulado
+
+La entrega de objetos documenta recuentos lógicos acumulados de copia,
+validación y suma en el carrito. Se verifican fórmulas y pruebas existentes;
+no se midió rendimiento ni se atribuye el coste a un paradigma completo.
+
+## 70. P013: observar retención de closures
+
+La entrega de closures conserva su pregunta de vida útil y añade una captura
+independiente con Node 22.22.0, visor y pruebas del parser. Tres pruebas del
+laboratorio original pasaron; la captura no garantiza comportamiento de GC.
+
+## 71. P015: repetir observaciones de workers
+
+La entrega de workers añade tres repeticiones locales en Node 22.22.0 con
+proceso servidor nuevo, orden fijo y bucles de duración fija. No mide percentiles,
+trabajo idéntico, throughput ni coste de un pool de producción.
+
+## 72. P016: cierre de archivos en generadores
+
+La entrega de recursos añade cuatro pruebas con archivos temporales reales:
+inicio diferido, break y close con alias, agotamiento, fallo y closing. El visor
+registra CPython 3.12.3; no se prueban recursos asíncronos ni fallos de cierre.
+
+## 73. P017: inicialización explícita y reintentos
+
+La entrega de importación fallida añade un registro local con validación y
+repetición secuencial comprobadas en cuatro pruebas. No garantiza exclusión
+mutua, persistencia ni reversión de efectos externos.
+
+## 74. P018: fallo de consumidor y productor bloqueado
+
+La entrega de admisión añade un caso coordinado por eventos que compara gather
+y TaskGroup cuando un consumidor falla. La prueba observa cancelación y cola
+pendiente; no implementa recuperación durable ni mide rendimiento.

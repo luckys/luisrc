@@ -1,0 +1,48 @@
+{
+  "node": "v22.22.0",
+  "kernel": "7.0.0-56-generic",
+  "samples": [
+    {
+      "main": {
+        "mode": "main",
+        "ping": "pong",
+        "elapsedMs": 413.8,
+        "iterations": 14410588
+      },
+      "worker": {
+        "mode": "worker",
+        "ping": "pong",
+        "elapsedMs": 3,
+        "iterations": 7228911
+      }
+    },
+    {
+      "main": {
+        "mode": "main",
+        "ping": "pong",
+        "elapsedMs": 412.6,
+        "iterations": 7072277
+      },
+      "worker": {
+        "mode": "worker",
+        "ping": "pong",
+        "elapsedMs": 2.2,
+        "iterations": 7336866
+      }
+    },
+    {
+      "main": {
+        "mode": "main",
+        "ping": "pong",
+        "elapsedMs": 413,
+        "iterations": 7091873
+      },
+      "worker": {
+        "mode": "worker",
+        "ping": "pong",
+        "elapsedMs": 2.4,
+        "iterations": 7357521
+      }
+    }
+  ]
+}

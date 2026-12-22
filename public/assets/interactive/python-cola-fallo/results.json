@@ -1,0 +1,17 @@
+{
+  "python": "3.12.3",
+  "result": {
+    "gather": {
+      "worker_failed": true,
+      "producer_pending": true,
+      "queued": 1,
+      "producer_cleaned": true
+    },
+    "taskgroup": {
+      "worker_failed": true,
+      "producer_cancelled": true,
+      "queued": 1,
+      "producer_cleaned": true
+    }
+  }
+}

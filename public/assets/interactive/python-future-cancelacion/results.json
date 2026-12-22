@@ -1,0 +1,10 @@
+{
+  "python": "3.12.3",
+  "result": {
+    "running_cancel": false,
+    "pending_cancel": true,
+    "pending_cancelled": true,
+    "pending_ran": false,
+    "running_finished": true
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "python": "3.12.3",
+  "implementation": "CPython",
+  "result": {
+    "unstarted": {
+      "opened": 0
+    },
+    "break_retained": {
+      "opened": 1,
+      "closed_before": false,
+      "closed_after": true
+    },
+    "exhausted": {
+      "values": [
+        10,
+        20
+      ],
+      "closed": true
+    },
+    "invalid": {
+      "error": "ValueError",
+      "closed": true
+    },
+    "closing": {
+      "closed_inside": false,
+      "closed_after": true
+    }
+  }
+}

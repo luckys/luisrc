@@ -21,7 +21,7 @@ La lección `05.stream-log-pipeline/01.cycle-1-transform-and-backpressure` del c
 
 ## Los mismos fragmentos, políticas distintas
 
-El [laboratorio](https://github.com/luckys/luisrc-blog/tree/main/examples/node-utf8-finalizacion) conecta una fuente, un `Transform` con `TextDecoder` y un destino en memoria. Comparamos el modo predeterminado, que sustituye secuencias inválidas, con `fatal: true`, que rechaza errores de decodificación.
+El [laboratorio](/assets/laboratorios/node-utf8-finalizacion.zip) conecta una fuente, un `Transform` con `TextDecoder` y un destino en memoria. Comparamos el modo predeterminado, que sustituye secuencias inválidas, con `fatal: true`, que rechaza errores de decodificación.
 
 ```text
 bytes → TextDecoder en Transform → destino recibe prefijos

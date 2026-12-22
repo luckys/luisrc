@@ -1,0 +1,9 @@
+{
+  "kernel": "7.0.0-44-generic",
+  "python": "3.12.3",
+  "result": {
+    "has_listening_port": true,
+    "has_socket_descriptor": true,
+    "same_socket_inode": true
+  }
+}

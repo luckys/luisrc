@@ -1,0 +1,21 @@
+{
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "linux",
+    "arch": "x64",
+    "kernel": "7.0.0-38-generic",
+    "cpu": "Intel(R) Core(TM) Ultra 9 285H",
+    "logical_cpus": 16
+  },
+  "tls": {
+    "untrusted": "DEPTH_ZERO_SELF_SIGNED_CERT",
+    "wrong_name": "ERR_TLS_CERT_ALTNAME_INVALID",
+    "trusted": {
+      "authorized": true,
+      "protocol": "TLSv1.3",
+      "subject": "localhost",
+      "san": "DNS:localhost",
+      "cipher": "TLS_AES_256_GCM_SHA384"
+    }
+  }
+}

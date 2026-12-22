@@ -72,6 +72,16 @@ En el plan sin índice se descartaron `99.900` filas por el filtro. En el plan c
 
 La tabla de buffers describe **un plan guardado por variante**, no una mediana de bloques de las siete ejecuciones. Los valores del nodo superior incluyen el trabajo de sus hijos: no hay que sumar de nuevo los bloques del índice al total del padre. En esos planes los bloques `shared read` fueron cero; esto no permite concluir que el almacenamiento físico no haya intervenido en otras ejecuciones.
 
+### Comparar estimaciones sin perder el contexto
+
+En los dos planes archivados, el nodo superior estimó **100 filas** y emitió **100 filas** con un loop. La estimación de cardinalidad coincide en este caso, aunque cambian el acceso y el trabajo registrado: acertar el número de filas no convierte automáticamente en iguales dos planes.
+
+<iframe src="/assets/interactive/postgresql-planes-archivados/explorer.html" title="Comparación de filas estimadas, bloques y tiempos de dos planes archivados" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/postgresql-planes-archivados/explorer.html). Lee una copia de los planes y las siete muestras archivadas; no ejecuta consultas. El plan guardado con índice registró `0,505 ms`, mientras que la mediana de las siete muestras fue `0,729 ms`: son medidas diferentes. El nodo `Bitmap Heap Scan` informa 102 bloques `shared hit`, incluidos los 2 de su hijo `Bitmap Index Scan`; sumarlos produciría un total incorrecto.
+
+Tampoco toda diferencia entre filas estimadas y reales significa que las estadísticas sean erróneas. Un `LIMIT` puede detener un nodo antes de que haya terminado de producir todas las filas que el planner estimó para su ejecución completa. La [documentación de PostgreSQL 18](https://www.postgresql.org/docs/18/using-explain.html#USING-EXPLAIN-CAVEATS) describe este y otros casos. En las muestras de este laboratorio no aparece ese `LIMIT`; es una advertencia para interpretar otros planes, no un resultado del ensayo.
+
 El script también ejecutó un ensayo separado de `10.000` inserciones en dos tablas nuevas, una sin índice y otra con un índice sobre `id`. En una pasada por variante registró `1.608.241` y `2.268.901` bytes de WAL, respectivamente. Es una señal del trabajo adicional de escritura en **ese ensayo**, no una medición de amplificación física de disco ni una comparación de concurrencia. Las tablas de inserción no son la tabla consultada antes.
 
 Las dos variantes de lectura emiten el mismo número de filas en los planes; ese recuento por sí solo no verifica la igualdad de los valores devueltos. Por eso el laboratorio incluye una [prueba independiente de equivalencia](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/database-fundamentals/tests/index-equivalence.test.mjs): reconstruye los datos, compara los 100 identificadores ordenados antes y después de crear el índice y los contrasta con los valores esperados.
@@ -145,3 +155,5 @@ Acepta el ejercicio cuando otra persona pueda repetir el método y diferenciar d
 ## Referencias
 
 PostgreSQL 18, consultado el 17 de octubre de 2026: [EXPLAIN](https://www.postgresql.org/docs/18/using-explain.html), [estadísticas y extended statistics](https://www.postgresql.org/docs/18/planner-stats.html) y [guía de rendimiento](https://www.postgresql.org/docs/18/performance-tips.html). Las muestras del ejemplo están en `results/benchmark.json`, dentro del laboratorio.
+
+La representación interactiva y su extracción de filas, bloques y medianas se comprueban con `node --test tests/postgresql-planes-archivados.test.mjs`. La copia local del JSON procede del resultado archivado del laboratorio indicado; no se ha repetido la medición de PostgreSQL para esta visualización.

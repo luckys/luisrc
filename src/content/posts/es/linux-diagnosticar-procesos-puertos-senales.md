@@ -78,7 +78,26 @@ process.on('SIGTERM', () => {
 
 El ejemplo solo gestiona conexiones HTTP simples. Un worker con tareas largas necesitaría deadlines, seguimiento de operaciones y una política para lo que no consiga terminar. Instalar este handler no hace durables sus efectos pendientes.
 
-El test confirma el PID con `ps`, el puerto con `ss`, una respuesta 200 y el cierre con código cero tras SIGTERM. Si el hijo no termina, un watchdog acotado actúa sobre ese mismo handle. Esa protección del laboratorio no es una receta para terminar procesos por un PID copiado de ayer.
+El test confirma por separado el PID con `ps`, el puerto con `ss`, una respuesta 200 y el cierre con código cero tras SIGTERM. El PID procede del canal IPC del hijo; aunque `ss` solicita información de procesos, la aserción solo comprueba que aparece la dirección y el puerto, **no verifica la asociación PID-socket en esa salida**. Si el hijo no termina, un watchdog acotado actúa sobre ese mismo handle. Esa protección del laboratorio no es una receta para terminar procesos por un PID copiado de ayer.
+
+## Comprobar la asociación, no solo dos observaciones
+
+Un [segundo laboratorio](/assets/laboratorios/linux-proceso-socket.zip) inicia su propio servidor TCP en loopback. Busca los inodes `socket:[...]` de sus descriptores en `/proc/<pid>/fd` y los compara con el inode de la escucha en `/proc/<pid>/net/tcp`. En Linux 7.0.0-44 y Python 3.12.3, el puerto, el descriptor y la coincidencia del inode se observaron correctamente.
+
+<iframe src="/assets/interactive/linux-proceso-socket/explorer.html" title="Comprobación de la asociación entre proceso y socket de escucha" loading="lazy" width="100%" height="360" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/linux-proceso-socket/explorer.html). No incluye el PID, puerto ni inode concretos y muestra una captura, no el estado de tu sistema.
+
+El control relaciona un descriptor del hijo con la fila observada en ese momento; no demuestra que otro proceso no tenga también un descriptor al mismo socket. La observación de `/proc` puede cambiar entre lecturas y estar restringida por permisos o espacios de nombres. El kernel documenta que [`/proc/net/tcp` está obsoleto frente a `tcp_diag`](https://docs.kernel.org/networking/proc_net_tcp.html); aquí se utiliza para hacer visible la relación, no como recomendación de una API de monitorización estable.
+
+Con Linux, `/proc` accesible y Python 3, desde la raíz del blog:
+
+```bash
+python3 examples/linux-proceso-socket/run.py
+python3 -m unittest discover -s examples/linux-proceso-socket -v
+```
+
+La prueba controla únicamente el hijo que crea y cierra su socket al terminar. No investiga procesos externos ni prueba contenedores con espacios de red diferentes. Para la prueba original del servicio Node, se repitió el caso P004 con Node 22.22.0 y pasó; ese resultado no amplía lo que comprueba `ss`.
 
 ## Código del artículo
 

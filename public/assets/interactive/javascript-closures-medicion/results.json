@@ -1,0 +1,26 @@
+{
+  "node": "v22.22.0",
+  "observations": [
+    {
+      "label": "Inicio",
+      "heapMiB": 3.5
+    },
+    {
+      "label": "Closure que conserva el array",
+      "heapMiB": 19.1
+    },
+    {
+      "label": "Después de eliminar la referencia a la closure",
+      "heapMiB": 3.8
+    },
+    {
+      "label": "Closure que conserva solo la longitud",
+      "heapMiB": 3.8
+    },
+    {
+      "label": "Final",
+      "heapMiB": 3.8
+    }
+  ],
+  "rows": 2000000
+}

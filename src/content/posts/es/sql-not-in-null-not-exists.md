@@ -91,7 +91,7 @@ Con al menos un pedido de clave conocida, esta forma recupera a Beto, pero la cl
 
 ## Comprobar la semántica antes de comparar rendimiento
 
-El [laboratorio](https://github.com/luckys/luisrc/blob/posts-series/examples/sql-antijoin-null/query.py) crea las tablas en SQLite en memoria y ejecuta las cuatro expresiones de la visualización. Los resultados archivados se obtuvieron con SQLite 3.45.1, donde los booleanos aparecen como `1`, `0` y `NULL`.
+El [laboratorio](/assets/laboratorios/sql-antijoin-null.zip) crea las tablas en SQLite en memoria y ejecuta las cuatro expresiones de la visualización. Los resultados archivados se obtuvieron con SQLite 3.45.1, donde los booleanos aparecen como `1`, `0` y `NULL`.
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 examples/sql-antijoin-null/query.py

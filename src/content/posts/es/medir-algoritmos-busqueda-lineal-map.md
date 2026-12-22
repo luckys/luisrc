@@ -56,7 +56,7 @@ const fresh = () => {
 }
 ```
 
-Cada operación produce un checksum que comprobamos **después de detener el reloj**. Esa comprobación detecta resultados distintos y consume la salida, aunque no impide toda optimización del motor. La construcción comprueba IDs y rechaza duplicados: no la reemplazamos por una variante menos estricta solo para mejorar su cifra.
+Cada operación produce un checksum que comprobamos **después de detener el reloj**. Esa comprobación detecta diferencias que cambien la suma y consume la salida, aunque no impide toda optimización del motor. Una suma igual no prueba por sí sola que todas las respuestas coincidan: por ejemplo, `1 + 4` y `2 + 3` producen el mismo valor. La construcción comprueba IDs y rechaza duplicados: no la reemplazamos por una variante menos estricta solo para mejorar su cifra.
 
 <img src="/assets/visuals/algorithms-series/DSA-03.svg" alt="Un mismo catálogo y consultas alimentan tres variantes: búsqueda lineal, índice preparado e índice construido dentro del reloj. Se realizan cinco calentamientos y nueve muestras con orden rotatorio antes de interpretar el efecto de la reutilización." width="1329" height="856" loading="lazy" style="width:100%;height:auto" />
 
@@ -105,6 +105,21 @@ Si L > H, despejamos q > B/(L−H). La fórmula muestra qué hay que conocer; **
 
 Si reconstruimos para cada petición, pagamos B repetidamente. Si conservamos el índice durante muchas peticiones, debemos definir su invalidez y mantenerlo coherente con el catálogo. Ahorrar CPU a cambio de devolver documentos eliminados no es una mejora.
 
+## Comprobar cada respuesta fuera del cronómetro
+
+Para reforzar la comprobación, ejecutamos por separado las mismas combinaciones de tamaño y patrón sobre el paquete local actual. Un [script descargable](/assets/laboratorios/dsa-equivalencia.zip) compara la referencia devuelta por `linearSearch` con la de `Map.get` para cada consulta, sin registrar tiempos. En Node 22.22.0 pasaron **2.400 comparaciones**: tres tamaños, cuatro patrones y 200 consultas por caso.
+
+La prueba original del paquete ya comparaba resultados individuales para los cuatro patrones en una carga de 100 documentos y 20 consultas. La comprobación posterior amplía esa cobertura a las cargas indicadas, pero no es parte de las mediciones de Node 24 archivadas ni prueba todos los posibles catálogos, mutaciones o motores.
+
+Con el repositorio de ejemplos disponible y este ZIP extraído en la raíz del blog:
+
+```bash
+node examples/dsa-equivalencia/check.mjs ../luisrc-blog-examples/packages/data-structures-algorithms
+node --test tests/dsa-equivalencia.test.mjs
+```
+
+La ruta del paquete es un ejemplo: ajusta el argumento a tu clon. El ZIP contiene el comprobador; el test que valida la captura pertenece al repositorio del blog. La [captura](/assets/interactive/dsa-equivalencia/results.json) conserva tamaños y recuentos, no tiempos ni datos de usuarios.
+
 ## Qué no mide este benchmark
 
 El **JIT**, garbage collector, cachés de CPU y frecuencia del procesador influyen. Los warmups reducen algunos efectos de arranque, pero no crean un estado idéntico. Ejecutamos tamaños y patrones en orden fijo y variantes en orden rotatorio; para una decisión importante añadiríamos procesos independientes y orden aleatorio reproducible.
@@ -124,7 +139,7 @@ cd luisrc-blog-examples/packages/data-structures-algorithms
 
 ## Garantías y límites
 
-Verificamos resultados equivalentes, contadores y conservación de las muestras. Ningún test exige que una variante sea más rápida: eso convertiría ruido del equipo en fallos del proyecto. La evidencia apoya estas observaciones para esta carga, no una promesa sobre navegadores, otros runtimes o percentiles de producción.
+El benchmark verifica sumas y conserva las muestras; una prueba separada compara cada respuesta en una carga pequeña. Una comprobación posterior compara cada respuesta en los doce casos actuales con 200 consultas por caso. Ningún test exige que una variante sea más rápida: eso convertiría ruido del equipo en fallos del proyecto. La evidencia apoya estas observaciones para esta carga, no una promesa sobre navegadores, otros runtimes o percentiles de producción.
 
 Desde la carpeta extraída, `node --test tests/*.test.mjs` ejecuta las pruebas y `node benchmark.mjs` imprime una ejecución nueva sin sobrescribir la original. `results/benchmark.json` conserva el registro usado en este artículo. Node ejecuta las anotaciones compatibles mediante type stripping; la comprobación estática se hace aparte en el repositorio.
 

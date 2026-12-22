@@ -74,13 +74,13 @@ if (mode === 'ordered') {
 }
 ```
 
-En modo ordenado, la unidad uno llega a 160 ms y las dos siguientes esperan hasta ese instante. Tres unidades incumplen su deadline. En el modo de datagramas, la unidad uno no se entrega, pero las cinco restantes llegan dentro de plazo bajo estos parámetros.
+En modo ordenado, la unidad uno llega a 160 ms y las **tres** siguientes también esperan hasta ese instante. Las unidades 1, 2 y 3 incumplen su deadline; la unidad 4 llega exactamente al suyo y el modelo la considera dentro de plazo. En el modo de datagramas, la unidad uno no se entrega, pero las cinco restantes llegan dentro de plazo bajo estos parámetros. Una unidad perdida se cuenta por separado: que su campo `late` sea falso no significa que se haya entregado a tiempo.
 
 <img src="/assets/visuals/computing-series/transport-delivery.svg" alt="Con los supuestos del modelo, las unidades uno, dos y tres se entregan tarde en modo ordenado; el modelo de datagramas pierde la unidad uno y permite entregar las posteriores sin esperar ese hueco." width="900" height="480" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar la gráfica](/assets/visuals/computing-series/transport-delivery.svg).
 
-Puedes [cambiar latencia, recuperación y deadline en el simulador](/assets/interactive/computing-series/transport.html). La tabla conserva tiempos y pérdidas para no depender solo del color de la gráfica.
+Puedes [cambiar latencia, recuperación y deadline en el simulador](/assets/interactive/computing-series/transport.html). La tabla conserva tiempos y pérdidas para no depender solo del color de la gráfica. El resumen distingue unidades perdidas, entregadas tarde y entregadas dentro de plazo. Las pruebas locales del modelo se ejecutan con `node --test tests/transporte-plazos-modelo.test.mjs`.
 
 ## La política depende de qué significa una unidad perdida
 

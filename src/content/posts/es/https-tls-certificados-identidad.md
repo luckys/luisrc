@@ -70,6 +70,12 @@ La primera conexión no proporciona confianza adicional y obtiene **DEPTH_ZERO_S
 
 La tercera confía en el fixture y utiliza el nombre correcto. Se observa **authorized=true**, **TLSv1.3**, SAN `DNS:localhost` y el cipher registrado en los resultados. Son datos de esta ejecución, no una lista de configuraciones que debas copiar a cualquier despliegue.
 
+Puedes comparar los tres resultados de la ejecución archivada:
+
+<iframe src="/assets/interactive/tls-identidad-validacion/explorer.html" title="Resultados de confianza e identidad en tres conexiones TLS locales" loading="lazy" width="100%" height="380" style="border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>
+
+[Abre el visor](/assets/interactive/tls-identidad-validacion/explorer.html). Usa resultados guardados, sin incluir claves ni abrir conexiones nuevas. La prueba funcional del laboratorio se repitió también con Node 22.22.0: pasaron los tres controles. Las pruebas del visor se ejecutan con `node --test tests/tls-identidad-validacion.test.mjs`.
+
 El uso de un certificado autofirmado como ancla local simplifica el experimento. No modela una PKI completa, emisión pública, renovación o revocación. La corrección consiste en configurar confianza y nombre de forma pertinente, no en añadir `rejectUnauthorized:false`.
 
 ## HTTPS protege un tramo concreto de la arquitectura
@@ -101,7 +107,7 @@ Se verifican conexiones TLS reales y dos causas de rechazo. No implementamos cri
 
 ## Ejercicio: conserva una comprobación mientras rompes otra
 
-Repite el cliente con confianza local y cambia únicamente el nombre esperado. Después restaura el nombre y elimina la confianza adicional. El criterio es distinguir ambos errores y explicar por qué desactivar toda validación impediría descubrir la diferencia.
+Repite el cliente con confianza local y cambia `servername`: en esta API cambia tanto el nombre esperado como SNI. El servidor de prueba usa el mismo certificado para ambos nombres; otro servidor podría seleccionar uno distinto. Después restaura el nombre y elimina la confianza adicional. El criterio es distinguir ambos errores y explicar por qué desactivar toda validación impediría descubrir la diferencia.
 
 Seguimos con [HTTP, representaciones y caché](/posts/http-semantica-versiones-etag-cache).
 
