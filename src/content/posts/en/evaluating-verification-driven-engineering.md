@@ -131,4 +131,4 @@ If you share an example, include the requirement, minimal failure, reproduction 
 
 Previous · [AI writes the code and the tests. Who checks the result?](/en/posts/ai-writes-code-and-tests)
 
-Back to the beginning · [All the tests pass, but the inventory is wrong](/en/posts/all-tests-pass-inventory-wrong)
+Back to the beginning · [Introducing Verification-Driven Engineering: What Convinces Us That a Change Works?](/en/posts/all-tests-pass-inventory-wrong)

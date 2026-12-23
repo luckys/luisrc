@@ -1,25 +1,27 @@
 ---
 id: VDE-01
-title: "All the tests pass, but the inventory is wrong"
+title: "Introducing Verification-Driven Engineering: What Convinces Us That a Change Works?"
 published: 2026-12-23T12:01:00Z
 locale: en
 translationKey: vde-01
 slug: all-tests-pass-inventory-wrong
 draft: true
 status: draft
-description: "A deliberate bug survives six inventory tests. Reproduce it in SQLite and find the missing input that makes the error visible."
+description: "VDE is an experiment in deciding what to check before accepting a change. We start with an inventory bug that slips past six tests."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"
 tags: [vde, software-engineering, testing, mutation-testing, sqlite, software-quality]
 ---
 
-There are three items in stock. A customer reserves two, the store confirms the order, and when you check the inventory again there are still two left. What do you think happened?
+Sometimes I get to the end of a code review and hesitate over the Approve button. I understand the change and the tests pass. What I struggle to explain is what kind of mistake could have slipped past every one of those tests.
 
-Show me that result and I’d look for the line that subtracts the quantity. Show me the six tests I’d prepared for this operation and I might take a little longer to spot what’s missing. Two customers compete for the last item. A reply goes missing. Requests arrive twice. There’s even a deliberately induced database failure. All six tests pass.
+That hesitation is what led me to start this series on **Verification-Driven Engineering (VDE)**. It’s a working name for an experiment. I want to find out how we design software when we start by describing a plausible mistake and figuring out how we’d spot it, before we write the solution.
 
-I introduced the bug on purpose while preparing this example. What surprised me was that it survived every test, including the ones that coordinate two database connections.
+Over ten articles, we’ll try that idea in a few different settings. How can we tell whether a screen shows the latest data when responses arrive out of order? What would we have to observe to know whether a retry charged a customer twice? At the end of the series, we’ll return to a question I’m still working through. When is the extra time we spend verifying a change worth it?
 
-This is where my experiment with **Verification-Driven Engineering (VDE)** starts. I want to find out whether thinking about the defect we want to catch before writing the solution helps us design software and decide when to accept a change. I still need to learn when that extra work pays off.
+To start, I wanted to put my own judgment to the test. I wrote six tests for an inventory reservation. They covered cases like two customers competing for the last item, a lost reply and a database failure. Then I deliberately introduced a bug to see which of the six would catch it.
+
+All six passed. Let’s see what I missed.
 
 ## What we expect from a reservation
 

@@ -135,6 +135,6 @@ Para terminar, modifica el requisito. El trabajador puede empezar sólo cuando r
 
 **VDE en pruebas · 02 de 10**
 
-Anterior · [Todas las pruebas pasan, pero el inventario está mal](/posts/todas-las-pruebas-pasan-software-incorrecto)
+Anterior · [Introducción a Verification-Driven Engineering: ¿qué nos convence de que un cambio funciona?](/posts/todas-las-pruebas-pasan-software-incorrecto)
 
 Siguiente · [Cómo convertir un requisito ambiguo en un contrato verificable](/posts/requisitos-contratos-verificables)

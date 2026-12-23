@@ -133,6 +133,6 @@ Try changing the requirement. The worker may start only when it has two jobs, un
 
 **Testing VDE · 02 of 10**
 
-Previous · [All the tests pass, but the inventory is wrong](/en/posts/all-tests-pass-inventory-wrong)
+Previous · [Introducing Verification-Driven Engineering: What Convinces Us That a Change Works?](/en/posts/all-tests-pass-inventory-wrong)
 
 Next · [How to turn a vague requirement into a verifiable contract](/en/posts/requirements-verifiable-contracts)

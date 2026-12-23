@@ -1,25 +1,27 @@
 ---
 id: VDE-01
-title: "Todas las pruebas pasan, pero el inventario está mal"
+title: "Introducción a Verification-Driven Engineering: ¿qué nos convence de que un cambio funciona?"
 published: 2026-12-23T12:01:00Z
 locale: es
 translationKey: vde-01
 slug: todas-las-pruebas-pasan-software-incorrecto
 draft: true
 status: draft
-description: "Un defecto deliberado sobrevive a seis pruebas de inventario. Reproduce el fallo con SQLite y descubre qué información faltaba para detectarlo."
+description: "Presento VDE, un experimento para decidir qué comprobar antes de aceptar un cambio. Empezamos con un error de inventario que se les escapa a seis pruebas."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: diseñar software que podamos verificar"
 tags: [vde, ingenieria-de-software, testing, mutation-testing, sqlite, calidad-de-software]
 ---
 
-Quedan tres unidades de un producto. Un cliente reserva dos, la tienda le confirma el pedido y, cuando vuelves a consultar el inventario, todavía quedan dos. ¿Qué crees que ha pasado?
+A veces llego al final de una revisión de código y me quedo un rato pensando antes de aprobar el cambio. Entiendo la solución y todas las pruebas pasan. Lo que me cuesta explicar es qué error podría haberse colado sin que ninguna de ellas lo detectara.
 
-Si me enseñas ese resultado, lo primero que haría sería buscar dónde se descuenta la cantidad. Si me enseñas las seis pruebas que había preparado para esta operación, probablemente tardaría algo más en decidir qué falta. Hay dos compradores compitiendo por la última unidad, una respuesta perdida, peticiones duplicadas y hasta un fallo provocado en la base de datos. Las seis pasan.
+De esa duda nace esta serie sobre **Verification-Driven Engineering (VDE)**, o ingeniería guiada por verificación. Es el nombre provisional que le he dado a un experimento. Quiero averiguar qué cambia en la forma de diseñar software cuando, antes de escribir la solución, intentamos describir un error plausible y cómo nos daríamos cuenta de que lo hemos cometido.
 
-Introduje el error a propósito al preparar este ejemplo. Lo que me llamó la atención fue que sobreviviera a todas las pruebas, incluidas las que coordinan dos conexiones a la base de datos.
+A lo largo de diez artículos vamos a probar esa idea en situaciones distintas. ¿Cómo sabemos si una pantalla muestra los datos más recientes cuando las respuestas llegan desordenadas? ¿Qué tendríamos que observar para saber si un reintento provocó un segundo cobro? Al final de la serie volveremos sobre una duda que todavía tengo abierta. ¿Cuándo compensa el tiempo que dedicamos a verificar un cambio?
 
-Este es el punto de partida de **Verification-Driven Engineering (VDE)**, un experimento que quiero compartir en el blog. Estoy investigando si pensar antes en el defecto que queremos detectar nos ayuda a diseñar mejor el software y a decidir cuándo aceptar un cambio. Todavía tengo pendiente averiguar en qué situaciones compensa el trabajo adicional.
+Para empezar, quise poner a prueba mi propio criterio. Preparé seis pruebas para una operación de reserva de inventario. Cubrían casos como dos clientes que compiten por la última unidad, una respuesta perdida y un fallo en la base de datos. Después introduje un error a propósito para ver cuál de las seis lo detectaba.
+
+Las seis pasaron. Te propongo que veamos juntos qué se me escapó.
 
 ## Qué le pedimos a una reserva
 
