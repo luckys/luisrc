@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510" role="img" aria-labelledby="t d">
+<title id="t">Subtracting in eight bits</title><desc id="d">Subtracting one from zero in eight bits gives 11111111. Adding one loses the ninth bit. Widening before addition reveals 256 instead of zero.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#546d88"/></marker></defs>
+<rect width="880" height="510" rx="22" fill="#f6f9fd"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<text x="440" y="37" fill="#04685b" font-size="16" font-weight="700">VDE   /   07    ·    EXPERIMENT</text>
+<text x="440" y="81" fill="#172b46" font-size="30" font-weight="700">Subtracting in eight bits</text>
+<text x="147" y="166" fill="#172b46" font-size="22" font-weight="700">8 bits</text>
+<rect x="280" y="126" width="47" height="55" fill="#ffead8" rx="6"/>
+<text x="303" y="163" fill="#a83c1e" font-size="26" font-weight="700">×</text>
+<rect x="335" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="358" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="390" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="413" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="445" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="468" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="500" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="523" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="555" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="578" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="610" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="633" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="665" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="688" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="720" y="126" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="743" y="163" fill="#16568b" font-size="26" font-weight="700">0</text>
+<text x="489" y="216" fill="#a83c1e" font-size="22" font-weight="700">0 · carry lost</text>
+<text x="147" y="300" fill="#172b46" font-size="22" font-weight="700">9 bits</text>
+<rect x="280" y="260" width="47" height="55" fill="#d8f6ea" rx="6"/>
+<text x="303" y="297" fill="#04685b" font-size="26" font-weight="700">1</text>
+<rect x="335" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="358" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="390" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="413" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="445" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="468" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="500" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="523" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="555" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="578" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="610" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="633" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="665" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="688" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<rect x="720" y="260" width="47" height="55" fill="#e2f1ff" rx="6"/>
+<text x="743" y="297" fill="#16568b" font-size="26" font-weight="700">0</text>
+<text x="489" y="350" fill="#04685b" font-size="22" font-weight="700">256 · carry retained</text>
+<rect x="30" y="427" width="820" height="60" fill="#172b46" rx="14"/>
+<text x="440" y="465" fill="#fff" font-size="21" font-weight="600">255 + 1 · Widen both operands before adding.</text>
+</g></svg>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>VDE en pruebas · Experimentos locales</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: #f6f9fd;
+        --ink: #172b46;
+        --accent: #036656;
+        --note: #e0f6ef;
+        --line: #b3c5d6;
+        --bar: #2364a2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #111e30;
+          --ink: #f2f6ff;
+          --note: #113c39;
+          --accent: #82e8ca;
+          --line: #415774;
+          --bar: #83bdf9;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px/1.35 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 740px;
+        margin: auto;
+        padding: clamp(12px, 3vw, 24px);
+      }
+      small {
+        color: var(--accent);
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      h1 {
+        font-size: clamp(18px, 4vw, 23px);
+        line-height: 1.2;
+        margin: 5px 0 16px;
+      }
+      #controls {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+        gap: 12px;
+      }
+      label,
+      select,
+      input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      select,
+      input,
+      button {
+        accent-color: var(--accent);
+        margin: 4px 0 0;
+        font: inherit;
+        min-height: 32px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 5px;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      button {
+        padding: 7px 12px;
+        color: var(--paper);
+        background: var(--accent);
+      }
+      :focus-visible {
+        outline: 3px solid var(--bar);
+        outline-offset: 3px;
+      }
+      output {
+        display: block;
+        margin-top: 18px;
+      }
+      .row {
+        margin-top: 10px;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        border-radius: 5px;
+        background: var(--line);
+        height: 9px;
+        margin-top: 5px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        background: var(--bar);
+      }
+      .row:nth-child(2) .fill {
+        background: var(--accent);
+      }
+      p {
+        margin: 14px 0 0;
+        background: var(--note);
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 15px;
+      }
+      @media (max-width: 440px) {
+        h1 {
+          margin-bottom: 9px;
+        }
+        #controls {
+          gap: 6px;
+        }
+        output {
+          margin-top: 9px;
+        }
+        p {
+          margin-top: 10px;
+        }
+        select,
+        input {
+          margin-top: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <small id="intro">VDE EN PRUEBAS</small>
+      <h1></h1>
+      <div id="controls"></div>
+      <output aria-live="polite" aria-atomic="true"></output>
+      <noscript
+        >Activa JavaScript para experimentar. · Enable JavaScript to try the
+        controls.</noscript
+      >
+    </main>
+    <script src="experiments.js"></script>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510" role="img" aria-labelledby="t d">
+<title id="t">Dos reservas y una sola unidad</title><desc id="d">Ana y Bruno leen uno. Bruno escribe cero y confirma una reserva. Ana también escribe cero y confirma otra. Hay dos compromisos sobre una unidad.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#546d88"/></marker></defs>
+<rect width="880" height="510" rx="22" fill="#f6f9fd"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<text x="440" y="37" fill="#04685b" font-size="16" font-weight="700">VDE   /   05    ·    EXPERIMENTO</text>
+<text x="440" y="81" fill="#172b46" font-size="30" font-weight="700">Dos reservas y una sola unidad</text>
+<rect x="42" y="124" width="345" height="97" fill="#e2f1ff" rx="14"/>
+<text x="214.5" y="162" fill="#16568b" font-size="23" font-weight="700">Ana lee 1</text>
+<text x="214.5" y="197" fill="#172b46" font-size="20" font-weight="500">Calcula 1 − 1</text>
+<rect x="493" y="124" width="345" height="97" fill="#e2f1ff" rx="14"/>
+<text x="665.5" y="162" fill="#16568b" font-size="23" font-weight="700">Bruno lee 1</text>
+<text x="665.5" y="197" fill="#172b46" font-size="20" font-weight="500">Calcula 1 − 1</text>
+<rect x="493" y="302" width="345" height="97" fill="#ffead8" rx="14"/>
+<text x="665.5" y="340" fill="#a83c1e" font-size="23" font-weight="700">Bruno escribe 0</text>
+<text x="665.5" y="375" fill="#172b46" font-size="20" font-weight="500">Confirma su reserva</text>
+<rect x="42" y="302" width="345" height="97" fill="#ffead8" rx="14"/>
+<text x="214.5" y="340" fill="#a83c1e" font-size="23" font-weight="700">Ana escribe 0</text>
+<text x="214.5" y="375" fill="#172b46" font-size="20" font-weight="500">Confirma otra reserva</text>
+<path d="M398 172H480" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<path d="M665 230V291" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<path d="M482 350H400" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<rect x="30" y="427" width="820" height="60" fill="#172b46" rx="14"/>
+<text x="440" y="465" fill="#fff" font-size="21" font-weight="600">Saldo 0 + reservas 2 ≠ stock inicial 1</text>
+</g></svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510" role="img" aria-labelledby="t d">
+<title id="t">Evaluating a patch independently</title><desc id="d">An agent receives a task and writes a patch. An independent evaluator checks the resulting amounts against a separate table.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#546d88"/></marker></defs>
+<rect width="880" height="510" rx="22" fill="#f6f9fd"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<text x="440" y="37" fill="#04685b" font-size="16" font-weight="700">VDE   /   09    ·    EXPERIMENT</text>
+<text x="440" y="81" fill="#172b46" font-size="30" font-weight="700">Evaluating a patch independently</text>
+<rect x="40" y="120" width="355" height="97" fill="#e2f1ff" rx="14"/>
+<text x="217.5" y="158" fill="#16568b" font-size="23" font-weight="700">Agent</text>
+<text x="217.5" y="193" fill="#172b46" font-size="20" font-weight="500">Reviewed implementation</text>
+<rect x="485" y="120" width="355" height="97" fill="#e2f1ff" rx="14"/>
+<text x="662.5" y="158" fill="#16568b" font-size="23" font-weight="700">Reference</text>
+<text x="662.5" y="193" fill="#172b46" font-size="20" font-weight="500">Ten agreed receipts</text>
+<rect x="40" y="298" width="355" height="97" fill="#d8f6ea" rx="14"/>
+<text x="217.5" y="336" fill="#04685b" font-size="23" font-weight="700">Execution</text>
+<text x="217.5" y="371" fill="#172b46" font-size="20" font-weight="500">Returned amounts</text>
+<rect x="485" y="298" width="355" height="97" fill="#d8f6ea" rx="14"/>
+<text x="662.5" y="336" fill="#04685b" font-size="23" font-weight="700">Evaluation</text>
+<text x="662.5" y="371" fill="#172b46" font-size="20" font-weight="500">Compare each receipt</text>
+<path d="M216 226V287" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<path d="M663 226V287" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<path d="M403 346H475" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<rect x="30" y="427" width="820" height="60" fill="#172b46" rx="14"/>
+<text x="440" y="465" fill="#fff" font-size="21" font-weight="600">A new patch uses the same reference.</text>
+</g></svg>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>VDE · Frontend</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #142f48;
+      background: #f4f8fc;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 680px;
+      margin: auto;
+      padding: clamp(12px, 3vw, 24px);
+    }
+    h1 {
+      font-size: 1.28rem;
+      margin: 6px 0;
+    }
+    p {
+      margin: 0.65em 0;
+    }
+    header,
+    section,
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    header {
+      justify-content: space-between;
+    }
+    strong {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: #09675a;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      max-width: 100%;
+      border: 1px solid #687c95;
+      background: white;
+      border-radius: 8px;
+      padding: 8px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:enabled {
+      color: white;
+      background: #16578b;
+    }
+    button:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+    input[type="text"] {
+      min-width: 0;
+      width: 100%;
+    }
+    input[type="checkbox"] {
+      width: 1.1em;
+      height: 1.1em;
+      vertical-align: middle;
+    }
+    :focus-visible {
+      outline: 3px solid #b54c00;
+      outline-offset: 3px;
+    }
+    #view,
+    output {
+      display: block;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 12px 0;
+      background: white;
+      overflow-wrap: anywhere;
+    }
+    output {
+      background: #d9f4ed;
+      color: #064c43;
+    }
+    label {
+      max-width: 100%;
+    }
+    [hidden] {
+      display: none;
+    }
+    @media (max-width: 420px) {
+      body {
+        line-height: 1.32;
+      }
+      h1 {
+        font-size: 1.125rem;
+      }
+      #view,
+      output {
+        padding: 8px;
+        margin: 8px 0;
+      }
+      p {
+        margin: 6px 0;
+      }
+      button,
+      select {
+        font-size: 0.9375rem;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong>VDE · FRONTEND</strong
+      ><select id="lab"></select>
+    </header>
+    <h1></h1>
+    <label><input id="fixed" type="checkbox" /><span></span></label>
+    <p id="guide"></p>
+    <div id="view"></div>
+    <section id="controls"></section>
+    <output aria-live="polite"></output>
+    <button id="reset" type="button"></button>
+    <noscript>Activa JavaScript · Enable JavaScript</noscript>
+  </main>
+  <script src="frontend.js"></script>
+</html>

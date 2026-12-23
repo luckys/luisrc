@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="510" viewBox="0 0 880 510" role="img" aria-labelledby="t d">
+<title id="t">Two reads of the same resource</title><desc id="d">A returns revision 11 at 700 ms. B returns revision 12 first at 180 ms. Applying both in arrival order rolls the display back to 11.</desc>
+<defs><marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#546d88"/></marker></defs>
+<rect width="880" height="510" rx="22" fill="#f6f9fd"/>
+<g font-family="DejaVu Sans, sans-serif" text-anchor="middle">
+<text x="440" y="37" fill="#04685b" font-size="16" font-weight="700">VDE   /   03    ·    EXPERIMENT</text>
+<text x="440" y="81" fill="#172b46" font-size="30" font-weight="700">Two reads of the same resource</text>
+<text x="72" y="169" fill="#172b46" font-size="25" font-weight="700">A</text>
+<rect x="135" y="150" width="630" height="24" fill="#16568b" rx="12"/>
+<text x="135" y="134" fill="#172b46" font-size="19" font-weight="500">0 ms</text>
+<text x="765" y="207" fill="#172b46" font-size="20" font-weight="500">700 ms</text>
+<text x="610" y="135" fill="#16568b" font-size="21" font-weight="700">Revision 11 · off</text>
+<text x="72" y="304" fill="#172b46" font-size="25" font-weight="700">B</text>
+<rect x="225" y="285" width="72" height="24" fill="#04685b" rx="12"/>
+<text x="225" y="269" fill="#172b46" font-size="19" font-weight="500">100 ms</text>
+<text x="297" y="342" fill="#172b46" font-size="20" font-weight="500">180 ms</text>
+<text x="470" y="270" fill="#04685b" font-size="21" font-weight="700">Revision 12 · on</text>
+<path d="M135 380H812" stroke="#546d88" stroke-width="4" fill="none" marker-end="url(#end)"/>
+<text x="440" y="404" fill="#172b46" font-size="19" font-weight="500">Time since read A started</text>
+<rect x="30" y="427" width="820" height="60" fill="#172b46" rx="14"/>
+<text x="440" y="465" fill="#fff" font-size="21" font-weight="600">B finishes first. A carries older data.</text>
+</g></svg>
