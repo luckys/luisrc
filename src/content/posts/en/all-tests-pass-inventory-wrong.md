@@ -5,8 +5,8 @@ published: 2026-12-23T12:01:00Z
 locale: en
 translationKey: vde-01
 slug: all-tests-pass-inventory-wrong
-draft: true
-status: draft
+draft: false
+status: published
 description: "VDE is an experiment in deciding what to check before accepting a change. We start with an inventory bug that slips past six tests."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"

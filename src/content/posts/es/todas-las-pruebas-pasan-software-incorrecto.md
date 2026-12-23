@@ -5,8 +5,8 @@ published: 2026-12-23T12:01:00Z
 locale: es
 translationKey: vde-01
 slug: todas-las-pruebas-pasan-software-incorrecto
-draft: true
-status: draft
+draft: false
+status: published
 description: "Presento VDE, un experimento para decidir qué comprobar antes de aceptar un cambio. Empezamos con un error de inventario que se les escapa a seis pruebas."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: diseñar software que podamos verificar"
