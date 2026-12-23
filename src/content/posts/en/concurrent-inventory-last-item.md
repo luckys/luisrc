@@ -140,6 +140,6 @@ So far we could query inventory and reservations in the same database. How would
 
 **Testing VDE · 05 of 10**
 
-Previous · [Which actions should a user interface offer? An OpenNebula example](/en/posts/testing-ui-actions-opennebula)
+Previous · [How to verify that an interface shows every permitted action](/en/posts/testing-ui-actions-opennebula)
 
 Next · [The customer has paid, but our application still doesn’t know](/en/posts/payments-retries-lost-response)

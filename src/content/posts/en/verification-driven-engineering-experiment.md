@@ -1,6 +1,6 @@
 ---
 id: VDE-02
-title: "Verification-Driven Engineering: an experiment in deciding what to verify before coding"
+title: "How to decide what to verify before coding"
 published: 2026-12-23T12:02:00Z
 locale: en
 translationKey: vde-02
@@ -129,6 +129,6 @@ Try changing the requirement. The worker may start only when it has two jobs, un
 
 **Testing VDE · 02 of 10**
 
-Previous · [Why I Started Exploring Verification-Driven Engineering](/en/posts/all-tests-pass-inventory-wrong)
+Previous · [From Rattle and AnTT to VDE: Can We Bring Verification into Everyday Development?](/en/posts/all-tests-pass-inventory-wrong)
 
 Next · [How to turn a vague requirement into a verifiable contract](/en/posts/requirements-verifiable-contracts)

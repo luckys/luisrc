@@ -1,16 +1,16 @@
 ---
 id: VDE-04
-title: "Cómo comprobar qué acciones debe mostrar una interfaz con un ejemplo de OpenNebula"
+title: "Cómo verificar que una interfaz muestra todas las acciones permitidas"
 published: 2026-12-23T12:04:00Z
 locale: es
 translationKey: vde-04
 slug: verificar-interfaz-permisos-opennebula
 draft: true
 status: draft
-description: "Una pantalla vacía pasa las pruebas de permisos. Exploramos 48 combinaciones y seguimos una acción de máquina virtual de Sunstone al servidor."
+description: "Una pantalla vacía pasa las pruebas de permisos. Exploramos 48 combinaciones y seguimos una acción de máquina virtual desde la interfaz hasta el servidor."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: diseñar software que podamos verificar"
-tags: [vde, ingenieria-de-software, frontend, opennebula, javascript]
+tags: [vde, ingenieria-de-software, frontend, javascript]
 ---
 
 Una máquina virtual está esperando a que el planificador elija dónde ejecutarla. Antes de que arranque, necesitas retenerla para revisar la configuración. Abres el menú de acciones y la opción ha desaparecido.
@@ -19,16 +19,12 @@ La prueba del componente recorre todos los botones que hay en pantalla y comprue
 
 Hay dos preguntas que me interesa separar al revisar esa interfaz. ¿Puede el usuario ver una acción que no debería aparecer? ¿Puede dejar de ver una que necesita para trabajar? Es fácil escribir una buena prueba para la primera y olvidarse de la segunda.
 
-Para esta entrega del experimento **VDE** he tomado como referencia el código público de OpenNebula 7.4. Vamos a seguir una acción desde la interfaz hasta el servidor y a construir un ejemplo reducido que puedas ejecutar sin instalar una nube. El menú vacío es un defecto que introduciremos en el ejemplo para probar nuestro criterio.
-
+En este experimento de **VDE** seguiremos una acción desde la interfaz hasta un servidor simulado. Introduciremos un menú vacío en el ejemplo para comprobar si nuestras pruebas detectan el defecto. El sistema y sus reglas son didácticos.
 ## Qué necesita saber la pantalla para ofrecer una acción
 
 Una **máquina virtual** (VM) es un ordenador definido por software que utiliza recursos de una máquina física. Al solicitar una VM en una nube, el sistema tiene que decidir en qué equipo ejecutarla y preparar los recursos necesarios. Durante esa espera podemos querer evitar que se inicie.
 
-En el [ciclo de vida de una VM en OpenNebula](https://docs.opennebula.io/7.4/product/operation_references/configuration_references/vm_states/) nos interesan dos estados. En `PENDING` la máquina está pendiente de planificación. En `HOLD` se mantiene retenida. La acción `hold` permite retenerla y `release` permite que vuelva a ser candidata a planificación. Liberarla todavía deja trabajo pendiente antes de poder conectarnos a ella.
-
-Sunstone es la interfaz web desde la que el usuario gestiona, entre otras cosas, esas máquinas. En el árbol de FireEdge encontramos parte del código que prepara las acciones de la vista. Para entender una decisión concreta conviene seguir los datos en lugar de empezar por el botón.
-
+En nuestro ejemplo una VM en `PENDING` espera planificación y una en `HOLD` permanece retenida. La acción `hold` la retiene y `release` vuelve a hacerla candidata a planificación. La interfaz necesita decidir qué acciones ofrecer a partir del estado conocido.
 1. ¿Qué máquinas están seleccionadas y qué estado conocemos de cada una?
 2. ¿Tiene sentido esa operación para ese estado y ese hipervisor, el software que gestiona las máquinas virtuales?
 3. ¿Está habilitada en la vista y debe ofrecerse a ese usuario?
@@ -38,17 +34,11 @@ Sunstone es la interfaz web desde la que el usuario gestiona, entre otras cosas,
 
 La distinción entre las dos últimas preguntas importa incluso si el programa funciona perfectamente. Mientras tienes abierto el menú, otra persona puede retener la máquina. En el momento del clic, estarás pidiendo retener una VM que ya está retenida.
 
-## Leer el código desde una acción concreta
+## Seguir una acción desde la pantalla hasta el servidor
 
-Para que puedas seguir el recorrido aunque el proyecto evolucione, los enlaces apuntan a la revisión `a6bd64d` del repositorio de OpenNebula.
+Mostrar el botón correcto y construir una petición con el identificador de la máquina seleccionada son responsabilidades distintas. Una prueba puede acertar con el texto del botón y pasar por alto que la petición modifica otra VM.
 
-Comenzaría por las [definiciones de las acciones](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/resources/VirtualMachine/Actions/definitions.js#L326). Localiza `hold` y `release`. Una cosa es decidir qué acción debe aparecer y otra construir la petición con el identificador de la máquina seleccionada. Un test puede acertar con el texto del botón y pasar por alto que el usuario va a modificar otra VM.
-
-Después abriría [`isVmAvailableAction`](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/models/VirtualMachine/general.js#L393). La función admite una máquina o una colección y utiliza `every` para evaluar la selección. Consulta las [tablas de estados por hipervisor](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/constants/vm.js#L712). Si la VM está en `ACTIVE`, también puede importar `LCM_STATE`, que detalla la fase del ciclo de vida.
-
-Hay dos listas vacías con significados diferentes en este recorrido. Una lista de estados permitidos de longitud cero recibe un tratamiento explícito en el selector. Una selección vacía de máquinas afecta a la semántica de `every`. Para saber si la segunda situación puede producir una acción visible habría que revisar también al llamador. Leer esa línea aislada sería insuficiente para atribuir un fallo a Sunstone.
-
-En el servidor, [`DispatchManager::hold` y `DispatchManager::release`](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/dm/DispatchManagerActions.cc#L506) vuelven a considerar el estado. Al liberar la máquina se recalculan requisitos automáticos. Incluso la ruta de error merece atención, porque puede actualizarse el objeto. Si escribiéramos una prueba que exigiese que cualquier error dejase todos los campos intactos, podríamos estar imponiendo una regla que el sistema nunca prometió.
+El servidor debe comprobar de nuevo los permisos y el estado actual. Si otra sesión cambió la máquina, puede rechazar una acción que era válida cuando se abrió el menú. También conviene acordar qué cambios de estado son posibles al producirse un error antes de exigir que todos los campos permanezcan intactos.
 
 ## La comprobación que acepta una pantalla vacía
 
@@ -121,7 +111,7 @@ Empezaría por una prueba de integración que controle el orden de dos lecturas.
 
 Después observaría la pantalla mediante el nombre accesible de la acción y activaría el control con teclado. Comprobaría qué identificador se envía. Por último, provocaría un cambio de estado en el servidor entre la lectura y el clic. La respuesta debería permitir al usuario entender qué ha ocurrido y recuperar una vista coherente. La autorización del servidor requiere sus propias pruebas, incluso cuando la acción está oculta.
 
-El laboratorio local sólo cubre el selector reducido. Estas pruebas de integración quedan como propuesta para un entorno de desarrollo de OpenNebula.
+El laboratorio local sólo cubre el selector reducido. Estas pruebas de integración quedan como propuesta para una aplicación real.
 
 Te dejo una ampliación que no requiere ese entorno. Permite seleccionar dos VM y decide qué hacer cuando una esté pendiente y la otra retenida. ¿Prefieres ocultar la operación, deshabilitarla con una explicación o permitir que se aplique a una parte de la selección? Escribe primero qué verá el usuario y cuántas peticiones podrá generar. Después prueba también la selección vacía. Acabas de encontrar dos decisiones de producto que un recorrido con `every` no puede tomar por ti.
 

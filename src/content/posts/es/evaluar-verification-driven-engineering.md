@@ -131,4 +131,4 @@ Si compartes el ejemplo, incluye el requisito, el fallo mínimo, cómo reproduci
 
 Anterior · [La IA escribe el código y también las pruebas. ¿Quién verifica el resultado?](/posts/ia-escribe-codigo-y-pruebas)
 
-Volver al inicio · [Por qué nace Verification-Driven Engineering y qué quiero averiguar](/posts/todas-las-pruebas-pasan-software-incorrecto)
+Volver al inicio · [De Rattle y AnTT a VDE: ¿podemos incorporar la verificación al desarrollo diario?](/posts/todas-las-pruebas-pasan-software-incorrecto)

@@ -1,6 +1,6 @@
 ---
 id: VDE-08
-title: "When do yesterday’s test results stop being useful?"
+title: "When should we rerun a test after a change?"
 published: 2026-12-23T12:08:00Z
 locale: en
 translationKey: vde-08

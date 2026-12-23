@@ -131,4 +131,4 @@ If you share an example, include the requirement, minimal failure, reproduction 
 
 Previous · [AI writes the code and the tests. Who checks the result?](/en/posts/ai-writes-code-and-tests)
 
-Back to the beginning · [Why I Started Exploring Verification-Driven Engineering](/en/posts/all-tests-pass-inventory-wrong)
+Back to the beginning · [From Rattle and AnTT to VDE: Can We Bring Verification into Everyday Development?](/en/posts/all-tests-pass-inventory-wrong)

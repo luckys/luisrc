@@ -61,13 +61,13 @@
   },
   "vde-01": {
     "es": {
-      "src": "/assets/audio/es-9100a29287dff38f88497167bcc51414c57c2381cd77f8f4a0db681c122fec5e.mp3",
-      "fingerprint": "9100a29287dff38f88497167bcc51414c57c2381cd77f8f4a0db681c122fec5e",
+      "src": "/assets/audio/es-c17bf0ff20f98b925943a53152954c378272f2341a8d09414edf32e92c4f2eec.mp3",
+      "fingerprint": "c17bf0ff20f98b925943a53152954c378272f2341a8d09414edf32e92c4f2eec",
       "voice": "es-ES-AlvaroNeural"
     },
     "en": {
-      "src": "/assets/audio/en-6323e2d18bcec96319659caf81d8c566754dd5f1e62cf5b3891566158189b67a.mp3",
-      "fingerprint": "6323e2d18bcec96319659caf81d8c566754dd5f1e62cf5b3891566158189b67a",
+      "src": "/assets/audio/en-a57eecc0212c8021f5b7cd3fd069ba6e4da6618e5fad6fa03ae16093b7a354c2.mp3",
+      "fingerprint": "a57eecc0212c8021f5b7cd3fd069ba6e4da6618e5fad6fa03ae16093b7a354c2",
       "voice": "en-US-AndrewNeural"
     }
   }

@@ -155,4 +155,4 @@ En una operación tan pequeña, la deducción en papel probablemente sea suficie
 
 Anterior · [El cliente ha pagado, pero nuestra aplicación no lo sabe](/posts/pagos-reintentos-respuesta-perdida)
 
-Siguiente · [¿Cuándo dejan de servir las pruebas que ejecutamos ayer?](/posts/integracion-continua-vigencia-pruebas)
+Siguiente · [¿Cuándo debemos volver a ejecutar una prueba después de un cambio?](/posts/integracion-continua-vigencia-pruebas)

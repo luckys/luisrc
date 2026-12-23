@@ -1,43 +1,77 @@
 ---
 id: VDE-01
-title: "Why I Started Exploring Verification-Driven Engineering"
+title: "From Rattle and AnTT to VDE: Can We Bring Verification into Everyday Development?"
 published: 2026-12-23T12:01:00Z
 locale: en
 translationKey: vde-01
 slug: all-tests-pass-inventory-wrong
 draft: false
 status: published
-description: "How a question about reviewing an AI agent’s work led to a software engineering experiment inspired by Rattle and AnTT."
+description: "Reading about Rattle and AnTT made me wonder how mathematical verification might fit into everyday work with DDD, TDD and AI agents. That’s how VDE began."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"
 tags: [vde, software-engineering, testing, mutation-testing, sqlite, software-quality]
 ---
 
-In my first set of notes, this idea had a much longer name. I called it *Verification-Driven Agentic Engineering*. I was trying to solve a specific problem. If I ask an AI agent to implement a feature, write the tests and fix any bugs it finds, what work do I still need to do before I can trust the result?
+Reading about [Rattle](https://github.com/anthropics/rattle) and [AnTT](https://github.com/anthropics/rattle/blob/main/antt/README.md) raised the question that eventually led to this series. Could I use the same mathematical techniques to prove that a function written in TypeScript does what it promises?
 
-Take a routine request like preventing duplicate charges in an online store. The agent could disable the payment button after the first click and write a test that double-clicks it and checks that only one request goes out. I’d accept that test in a review of the button. I’d hesitate to use it to promise a customer we’d only charge them once.
+I had the functions I write every day in mind. Suppose tomorrow’s task is to fix how an online store calculates a discount. Where do I start? What would I need to prove, and where would that fit into my usual TDD cycle?
 
-Imagine the payment provider accepts the charge and the reply gets lost on the way back. The customer reloads the page and tries again. What does our application know about the first attempt now?
+There’s an [example in the AnTT documentation](https://github.com/anthropics/rattle/blob/main/antt/README.md#example) that captures what got me thinking. It’s a function that adds up numbers. The last few lines establish that 7, 8 and 9 add up to 24. That looks a lot like a test I might write. What caught my eye was a few lines further up.
 
-That example illustrates why I dropped *Agentic* from the name. I could write the code and the test myself and make exactly the same mistake. What started as a question about supervising an agent has become a design question. **What information would my application need to keep so I could find out what happened after a failure?**
+The numbers belong to an unordered collection. If I swap the 7 and the 8, I still have the same collection. So how do I establish that my function will give me the same answer regardless of the order in which it encounters the numbers?
 
-## What I took from Rattle and AnTT
+I could add a test with the 8 first. I could even try all six arrangements of those three numbers. In AnTT, the person defining the function has to justify the swap for **any two natural numbers, whatever else is in the collection**.
 
-I found a way to think through those questions while studying [Rattle](https://github.com/anthropics/rattle), an experimental systems language, and [AnTT](https://github.com/anthropics/rattle/blob/main/antt/README.md), the proof assistant used to express its contracts and check proofs.
+Call the two numbers `x` and `y`, and let `s` be the sum of the rest. We need to show that `x + (y + s) = y + (x + s)`. Group the first two numbers together, swap them, then move the parentheses back. The argument works whether there are three numbers left or three million.
 
-There’s an example in the Rattle introduction that I like for its simplicity. A function reads an element from a vector and requires the index to be in bounds. If we give it a three-element vector and ask for the second element, there’s little to discuss. Things get interesting when another part of the program supplies the index.
+What interested me was that writing the proof was part of defining the function. Rattle is an experimental systems language that uses AnTT, a proof assistant, to express [what a function requires and what it guarantees in return](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md#contracts). From the code and that contract, the compiler generates statements that need to be proved. They’re called *proof obligations*. Some are handled automatically. For the rest, you supply proofs that AnTT checks.
 
-The function can take the validity of the index for granted because **each caller has to establish it**. As soon as I put that condition in the function’s contract, I’ve created work elsewhere in the program. In formal verification, a claim that remains to be proved is called a *proof obligation*. Rattle’s compiler generates these obligations from the program and its contracts. Some are discharged automatically. The rest need proofs.
+That’s where **Verification-Driven Engineering (VDE)** began. It’s an experimental proposal for making design and delivery decisions based on verifiable obligations. An obligation describes something that should remain true, the error that would refute it, and the evidence we’ll accept for a specific scope. It can apply to a function, a service, or an AI-assisted change.
 
-I went back to the payment example. Suppose the payment service can recognize a retry as long as it receives the same identifier as the first time. Who makes sure that identifier survives a page reload? If each click generates a new one, the service can follow its contract to the letter and still charge twice.
+In VDE I use “obligation” in this practical sense, which can include tests and other checks. A formal proof obligation, like those generated by Rattle, requires a proof within a logical system.
 
-That’s the habit I wanted to bring to the projects where I work with JavaScript, TypeScript, Python or Rust. When a piece of software takes something for granted, I want to follow that assumption back to the place where someone takes responsibility for making it true. Sometimes I discover that I still have to design that part.
+I want to find out how much of that reasoning I can bring to my JavaScript, TypeScript, Python and Rust projects, how it fits with DDD and TDD, and what changes when I hand part of the work to an AI agent.
 
-There’s a considerable gap between the two kinds of work. In the labs in this series I’ll run tests, inject failures and, in one case, prove properties of a small model. Each result has a different scope. Even a sound proof can apply to a specification we misunderstood, as [Rattle’s trust model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains.
+## Should the total change if I add the same items to my cart in a different order?
 
-## Three problems that look alike when every test passes
+Imagine a bookstore offering 50% off the second book. I add a €20 book to my cart, then a €10 book. I pay €25. If I add them in reverse order and the discount applies to whichever book went into the cart second, I pay €20.
 
-I can think of at least three reasons I’d approve the button change and still worry about duplicate charges. Each would send me off to do a different kind of work.
+Before I’ve written a single test, I have a question for whoever came up with the offer. Does “the second book” mean the one I added second or the cheaper of the two?
+
+This is where I’d keep using domain-driven design (DDD). If the store discounts the cheaper book, the order in which I added them is a detail of the interface. If the store rewards me for adding a second book, we might need to remember that order even if I sign out and come back tomorrow.
+
+Suppose we agree that the cheaper book gets the discount. With [test-driven development (TDD)](https://martinfowler.com/bliki/TestDrivenDevelopment.html), I’d start by writing the example where I add the €10 book first and the €20 book second. If the store charges me €20 instead of €25, I have a failing test. I’d fix the calculation until the test passed, then refactor with that example in place.
+
+The AnTT example suggests another test I can automate. I generate pairs of books at different prices. For each pair, I calculate the total, swap the books and calculate it again. If the amounts differ, I’ve found a bug. Could I drop the €25 test now?
+
+If I accidentally delete the discount tomorrow, the store will charge me €30 both ways. **The property still holds.** Even if I could prove it mathematically for every possible price, I’d still have no idea whether anyone got the discount.
+
+That’s why I’d keep both checks. The example pins down what the customer should pay for a particular purchase. The property lets me look for other purchases where order affects the price.
+
+Here’s how far the analogy with AnTT goes. I borrowed the idea of asking what should stay the same when I swap two items. Running the tests only tells me what happened with the pairs of books I generated. Even if I proved the property for every pair, I’d still be relying on my understanding of the offer. [Rattle’s trust model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) also leaves it to the person reviewing the contract to check that it captures what was intended.
+
+## What I’d ask an AI agent to do before it implements the change
+
+In my first notes I called the experiment *Verification-Driven Agentic Engineering*. I was particularly interested in what happens when the same agent can interpret “second book,” implement the discount and write all the tests. If it takes that to mean the second book added, it could give me a solution entirely consistent with its interpretation.
+
+Here’s how I’d try starting a coding session with an agent.
+
+> The offer takes half off the cheaper book. If I add a €10 book and then a €20 book, I should pay €25. Before touching the store’s code, find a wrong way to calculate the discount that passes that test. Write another test that exposes the bug and run both against your faulty version.
+
+Always discounting the first book would pass the €25 test. Reverse the order and it would charge me €20. I can review that failure, decide whether the test protects the rule we agreed on and ask the agent to fix the calculation while keeping both tests. If finishing the task requires changing what “second book” means, I want to take that back to the store.
+
+I eventually dropped *Agentic* from the name because I can make exactly the same mistake working on my own. What I want to find out with VDE is whether asking these questions early enough changes any of my design decisions. For now, it’s an experiment.
+
+## What happens when the function depends on another system?
+
+Let’s stay with the same purchase. The store gets the €25 total right and now wants me to prevent duplicate charges. I disable the payment button after the first click and write a test that double-clicks it and checks that only one request goes out.
+
+Imagine the payment provider accepts the charge but the reply gets lost. The customer reloads the page and tries again. The provider recognizes retries as long as it gets the same identifier as the first time. Who makes sure that identifier survives a page reload?
+
+If each click generates a new one, the provider can follow its contract to the letter and still charge twice. Now I need to trace an assumption back to the part of my application responsible for making it true.
+
+Reviewing the button change leaves me with three concerns. Each would send me off to do a different kind of work.
 
 **We might still disagree about the requirement.** Two purchases of the same product for the same amount a minute apart could be a retry or two legitimate orders. What distinguishes one purchase from another? If the store and I disagree, I could spend days perfecting a test that protects the wrong rule.
 
@@ -45,19 +79,19 @@ I can think of at least three reasons I’d approve the button change and still 
 
 **The test may have stopped representing the system.** Say that yesterday customers could only retry from the payment page. Today a background worker also recovers pending orders. The double-click test remains useful. What’s changed is the conclusion I can draw from it about all the ways we charge customers.
 
-In the first case, I’d talk to someone who knows the business. In the second, I’d arrange to lose the reply and query the charges independently. In the third, I’d review how the new worker identifies the attempts it recovers. If I write “needs more tests” in all three reviews, I’ve left the hardest part of the decision to the next engineer.
+If I write “needs more tests” in all three reviews, I’ve left the hardest part of the decision to the next engineer.
 
 ## What came before VDE
 
 While putting these notes together, I found a precedent even for the name. Fabrice Kordon and Yann Thierry-Mieg used *Verification Driven Engineering* in [their work on verifying behavioral models in UML](https://www.lip6.fr/fabrice.kordon/pdf/2010-frommonterey08.pdf). They wanted to catch defects in the models used to build the system. When a mistaken decision propagates from a model into both code and tests, it’s easy for the two to agree.
 
-We already have tools for parts of this problem in everyday development. [Design by Contract](https://www.eiffel.org/doc/eiffel/ET-_Design_by_Contract_%28tm%29%2C_Assertions_and_Exceptions) helps divide responsibilities between an operation and its caller. With [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html), I can write the lost-reply example first and let the difficulty of testing it influence the design. I might discover early that I need a way to look up a payment attempt by its identifier.
+If you’ve used [Design by Contract](https://www.eiffel.org/doc/eiffel/ET-_Design_by_Contract_%28tm%29%2C_Assertions_and_Exceptions), that division of responsibilities between the provider and the store will look familiar. And the idea of calculating the price twice and comparing the results has its own history in [metamorphic testing](https://doi.org/10.1145/3143561).
 
 [Mutation testing](https://stryker-mutator.io/docs/) lets me turn the question around. If I deliberately introduce a bug, does any test notice? And the [test oracle problem](https://web.eecs.umich.edu/~weimerw/2021-481F/readings/testoracles.pdf) makes me ask where the expected answer comes from. If the same calculation produces the charge and the amount the test expects, a mistake in that calculation can change both at once.
 
 ## What I want to try in this series
 
-I’m using **Verification-Driven Engineering (VDE)** as the working name for an experiment. I want to see whether it’s worth bringing these practices together around a specific decision before writing code. For payments, I’d bring something like this to the team.
+What would I do differently tomorrow if I wanted to try this with my team? For payments, I’d start by agreeing on how we’ll tell a safe retry from one that could cost the customer an extra €25. I’d put this in the ticket itself.
 
 > If the provider accepts a charge and we lose the reply, recovering that attempt should still leave us with a single accepted charge. We’ll drop the reply after the test provider records the charge. Then we’ll repeat the operation and inspect the provider’s records. To check that the experiment can catch the bug, we’ll repeat it with a version that generates a fresh identifier on retry.
 
@@ -94,7 +128,7 @@ When you run the lab, the seventh test passes on the original and fails on the v
 
 If all I have after ten articles is a longer explanation for the same tests I’d have written anyway, I’ll have a hard time defending the time spent. I want to find out which changes benefit from this approach because it reveals a missing decision earlier, rules out a faulty solution or saves us a check that tells us little.
 
-In the next articles we’ll go from a function that batches jobs to a screen receiving replies out of order, virtual machine actions in OpenNebula and retries in an online store. We’ll also come back to AI agents and the question that started these notes. At the end I’ll suggest a way to compare the cost and results with how a team already works.
+In the next articles we’ll go from a function that batches jobs to a screen receiving replies out of order, virtual machine actions and retries in an online store. We’ll also see what happens when an agent can edit both the code and the tests we use to evaluate it. At the end I’ll suggest a way to compare the cost and results with how a team already works.
 
 The next problem we’ll run into is that sometimes even testing every input leaves us guessing. Give a worker instructions to pick up at most three jobs and see what happens when it picks up none.
 

@@ -140,6 +140,6 @@ Hasta aquí hemos podido consultar el inventario y las reservas dentro de la mis
 
 **VDE en pruebas · 05 de 10**
 
-Anterior · [Cómo comprobar qué acciones debe mostrar una interfaz con un ejemplo de OpenNebula](/posts/verificar-interfaz-permisos-opennebula)
+Anterior · [Cómo verificar que una interfaz muestra todas las acciones permitidas](/posts/verificar-interfaz-permisos-opennebula)
 
 Siguiente · [El cliente ha pagado, pero nuestra aplicación no lo sabe](/posts/pagos-reintentos-respuesta-perdida)

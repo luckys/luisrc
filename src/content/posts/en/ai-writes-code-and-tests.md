@@ -140,6 +140,6 @@ To challenge the evaluator, write a third function that charges full price excep
 
 **Testing VDE · 09 of 10**
 
-Previous · [When do yesterday’s test results stop being useful?](/en/posts/continuous-integration-test-evidence)
+Previous · [When should we rerun a test after a change?](/en/posts/continuous-integration-test-evidence)
 
 Next · [How to try Verification-Driven Engineering and decide whether it’s worth the effort](/en/posts/evaluating-verification-driven-engineering)

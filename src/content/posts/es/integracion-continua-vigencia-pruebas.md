@@ -1,6 +1,6 @@
 ---
 id: VDE-08
-title: "¿Cuándo dejan de servir las pruebas que ejecutamos ayer?"
+title: "¿Cuándo debemos volver a ejecutar una prueba después de un cambio?"
 published: 2026-12-23T12:08:00Z
 locale: es
 translationKey: vde-08

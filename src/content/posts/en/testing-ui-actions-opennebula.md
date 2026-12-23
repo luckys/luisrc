@@ -1,16 +1,16 @@
 ---
 id: VDE-04
-title: "Which actions should a user interface offer? An OpenNebula example"
+title: "How to verify that an interface shows every permitted action"
 published: 2026-12-23T12:04:00Z
 locale: en
 translationKey: vde-04
 slug: testing-ui-actions-opennebula
 draft: true
 status: draft
-description: "An empty menu passes a permission test. Explore 48 cases and trace a virtual machine action from Sunstone to the server."
+description: "An empty menu passes a permission test. Explore 48 cases and trace a virtual machine action from the interface to the server."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"
-tags: [vde, software-engineering, frontend, opennebula, javascript]
+tags: [vde, software-engineering, frontend, javascript]
 ---
 
 A virtual machine is waiting for the scheduler to choose where to run it. Before it starts, you need to put it on hold to review the configuration. You open the actions menu and the option has disappeared.
@@ -19,16 +19,12 @@ The component test loops over every button on screen and verifies that you’re 
 
 I want to separate two questions in this review. Can the user see an action that shouldn’t appear? Can an action they need be missing? It’s easy to write a good test for the first question and overlook the second.
 
-For this **VDE** experiment I used the public OpenNebula 7.4 source as a reference. We’ll trace an action from the interface to the server and build a small example you can run without installing a cloud. We’ll deliberately introduce the empty menu into our example to test our criterion.
-
+In this **VDE** experiment we’ll follow an action from the interface to a simulated server. We’ll deliberately introduce an empty menu to see whether our checks catch it. The system and its rules are illustrative.
 ## What the screen needs to know before offering an action
 
 A **virtual machine** (VM) is a software-defined computer using resources from a physical machine. When we request a VM in a cloud, the system must choose a host and prepare the resources. We might want to keep it from starting while it waits.
 
-Two states in [OpenNebula’s VM lifecycle](https://docs.opennebula.io/7.4/product/operation_references/configuration_references/vm_states/) matter here. A machine in `PENDING` awaits scheduling. A machine in `HOLD` is being held back. The `hold` action puts it on hold and `release` makes it eligible for scheduling again. Once released, it still has work to do before we can connect to it.
-
-Sunstone is the web interface users work with to manage those machines, among other resources. The FireEdge source tree contains code that prepares the view’s actions. To understand a decision I’d follow the data from selection to execution.
-
+In our example, a VM in `PENDING` awaits scheduling and one in `HOLD` is held back. The `hold` action holds it and `release` makes it eligible for scheduling again. The interface must choose which actions to offer using the state it knows.
 1. Which machines are selected and what do we know about their states?
 2. Does the operation make sense for that state and hypervisor, the software managing the VMs?
 3. Is it enabled in this view and should this user see it?
@@ -38,17 +34,11 @@ Sunstone is the web interface users work with to manage those machines, among ot
 
 The last two questions matter even if everything works perfectly. Someone else may put the machine on hold while your menu is open. By the time you click, you’re asking to hold a machine that’s already on hold.
 
-## Following one action through the source
+## Following an action from the interface to the server
 
-The links point to OpenNebula revision `a6bd64d` so you can retrace the path as the project evolves.
+Showing the correct button and building a request with the selected machine’s ID are separate responsibilities. A test can check the label and still miss a request that modifies the wrong VM.
 
-Start with the [action definitions](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/resources/VirtualMachine/Actions/definitions.js#L326) and find `hold` and `release`. Deciding which action to display and constructing a request with the selected machine’s ID are separate steps. A test might verify the button text and miss that the user is about to modify a different VM.
-
-Next open [`isVmAvailableAction`](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/models/VirtualMachine/general.js#L393). It takes a machine or a collection and uses `every` to evaluate the selection. It consults [state tables by hypervisor](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/fireedge/src/modules/constants/vm.js#L712). For a machine in `ACTIVE`, `LCM_STATE` may also matter because it describes the lifecycle phase in more detail.
-
-Two empty lists have different meanings here. The selector explicitly handles an allowed-state list of length zero. An empty selection of machines affects how `every` behaves. To determine whether the latter can result in a visible action, we’d have to inspect the caller too. That line alone doesn’t establish a Sunstone bug.
-
-On the server, [`DispatchManager::hold` and `DispatchManager::release`](https://github.com/OpenNebula/one/blob/a6bd64d67792c353cc5f51ec808226f507775863/src/dm/DispatchManagerActions.cc#L506) consider the state again. Releasing the machine recalculates automatic requirements. Even the error path deserves attention because it may update the object. A test demanding that every field remain untouched after any error could impose a rule the system never promised.
+The server must check permissions and current state again. Another session may have changed the machine since the menu opened. Agree on which state changes are possible on an error path before asserting that every field must remain untouched.
 
 ## The check that accepts an empty screen
 
@@ -121,7 +111,7 @@ I’d start with an integration test that controls the completion order of two r
 
 Then I’d locate the action by its accessible name and activate it with the keyboard. I’d check which ID gets sent. Finally I’d change server state between the read and the click. The reply should help the user understand what happened and regain a consistent view. Server authorization needs its own tests even when the UI hides the action.
 
-The local lab covers a reduced selector and a simulated component. Testing the full path would require an OpenNebula development environment.
+The local lab covers a reduced selector and a simulated component. Testing the full path would require an integration environment for a real application.
 
 Try extending the example to two selected VMs, one pending and one on hold. Would you hide the operation, disable it with an explanation, or apply it to part of the selection? Write down what the user will see and how many requests they can generate. Then try an empty selection. You’ve found two product decisions that `every` can’t make for you.
 

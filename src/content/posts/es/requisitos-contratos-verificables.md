@@ -166,6 +166,6 @@ Como ejercicio, añade la secuencia `2, off → 4, off → 3, on` con un acumula
 
 **VDE en pruebas · 03 de 10**
 
-Anterior · [Verification-Driven Engineering: un experimento para decidir qué verificar antes de programar](/posts/verification-driven-engineering)
+Anterior · [Cómo decidir qué verificar antes de programar](/posts/verification-driven-engineering)
 
-Siguiente · [Cómo comprobar qué acciones debe mostrar una interfaz con un ejemplo de OpenNebula](/posts/verificar-interfaz-permisos-opennebula)
+Siguiente · [Cómo verificar que una interfaz muestra todas las acciones permitidas](/posts/verificar-interfaz-permisos-opennebula)

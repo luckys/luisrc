@@ -140,6 +140,6 @@ Para poner a prueba el evaluador, escribe una tercera función que cobre siempre
 
 **VDE en pruebas · 09 de 10**
 
-Anterior · [¿Cuándo dejan de servir las pruebas que ejecutamos ayer?](/posts/integracion-continua-vigencia-pruebas)
+Anterior · [¿Cuándo debemos volver a ejecutar una prueba después de un cambio?](/posts/integracion-continua-vigencia-pruebas)
 
 Siguiente · [Cómo probar Verification-Driven Engineering en un equipo y decidir si merece la pena](/posts/evaluar-verification-driven-engineering)

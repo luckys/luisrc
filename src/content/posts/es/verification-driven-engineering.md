@@ -1,6 +1,6 @@
 ---
 id: VDE-02
-title: "Verification-Driven Engineering: un experimento para decidir qué verificar antes de programar"
+title: "Cómo decidir qué verificar antes de programar"
 published: 2026-12-23T12:02:00Z
 locale: es
 translationKey: vde-02
@@ -131,6 +131,6 @@ Para terminar, modifica el requisito. El trabajador puede empezar sólo cuando r
 
 **VDE en pruebas · 02 de 10**
 
-Anterior · [Por qué nace Verification-Driven Engineering y qué quiero averiguar](/posts/todas-las-pruebas-pasan-software-incorrecto)
+Anterior · [De Rattle y AnTT a VDE: ¿podemos incorporar la verificación al desarrollo diario?](/posts/todas-las-pruebas-pasan-software-incorrecto)
 
 Siguiente · [Cómo convertir un requisito ambiguo en un contrato verificable](/posts/requisitos-contratos-verificables)

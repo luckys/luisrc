@@ -166,6 +166,6 @@ Add the sequence `2, off → 4, off → 3, on` using an accumulator that feeds e
 
 **Testing VDE · 03 of 10**
 
-Previous · [Verification-Driven Engineering: an experiment in deciding what to verify before coding](/en/posts/verification-driven-engineering-experiment)
+Previous · [How to decide what to verify before coding](/en/posts/verification-driven-engineering-experiment)
 
-Next · [Which actions should a user interface offer? An OpenNebula example](/en/posts/testing-ui-actions-opennebula)
+Next · [How to verify that an interface shows every permitted action](/en/posts/testing-ui-actions-opennebula)

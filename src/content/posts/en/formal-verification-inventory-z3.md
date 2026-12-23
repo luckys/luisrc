@@ -155,4 +155,4 @@ For an operation this small, a paper derivation may suffice for many teams. I fi
 
 Previous · [The customer has paid, but our application still doesn’t know](/en/posts/payments-retries-lost-response)
 
-Next · [When do yesterday’s test results stop being useful?](/en/posts/continuous-integration-test-evidence)
+Next · [When should we rerun a test after a change?](/en/posts/continuous-integration-test-evidence)
