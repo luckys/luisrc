@@ -19,11 +19,7 @@ La lista vacía cumple las dos condiciones. Si el proceso repite esa decisión c
 
 Al preparar el [ejemplo del inventario](/posts/todas-las-pruebas-pasan-software-incorrecto) me preguntaba qué entrada faltaba en las pruebas. Aquí podemos probar todos los tamaños de cola que queramos y seguir dando por buena la respuesta. Esta vez lo que falta está en la propia descripción de lo que esperamos.
 
-A la idea que estoy explorando le he dado un nombre provisional, **Verification-Driven Engineering**, o ingeniería guiada por verificación. Voy a utilizar **VDE** para referirme a ella durante la serie. Es un experimento personal. Todavía estoy averiguando si resulta útil en un equipo y en qué cambios acaba generando más trabajo del que ahorra.
-
-## La pregunta que me llevó de Rattle a una cola de trabajos
-
-La idea surgió al estudiar [Rattle y AnTT](https://github.com/anthropics/rattle). Me interesaba especialmente qué ocurre cuando una función se apoya en una condición que alguien tiene que garantizar.
+## Quién se hace responsable de cada condición
 
 Imagina una función que accede a una posición de un array. Podría exigir que el índice sea válido. Esa condición previa, o **precondición**, facilita razonar sobre el cuerpo de la función. A cambio, en cada lugar desde el que se llama hay que establecer que la posición existe. Si la colección puede cambiar entre la comprobación y el acceso, también necesitamos explicar qué lo impide.
 
@@ -135,6 +131,6 @@ Para terminar, modifica el requisito. El trabajador puede empezar sólo cuando r
 
 **VDE en pruebas · 02 de 10**
 
-Anterior · [Introducción a Verification-Driven Engineering: ¿qué nos convence de que un cambio funciona?](/posts/todas-las-pruebas-pasan-software-incorrecto)
+Anterior · [Por qué nace Verification-Driven Engineering y qué quiero averiguar](/posts/todas-las-pruebas-pasan-software-incorrecto)
 
 Siguiente · [Cómo convertir un requisito ambiguo en un contrato verificable](/posts/requisitos-contratos-verificables)

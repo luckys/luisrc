@@ -1,54 +1,75 @@
 ---
 id: VDE-01
-title: "Introducing Verification-Driven Engineering: What Convinces Us That a Change Works?"
+title: "Why I Started Exploring Verification-Driven Engineering"
 published: 2026-12-23T12:01:00Z
 locale: en
 translationKey: vde-01
 slug: all-tests-pass-inventory-wrong
 draft: false
 status: published
-description: "VDE is an experiment in deciding what to check before accepting a change. We start with an inventory bug that slips past six tests."
+description: "How a question about reviewing an AI agent’s work led to a software engineering experiment inspired by Rattle and AnTT."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"
 tags: [vde, software-engineering, testing, mutation-testing, sqlite, software-quality]
 ---
 
-Sometimes I get to the end of a code review and hesitate over the Approve button. I understand the change and the tests pass. What I struggle to explain is what kind of mistake could have slipped past every one of those tests.
+In my first set of notes, this idea had a much longer name. I called it *Verification-Driven Agentic Engineering*. I was trying to solve a specific problem. If I ask an AI agent to implement a feature, write the tests and fix any bugs it finds, what work do I still need to do before I can trust the result?
 
-That hesitation is what led me to start this series on **Verification-Driven Engineering (VDE)**. It’s a working name for an experiment. I want to find out how we design software when we start by describing a plausible mistake and figuring out how we’d spot it, before we write the solution.
+Take a routine request like preventing duplicate charges in an online store. The agent could disable the payment button after the first click and write a test that double-clicks it and checks that only one request goes out. I’d accept that test in a review of the button. I’d hesitate to use it to promise a customer we’d only charge them once.
 
-Over ten articles, we’ll try that idea in a few different settings. How can we tell whether a screen shows the latest data when responses arrive out of order? What would we have to observe to know whether a retry charged a customer twice? At the end of the series, we’ll return to a question I’m still working through. When is the extra time we spend verifying a change worth it?
+Imagine the payment provider accepts the charge and the reply gets lost on the way back. The customer reloads the page and tries again. What does our application know about the first attempt now?
 
-To start, I wanted to put my own judgment to the test. I wrote six tests for an inventory reservation. They covered cases like two customers competing for the last item, a lost reply and a database failure. Then I deliberately introduced a bug to see which of the six would catch it.
+That example illustrates why I dropped *Agentic* from the name. I could write the code and the test myself and make exactly the same mistake. What started as a question about supervising an agent has become a design question. **What information would my application need to keep so I could find out what happened after a failure?**
 
-All six passed. Let’s see what I missed.
+## What I took from Rattle and AnTT
 
-## What we expect from a reservation
+I found a way to think through those questions while studying [Rattle](https://github.com/anthropics/rattle), an experimental systems language, and [AnTT](https://github.com/anthropics/rattle/blob/main/antt/README.md), the proof assistant used to express its contracts and check proofs.
 
-Imagine a store that sells notebooks. When someone reserves two, we take them out of available stock and record the reservation. If the browser loses the reply, the customer can repeat the request. The store should remember its original decision.
+There’s an example in the Rattle introduction that I like for its simplicity. A function reads an element from a vector and requires the index to be in bounds. If we give it a three-element vector and ask for the second element, there’s little to discuss. Things get interesting when another part of the program supplies the index.
 
-We’ll use one store, one product for sale, and a key identifying each reservation attempt. There’s a second product we must leave alone. Nobody replenishes stock, cancels orders, or ships parcels during the experiment.
+The function can take the validity of the index for granted because **each caller has to establish it**. As soon as I put that condition in the function’s contract, I’ve created work elsewhere in the program. In formal verification, a claim that remains to be proved is called a *proof obligation*. Rattle’s compiler generates these obligations from the program and its contracts. Some are discharged automatically. The rest need proofs.
 
-That gives us a simple check at the end of each test. The units available plus those in accepted reservations should add up to the initial quantity. We call a relationship that should hold as we move between valid states an **invariant**.
+I went back to the payment example. Suppose the payment service can recognize a retry as long as it receives the same identifier as the first time. Who makes sure that identifier survives a page reload? If each click generates a new one, the service can follow its contract to the letter and still charge twice.
 
-Start with three notebooks and reserve two. We expect one on the shelf and two in the reservation ledger. If the code returns `reserved` while two remain on the shelf, we’ve invented a notebook. Reading the response alone won’t tell us that.
+That’s the habit I wanted to bring to the projects where I work with JavaScript, TypeScript, Python or Rust. When a piece of software takes something for granted, I want to follow that assumption back to the place where someone takes responsibility for making it true. Sometimes I discover that I still have to design that part.
 
-## A bug in a single argument
+There’s a considerable gap between the two kinds of work. In the labs in this series I’ll run tests, inject failures and, in one case, prove properties of a small model. Each result has a different scope. Even a sound proof can apply to a specification we misunderstood, as [Rattle’s trust model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) explains.
 
-In `inventory.py` an operation tries to remove the requested quantity. Here’s the relevant part.
+## Three problems that look alike when every test passes
 
-```python
-changed = db.execute(
-    "UPDATE stock SET units = units - ? WHERE sku = 1 AND units >= ?",
-    (quantity, quantity),
-).rowcount
-```
+I can think of at least three reasons I’d approve the button change and still worry about duplicate charges. Each would send me off to do a different kind of work.
 
-The first placeholder tells us how much to subtract. The second tells us how much must be available **before** the subtraction for the order to qualify. For a request for two, both arguments equal two, although they serve different purposes.
+**We might still disagree about the requirement.** Two purchases of the same product for the same amount a minute apart could be a retry or two legitimate orders. What distinguishes one purchase from another? If the store and I disagree, I could spend days perfecting a test that protects the wrong rule.
 
-If the update changes the row, we record an accepted reservation. Otherwise we record insufficient stock. We assume the product exists and the quantity has been validated. A catalog that allows products to disappear would need a policy for that case.
+**We might be looking in the wrong place.** The browser counts requests. The store counts orders. The provider records charges. To find out how much the customer paid, I need to compare the order with the charges the provider accepted. Checking the button again tells me very little.
 
-Now imagine changing the arguments to `(1, quantity)`. The store still rejects orders that exceed available stock. It still subtracts the right amount when two customers compete for the last item. The fault shows up when we accept a reservation for several units.
+**The test may have stopped representing the system.** Say that yesterday customers could only retry from the payment page. Today a background worker also recovers pending orders. The double-click test remains useful. What’s changed is the conclusion I can draw from it about all the ways we charge customers.
+
+In the first case, I’d talk to someone who knows the business. In the second, I’d arrange to lose the reply and query the charges independently. In the third, I’d review how the new worker identifies the attempts it recovers. If I write “needs more tests” in all three reviews, I’ve left the hardest part of the decision to the next engineer.
+
+## What came before VDE
+
+While putting these notes together, I found a precedent even for the name. Fabrice Kordon and Yann Thierry-Mieg used *Verification Driven Engineering* in [their work on verifying behavioral models in UML](https://www.lip6.fr/fabrice.kordon/pdf/2010-frommonterey08.pdf). They wanted to catch defects in the models used to build the system. When a mistaken decision propagates from a model into both code and tests, it’s easy for the two to agree.
+
+We already have tools for parts of this problem in everyday development. [Design by Contract](https://www.eiffel.org/doc/eiffel/ET-_Design_by_Contract_%28tm%29%2C_Assertions_and_Exceptions) helps divide responsibilities between an operation and its caller. With [test-driven development](https://martinfowler.com/bliki/TestDrivenDevelopment.html), I can write the lost-reply example first and let the difficulty of testing it influence the design. I might discover early that I need a way to look up a payment attempt by its identifier.
+
+[Mutation testing](https://stryker-mutator.io/docs/) lets me turn the question around. If I deliberately introduce a bug, does any test notice? And the [test oracle problem](https://web.eecs.umich.edu/~weimerw/2021-481F/readings/testoracles.pdf) makes me ask where the expected answer comes from. If the same calculation produces the charge and the amount the test expects, a mistake in that calculation can change both at once.
+
+## What I want to try in this series
+
+I’m using **Verification-Driven Engineering (VDE)** as the working name for an experiment. I want to see whether it’s worth bringing these practices together around a specific decision before writing code. For payments, I’d bring something like this to the team.
+
+> If the provider accepts a charge and we lose the reply, recovering that attempt should still leave us with a single accepted charge. We’ll drop the reply after the test provider records the charge. Then we’ll repeat the operation and inspect the provider’s records. To check that the experiment can catch the bug, we’ll repeat it with a version that generates a fresh identifier on retry.
+
+The result I’m interested in comes before we even run the test. We now have to decide where to store the identity of the attempt **before submitting the first charge**. If we were counting on getting it only from the reply we just lost, we have some design work to do.
+
+I also want to know when to stop investigating. For a change to the wording on the button, I’d be happy to see it in the affected states. For a change to payment recovery, I’d want to see what happens when the reply goes missing. And if the provider changes its policy for recognizing retries, I’d revisit the decision even if our code hadn’t changed.
+
+## A five-minute experiment
+
+Let’s shrink the problem until we can see it without integrating a payment provider. Imagine a store with three notebooks. When the store accepts a reservation, it should take as many notebooks out of available stock as the customer requested. Which order would reveal that the store always subtracts one?
+
+I prepared two versions of the operation in Python and SQLite. In one I deliberately changed the amount subtracted. Both passed the same six tests, including one where two buyers competed for the last item. Every successful reservation deducted a single notebook. Some requests did ask for two, but they were rejected before reaching the subtraction.
 
 <a href="/assets/visuals/vde/en/all-tests-pass-inventory-wrong.svg"><img src="/assets/visuals/vde/en/all-tests-pass-inventory-wrong.svg" width="880" height="510" loading="lazy" alt="With three in stock, both programs leave two after a request for one. Request two and the original leaves one while the faulty version leaves two." style="max-width:100%;height:auto" /></a>
 
@@ -56,49 +77,7 @@ Try ordering all three notebooks. Then ask for four. Notice when a larger input 
 
 <iframe src="/assets/interactive/vde/index.html?lab=1&amp;lang=en" title="Which order exposes the bug?" loading="lazy" width="100%" height="475" style="border:1px solid #64748b;border-radius:12px;max-width:100%"></iframe>
 
-## Why all six tests agreed
-
-Before adding a test, look at which inputs actually reach the subtraction.
-
-<div class="overflow-x-auto" role="region" aria-label="Table 1 · Which order exposes the bug?" tabindex="0">
-
-| Scenario | What the test checks | Successful debit |
-|---|---|---|
-| Two different customers | Only one gets the last unit | One |
-| Same concurrent request | A single decision is recorded | One |
-| Lost reply | Remember success and reject a changed quantity | One |
-| Rejected request | Remember the rejection | None |
-| Invalid inputs | Reject without writing | None |
-| Failure recording a reservation | Roll back and allow a retry | One on retry |
-
-</div>
-
-Some tests did ask for two notebooks. That could lead us to rule out quantity as the explanation. But in those tests the customer either wanted more than was available or was trying to change a previous reservation. None successfully debited two.
-
-Repeating the race for the last unit a thousand times might reveal another concurrency problem. In every one of those runs the correct and incorrect arguments would still both equal one.
-
-**Code coverage** helps locate instructions that never execute. This instruction runs. We can even observe both an update that affects one row and one that affects none. To distinguish these programs we need the subtraction operands to differ and someone to check the outcome.
-
-## How do we know which answer to expect?
-
-In testing, an **oracle** is a way of deciding whether an observation is correct. It might be a table agreed with the business, another implementation, a mathematical relationship, or a human review. [Barr and colleagues’ survey of the oracle problem](https://web.eecs.umich.edu/~weimerw/2021-481F/readings/testoracles.pdf) explains why generating inputs and judging their outputs are separate problems.
-
-It’s tempting to reuse the function that calculates how much to debit in the test. If it starts returning one every time, the application and its expected result may change together. We save some duplication at the cost of losing a way to catch the defect.
-
-Here I can count the notebooks without consulting the implementation. I added this method to `Inventory` in `inventory.py`.
-
-```python
-def test_partial_multi_unit_debit(self):
-    self.db.execute("UPDATE stock SET units = 3 WHERE sku = 1")
-    self.assertEqual(reserve(self.db, "A", 2), "reserved")
-    self.verify_state(1, 1, initial=3)
-```
-
-The two ones on the last line mean different things. One unit should remain and there should be one request record. `verify_state` also checks the other product, totals accepted quantities, and verifies conservation.
-
-Why three and two when two and two would work? I wanted some stock left. An implementation that always emptied the shelf would get a sellout right too. Three and two distinguish that variant.
-
-## Reproduce the four runs
+Reserving two of the three notebooks should leave one available and two committed. I chose those quantities because they’d also catch a variant that emptied the shelf every time. Had I asked for all three, that other variant would have got the answer right by accident.
 
 The [examples repository](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/verification-driven-engineering) includes the [files and tests for this article](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/en/vde-01/README.md). Run the commands from `packages/verification-driven-engineering/`.
 
@@ -109,33 +88,16 @@ python3 -B mutation.py
 python3 -B inventory.py
 ```
 
-The first program creates two successive copies of the implementation in a temporary directory. It runs each with and without the new test and checks which assertion fails. The second lists the results of all seven tests on the original.
+When you run the lab, the seventh test passes on the original and fails on the version that always subtracts one. The difference shows up in the balance. We expected one and found two. That tells us the test can distinguish this particular defect. To find out whether two buyers can reserve the same item, we’ll need a different experiment.
 
-<div class="overflow-x-auto" role="region" aria-label="Table 2 · Which order exposes the bug?" tabindex="0">
+## What would change my mind
 
-| Program | Original selection | Including a two-unit order |
-|---|---|---|
-| Subtract the requested quantity | 6 of 6 pass | 7 of 7 pass |
-| Always subtract one | 6 of 6 pass | 6 of 7 pass |
+If all I have after ten articles is a longer explanation for the same tests I’d have written anyway, I’ll have a hard time defending the time spent. I want to find out which changes benefit from this approach because it reveals a missing decision earlier, rules out a faulty solution or saves us a check that tells us little.
 
-</div>
+In the next articles we’ll go from a function that batches jobs to a screen receiving replies out of order, virtual machine actions in OpenNebula and retries in an online store. We’ll also come back to AI agents and the question that started these notes. At the end I’ll suggest a way to compare the cost and results with how a team already works.
 
-The discrepancy is in the first product’s balance. The variant leaves two where the test expected one. A broken SQLite import would also fail the run but tell us very little about the test’s ability to detect this error.
-
-This is a small example of [mutation testing](https://stryker-mutator.io/docs/). A mutation is a deliberate change to a program. A test detects the mutant when it distinguishes the variant from the original. A survivor deserves investigation. Sometimes the programs are equivalent for all allowed inputs. Sometimes we’ve missed a useful input.
-
-## What I’d change in the next review
-
-I’d start by asking in the pull request which order would catch a store that always subtracts one. Three lines are enough to illustrate it. Automating hundreds of mutations might make sense later, once we know which faults matter and how long the suite takes.
-
-The new test leaves other questions open. Debiting stock and recording the reservation might work on one connection and fail with two writers. Fulfillment could ship an extra parcel. Allow partial reservations and even the expected result may need revisiting.
-
-Try replacing the subtraction in a copy of `inventory.py` with `units = 0`. Keep just `(quantity,)` for the threshold. Predict the failing test and the balance before running it. If you only get a SQL binding error, you haven’t reached the intended defect yet.
-
-We found this gap after building the reservation. What information would have helped us spot it while designing the operation?
+The next problem we’ll run into is that sometimes even testing every input leaves us guessing. Give a worker instructions to pick up at most three jobs and see what happens when it picks up none.
 
 ---
 
 **Testing VDE · 01 of 10**
-
-Next · [Verification-Driven Engineering: an experiment in deciding what to verify before coding](/en/posts/verification-driven-engineering-experiment)

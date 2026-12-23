@@ -19,11 +19,7 @@ An empty list satisfies both conditions. Repeat the decision every minute and yo
 
 While preparing the [inventory example](/en/posts/all-tests-pass-inventory-wrong), I wondered which input was missing. Here we could test every queue size and still accept the answer. Something is missing from our description of the job.
 
-I’m using **Verification-Driven Engineering**, or **VDE**, as a working name for an idea I’m exploring. This is a personal experiment. I’m still figuring out whether it helps a team and which changes would end up costing more work than it saves.
-
-## The question that took me from Rattle to a job queue
-
-The idea came from studying [Rattle and AnTT](https://github.com/anthropics/rattle). I was particularly interested in what happens when a function relies on a condition someone else must establish.
+## Who is responsible for each condition?
 
 Imagine a function that accesses an array element. It could require a valid index. That **precondition** makes the body easier to reason about. In return, every caller needs to establish that the position exists. If the collection can change between the check and the access, we also need to explain what prevents that.
 
@@ -133,6 +129,6 @@ Try changing the requirement. The worker may start only when it has two jobs, un
 
 **Testing VDE · 02 of 10**
 
-Previous · [Introducing Verification-Driven Engineering: What Convinces Us That a Change Works?](/en/posts/all-tests-pass-inventory-wrong)
+Previous · [Why I Started Exploring Verification-Driven Engineering](/en/posts/all-tests-pass-inventory-wrong)
 
 Next · [How to turn a vague requirement into a verifiable contract](/en/posts/requirements-verifiable-contracts)
