@@ -1,0 +1,27 @@
+{
+  "unconditional": {
+    "statuses": [
+      200,
+      200
+    ],
+    "final": {
+      "label": "Original",
+      "amountMinor": 1500
+    }
+  },
+  "conditional": {
+    "statuses": [
+      200,
+      412,
+      200
+    ],
+    "afterConflict": {
+      "label": "Urgente",
+      "amountMinor": 1000
+    },
+    "final": {
+      "label": "Urgente",
+      "amountMinor": 1500
+    }
+  }
+}

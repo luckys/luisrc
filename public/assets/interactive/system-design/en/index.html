@@ -1,23 +1,105 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>System design capacity calculator</title>
-<style>
-:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#111827;color:#f8fafc;padding:1rem;margin:0}h2{font-size:1.2rem;margin:.2rem 0}label{display:block;font-weight:600;margin:.7rem 0 .2rem}input{font:inherit;width:100%;max-width:14rem;padding:.3rem;box-sizing:border-box}table{width:100%;border-collapse:collapse;text-align:left;margin:1rem 0}th,td{border-bottom:1px solid #64748b;padding:.4rem}button{font:inherit;padding:.45rem .8rem;margin-top:.8rem;border:1px solid #a8bbd4;border-radius:.35rem;background:#25334a;color:white}.note{background:#1e293b;padding:.8rem;border-radius:.5rem}#error{color:#fca5a5}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
-</style></head>
-<body><h2>What traffic reaches the database?</h2>
-<p>Change the assumptions to see how the peak estimate changes.</p>
-<form id="controls">
-<label for="daily">Requests per day (0 to 1 billion)</label><input id="daily" type="number" min="0" max="1000000000" step="1" value="1000000" required>
-<label for="peak">Peak multiplier relative to the average (1 to 100)</label><input id="peak" type="number" min="1" max="100" step="0.1" value="5" required>
-<label for="reads">Reads as a share of requests (%)</label><input id="reads" type="number" min="0" max="100" step="1" value="90" required>
-<label for="hit">Reads served by cache (%)</label><input id="hit" type="number" min="0" max="100" step="1" value="80" required>
-<button type="submit">Calculate</button>
-</form><p id="error" role="alert"></p>
-<section id="output" class="note" aria-live="polite"><table><caption>Estimated requests per second</caption><tbody>
-<tr><th scope="row">Average traffic</th><td id="average"></td></tr>
-<tr><th scope="row">Peak traffic</th><td id="peak-result"></td></tr>
-<tr><th scope="row">Peak reads reaching the database</th><td id="db-reads"></td></tr>
-<tr><th scope="row">Peak writes reaching the database</th><td id="db-writes"></td></tr>
-</tbody></table></section>
-<p>Illustrative model: each cache miss and each write produces one database operation. It excludes retries, TTL, invalidations, multiple queries per request, and failures. It does not predict capacity or latency.</p>
-<script type="module" src="./app.mjs"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Design Capacity Calculator</title>
+  <link rel="stylesheet" href="./workshop.css">
+  <style>
+    .split-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin: 0.65rem 0 0.45rem;
+    }
+    .split-cache { background: var(--cyan); transition: width 0.2s ease; }
+    .split-reads { background: var(--amber); transition: width 0.2s ease; }
+    .split-writes { background: var(--purple); transition: width 0.2s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.8rem; color: var(--text-sec); margin-bottom: 0.7rem; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.3rem; }
+  </style>
+</head>
+<body>
+  <h1>How much traffic reaches the database?</h1>
+  <p>Adjust the assumptions or pick a preset to see how peak load translates into database operations.</p>
+
+  <div class="preset-row" role="group" aria-label="Preset scenarios">
+    <button class="preset-btn" type="button" data-preset="1000000,5,90,80">Guide (1M/day)</button>
+    <button class="preset-btn" type="button" data-preset="1000000,5,90,0">Cold cache (0% hit)</button>
+    <button class="preset-btn" type="button" data-preset="1000000,20,95,85">Viral spike (20×)</button>
+    <button class="preset-btn" type="button" data-preset="2000000,4,50,70">50/50 writes</button>
+  </div>
+
+  <form id="controls" class="panel">
+    <div class="grid-2">
+      <div>
+        <label for="daily">Requests per day (0 to 1B)</label>
+        <input id="daily" type="number" min="0" max="1000000000" step="1" value="1000000" required>
+        <input type="range" data-sync="daily" min="0" max="10000000" step="100000" value="1000000" aria-label="Requests per day slider">
+      </div>
+      <div>
+        <label for="peak">Peak factor (1 to 100×)</label>
+        <input id="peak" type="number" min="1" max="100" step="0.1" value="5" required>
+        <input type="range" data-sync="peak" min="1" max="30" step="0.5" value="5" aria-label="Peak factor slider">
+      </div>
+      <div>
+        <label for="reads">Reads of total (%)</label>
+        <input id="reads" type="number" min="0" max="100" step="1" value="90" required>
+        <input type="range" data-sync="reads" min="0" max="100" step="1" value="90" aria-label="Reads percentage slider">
+      </div>
+      <div>
+        <label for="hit">Reads served by cache (%)</label>
+        <input id="hit" type="number" min="0" max="100" step="1" value="80" required>
+        <input type="range" data-sync="hit" min="0" max="100" step="1" value="80" aria-label="Cache hit percentage slider">
+      </div>
+    </div>
+    <button type="submit" style="margin-top:0.5rem">Calculate</button>
+  </form>
+
+  <p id="error" role="alert"></p>
+
+  <section id="output" class="panel" aria-live="polite">
+    <div class="split-bar" aria-hidden="true">
+      <div id="bar-cache" class="split-cache" style="width:72%"></div>
+      <div id="bar-reads" class="split-reads" style="width:18%"></div>
+      <div id="bar-writes" class="split-writes" style="width:10%"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--cyan)"></i>Cache (absorbed)</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Reads → DB</span>
+      <span><i class="dot" style="background:var(--purple)"></i>Writes → DB</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Total DB ops/s (peak)</span>
+        <span id="db-total" class="kpi-val">16.2 ops/s</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">New logical data (~500 B/row)</span>
+        <span id="storage-day" class="kpi-val">50 MB/day</span>
+      </div>
+    </div>
+
+    <table>
+      <caption>Estimates in requests per second</caption>
+      <tbody>
+        <tr><th scope="row">Average traffic</th><td id="average"></td></tr>
+        <tr><th scope="row">Peak traffic</th><td id="peak-result"></td></tr>
+        <tr><th scope="row">Peak reads reaching the database</th><td id="db-reads"></td></tr>
+        <tr><th scope="row">Peak writes reaching the database</th><td id="db-writes"></td></tr>
+      </tbody>
+    </table>
+
+    <div id="cold-warning" class="alert" hidden>
+      With cache hit ≤ 10%, almost every peak read hits the primary database. After a cold start or mass expiration, this can trigger a cache stampede.
+    </div>
+  </section>
+
+  <p class="muted">Illustrative model: each cache miss and each write produces one database operation. Excludes retries, TTLs, invalidations, indexes, and failures; does not predict latency.</p>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

@@ -3,29 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How messages accumulate</title>
+  <title>How messages accumulate and drain in a queue</title>
   <link rel="stylesheet" href="./workshop.css">
-  <style>svg { width: 100%; max-height: 15rem; display: block; }</style>
+  <style>
+    svg.queue-chart {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #141622;
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+      margin-top: 0.75rem;
+    }
+    .out-pill {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--cyan);
+      margin-left: 0.4rem;
+    }
+  </style>
 </head>
 <body>
   <h1>How messages accumulate</h1>
-  <label for="arrival">Incoming messages per second <output id="arrival-value">150</output></label>
-  <input id="arrival" type="range" min="0" max="300" step="10" value="150">
-  <label for="capacity">Processing capacity per second <output id="capacity-value">100</output></label>
-  <input id="capacity" type="range" min="0" max="300" step="10" value="100">
-  <svg viewBox="0 0 360 170" role="img" aria-labelledby="chart-title">
+  <p>Compare a sustained spike against a 30 s burst followed by recovery to observe queue depth and oldest message age.</p>
+
+  <div class="preset-row" role="group" aria-label="Preset scenarios">
+    <button class="preset-btn" type="button" data-preset="sustained,150,100,60">Guide (150 vs 100)</button>
+    <button class="preset-btn" type="button" data-preset="sustained,90,100,60">Steady (90 vs 100)</button>
+    <button class="preset-btn" type="button" data-preset="burst,200,100,40">Burst & drain (200→40 vs 100)</button>
+  </div>
+
+  <div class="buttons" role="group" aria-label="Simulation mode">
+    <button id="mode-sustained" type="button" aria-pressed="true">Sustained spike (60 s)</button>
+    <button id="mode-burst" type="button" aria-pressed="false">30 s burst + 30 s recovery</button>
+  </div>
+
+  <div class="panel grid-2">
+    <div>
+      <label for="arrival">Incoming rate / sec <output id="arrival-value" class="out-pill">150</output></label>
+      <input id="arrival" type="range" min="0" max="300" step="10" value="150">
+    </div>
+    <div>
+      <label for="capacity">Consumer capacity / sec <output id="capacity-value" class="out-pill">100</output></label>
+      <input id="capacity" type="range" min="0" max="300" step="10" value="100">
+    </div>
+    <div id="post-burst-wrap" hidden>
+      <label for="post-burst">Post-burst rate (30–60 s) <output id="post-burst-value" class="out-pill">60</output></label>
+      <input id="post-burst" type="range" min="0" max="300" step="10" value="60">
+    </div>
+  </div>
+
+  <svg class="queue-chart" viewBox="0 0 640 240" role="img" aria-labelledby="chart-title">
     <title id="chart-title">Pending messages over 60 seconds</title>
-    <path d="M56 20V135H318" fill="none" stroke="#94a3b8"/>
-    <g fill="#e2e8f0" font-size="12">
-      <text x="50" y="24" text-anchor="end">18,000</text>
-      <text x="50" y="81" text-anchor="end">9,000</text>
-      <text x="50" y="138" text-anchor="end">0</text>
-      <text x="56" y="155">0 s</text><text x="300" y="155">60 s</text>
+    <defs>
+      <linearGradient id="area-grad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7dcfff" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#7dcfff" stop-opacity="0.02" />
+      </linearGradient>
+    </defs>
+
+    <!-- Grid lines -->
+    <path d="M72 30 H604 M72 80 H604 M72 130 H604 M72 180 H604" stroke="#282e44" stroke-width="1" />
+    <!-- Alert threshold line (6000 messages) -->
+    <line id="threshold-line" x1="72" y1="130" x2="604" y2="130" stroke="#e0af68" stroke-width="1.2" stroke-dasharray="5 4" />
+    <text x="598" y="124" text-anchor="end" font-size="10.5" fill="#e0af68" font-family="'JetBrains Mono', monospace">6,000 threshold</text>
+
+    <!-- 30s split line (burst mode) -->
+    <line id="split-line" x1="338" y1="24" x2="338" y2="180" stroke="#bb9af7" stroke-width="1.4" stroke-dasharray="4 4" hidden />
+
+    <path id="area" fill="url(#area-grad)" d="" />
+    <path id="line" fill="none" stroke="#7dcfff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="" />
+    <circle id="end-dot" cx="604" cy="180" r="4.5" fill="#7dcfff" />
+
+    <!-- Axes -->
+    <path d="M72 24 V180 H608" fill="none" stroke="#565f89" stroke-width="1.5" />
+    <g fill="#a9b1d6" font-size="11" font-family="'JetBrains Mono', monospace">
+      <text x="64" y="34" text-anchor="end">18,000</text>
+      <text x="64" y="84" text-anchor="end">12,000</text>
+      <text x="64" y="134" text-anchor="end">6,000</text>
+      <text x="64" y="184" text-anchor="end">0</text>
+      <text x="72" y="202">0 s</text>
+      <text x="338" y="202" text-anchor="middle">30 s</text>
+      <text x="604" y="202" text-anchor="end">60 s</text>
     </g>
-    <path id="line" fill="none" stroke="#67e8f9" stroke-width="4"/>
   </svg>
-  <p id="result" class="detail" role="status"></p>
-  <p>The queue starts empty. This model assumes constant rates and unlimited capacity for 60 seconds. Real queues have limits and traffic fluctuates.</p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <span class="kpi-label">Depth at 60 s</span>
+      <span id="kpi-depth" class="kpi-val">3,000 msg</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Peak net rate</span>
+      <span id="kpi-rate" class="kpi-val">+50 msg/s</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Oldest message age</span>
+      <span id="kpi-age" class="kpi-val">30 s</span>
+    </div>
+  </div>
+
+  <p id="result" class="detail" role="status" aria-live="polite"></p>
+  <p class="muted">Queue starts empty. The model assumes piecewise constant rates and unbounded capacity over 60 s. Real queues have memory or disk bounds.</p>
   <script type="module" src="./queue.mjs"></script>
 </body>
 </html>

@@ -67,7 +67,7 @@ El laboratorio solo permite actualizar pedidos existentes y devuelve 404 si falt
 
 Repetir el mismo PUT conserva el mismo estado. Pero la idempotencia no evita que otro usuario escriba entre ambos intentos. Sin control de concurrencia, podríamos sobrescribir una edición ajena.
 
-**ETag** e **If-Match** permiten diseñar actualizaciones condicionales, con una respuesta como `412 Precondition Failed` cuando la versión ya no coincide. No los implementamos aquí: no hay que confundir semántica del método con prevención de lost updates.
+**ETag** e **If-Match** permiten diseñar actualizaciones condicionales, con una respuesta como `412 Precondition Failed` cuando la versión ya no coincide. No los implementamos en este servidor: la [siguiente demostración de If-Match](/posts/http-put-if-match-actualizaciones-perdidas) reproduce esa pérdida en un laboratorio separado. La semántica del método no sustituye al control de concurrencia.
 
 ## PATCH necesita definir el documento parcial
 

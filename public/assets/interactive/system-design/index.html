@@ -1,23 +1,105 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calculadora de capacidad para System Design</title>
-<style>
-:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#111827;color:#f8fafc;padding:1rem;margin:0}h2{font-size:1.2rem;margin:.2rem 0}label{display:block;font-weight:600;margin:.7rem 0 .2rem}input{font:inherit;width:100%;max-width:14rem;padding:.3rem;box-sizing:border-box}table{width:100%;border-collapse:collapse;text-align:left;margin:1rem 0}th,td{border-bottom:1px solid #64748b;padding:.4rem}button{font:inherit;padding:.45rem .8rem;margin-top:.8rem;border:1px solid #a8bbd4;border-radius:.35rem;background:#25334a;color:white}.note{background:#1e293b;padding:.8rem;border-radius:.5rem}#error{color:#fca5a5}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
-</style></head>
-<body><h2>¿Qué tráfico llega a la base de datos?</h2>
-<p>Cambia las hipótesis para observar cómo varía una estimación de pico.</p>
-<form id="controls">
-<label for="daily">Peticiones al día (0 a 1.000 millones)</label><input id="daily" type="number" min="0" max="1000000000" step="1" value="1000000" required>
-<label for="peak">Factor de pico respecto a la media (1 a 100)</label><input id="peak" type="number" min="1" max="100" step="0.1" value="5" required>
-<label for="reads">Lecturas sobre el total (%)</label><input id="reads" type="number" min="0" max="100" step="1" value="90" required>
-<label for="hit">Lecturas resueltas en caché (%)</label><input id="hit" type="number" min="0" max="100" step="1" value="80" required>
-<button type="submit">Calcular</button>
-</form><p id="error" role="alert"></p>
-<section id="output" class="note" aria-live="polite"><table><caption>Estimaciones en peticiones por segundo</caption><tbody>
-<tr><th scope="row">Tráfico medio</th><td id="average"></td></tr>
-<tr><th scope="row">Tráfico en pico</th><td id="peak-result"></td></tr>
-<tr><th scope="row">Lecturas que llegan a la base de datos en pico</th><td id="db-reads"></td></tr>
-<tr><th scope="row">Escrituras que llegan a la base de datos en pico</th><td id="db-writes"></td></tr>
-</tbody></table></section>
-<p>Modelo ilustrativo: cada lectura no resuelta en caché y cada escritura generan una operación en la base de datos. No incluye reintentos, TTL, invalidaciones, varias consultas por petición ni fallos; no predice capacidad ni latencia.</p>
-<script type="module" src="./app.mjs"></script></body></html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora de capacidad para System Design</title>
+  <link rel="stylesheet" href="./workshop.css">
+  <style>
+    .split-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      margin: 0.65rem 0 0.45rem;
+    }
+    .split-cache { background: var(--cyan); transition: width 0.2s ease; }
+    .split-reads { background: var(--amber); transition: width 0.2s ease; }
+    .split-writes { background: var(--purple); transition: width 0.2s ease; }
+    .legend { display: flex; flex-wrap: wrap; gap: 0.85rem; font-size: 0.8rem; color: var(--text-sec); margin-bottom: 0.7rem; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.3rem; }
+  </style>
+</head>
+<body>
+  <h1>¿Qué tráfico llega a la base de datos?</h1>
+  <p>Cambia las hipótesis o usa un escenario para observar cómo varía el pico sobre la base de datos.</p>
+
+  <div class="preset-row" role="group" aria-label="Escenarios predefinidos">
+    <button class="preset-btn" type="button" data-preset="1000000,5,90,80">Guía (1M/día)</button>
+    <button class="preset-btn" type="button" data-preset="1000000,5,90,0">Caché fría (0% hit)</button>
+    <button class="preset-btn" type="button" data-preset="1000000,20,95,85">Pico viral (20×)</button>
+    <button class="preset-btn" type="button" data-preset="2000000,4,50,70">Escrituras 50/50</button>
+  </div>
+
+  <form id="controls" class="panel">
+    <div class="grid-2">
+      <div>
+        <label for="daily">Peticiones al día (0 a 1.000 M)</label>
+        <input id="daily" type="number" min="0" max="1000000000" step="1" value="1000000" required>
+        <input type="range" data-sync="daily" min="0" max="10000000" step="100000" value="1000000" aria-label="Deslizador de peticiones al día">
+      </div>
+      <div>
+        <label for="peak">Factor de pico (1 a 100×)</label>
+        <input id="peak" type="number" min="1" max="100" step="0.1" value="5" required>
+        <input type="range" data-sync="peak" min="1" max="30" step="0.5" value="5" aria-label="Deslizador de factor de pico">
+      </div>
+      <div>
+        <label for="reads">Lecturas sobre el total (%)</label>
+        <input id="reads" type="number" min="0" max="100" step="1" value="90" required>
+        <input type="range" data-sync="reads" min="0" max="100" step="1" value="90" aria-label="Deslizador de porcentaje de lecturas">
+      </div>
+      <div>
+        <label for="hit">Lecturas resueltas en caché (%)</label>
+        <input id="hit" type="number" min="0" max="100" step="1" value="80" required>
+        <input type="range" data-sync="hit" min="0" max="100" step="1" value="80" aria-label="Deslizador de aciertos en caché">
+      </div>
+    </div>
+    <button type="submit" style="margin-top:0.5rem">Calcular</button>
+  </form>
+
+  <p id="error" role="alert"></p>
+
+  <section id="output" class="panel" aria-live="polite">
+    <div class="split-bar" aria-hidden="true">
+      <div id="bar-cache" class="split-cache" style="width:72%"></div>
+      <div id="bar-reads" class="split-reads" style="width:18%"></div>
+      <div id="bar-writes" class="split-writes" style="width:10%"></div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--cyan)"></i>Caché (absorbidas)</span>
+      <span><i class="dot" style="background:var(--amber)"></i>Lecturas → DB</span>
+      <span><i class="dot" style="background:var(--purple)"></i>Escrituras → DB</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Ops/s totales en DB (pico)</span>
+        <span id="db-total" class="kpi-val">16,2 ops/s</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Dato lógico nuevo (~500 B/reg.)</span>
+        <span id="storage-day" class="kpi-val">50 MB/día</span>
+      </div>
+    </div>
+
+    <table>
+      <caption>Estimaciones en peticiones por segundo</caption>
+      <tbody>
+        <tr><th scope="row">Tráfico medio</th><td id="average"></td></tr>
+        <tr><th scope="row">Tráfico en pico</th><td id="peak-result"></td></tr>
+        <tr><th scope="row">Lecturas que llegan a la base de datos en pico</th><td id="db-reads"></td></tr>
+        <tr><th scope="row">Escrituras que llegan a la base de datos en pico</th><td id="db-writes"></td></tr>
+      </tbody>
+    </table>
+
+    <div id="cold-warning" class="alert" hidden>
+      Con acierto de caché ≤ 10 %, casi todas las lecturas en pico llegan al primario. Si ocurre tras un reinicio o caducidad masiva, puede provocar una avalancha (cache stampede).
+    </div>
+  </section>
+
+  <p class="muted">Modelo ilustrativo: cada lectura no resuelta en caché y cada escritura generan una operación en la base de datos. No incluye reintentos, TTL, invalidaciones, índices ni fallos; no predice latencia.</p>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

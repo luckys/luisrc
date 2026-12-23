@@ -3,52 +3,99 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The basic path of a short link</title>
+  <title>The simple path of a short link</title>
   <link rel="stylesheet" href="./workshop.css">
   <link rel="stylesheet" href="./simple-path.css">
 </head>
 <body>
   <h1>From browser to database</h1>
-  <div class="buttons" aria-label="Operation">
+  <p>Switch between creating and opening a link to see each hop and when state is committed.</p>
+
+  <div class="buttons" role="group" aria-label="Operation">
     <button id="create" type="button" aria-pressed="true">Create link</button>
     <button id="open" type="button" aria-pressed="false">Open link</button>
   </div>
-  <svg viewBox="0 0 420 146" role="img" aria-labelledby="diagram-title">
-    <title id="diagram-title">Browser, API, and database connected in that order</title>
+
+  <svg class="bp-canvas" viewBox="0 0 640 176" role="img" aria-labelledby="diagram-title">
+    <title id="diagram-title">Browser, API, and database connected in sequence</title>
     <defs>
-      <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-        <path d="M0 0L10 5 0 10Z" fill="#28714a"/>
+      <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
       </marker>
     </defs>
-    <path class="wire" d="M107 67H159 M261 67H313"/>
-    <path id="signal" d="M107 67H159" marker-end="url(#tip)"/>
-    <circle id="packet" cx="110" cy="67" r="4"/>
-    <g class="node" data-node="0" transform="translate(5 29)">
-      <rect width="102" height="76" rx="12"/>
-      <path d="M36 15H66V34H36Z M36 21H66"/>
-      <text x="51" y="58">Browser</text>
+
+    <path class="wire" d="M168 96H246 M394 96H472" />
+    <path id="signal" d="M168 96H246" marker-end="url(#tip)" />
+    <circle id="packet" cx="170" cy="96" r="5" />
+
+    <g id="wire-pill">
+      <rect id="wire-pill-bg" x="155" y="42" width="104" height="22" rx="6" />
+      <text id="wire-pill-text" x="207" y="57">POST /links</text>
     </g>
-    <g class="node" data-node="1" transform="translate(159 29)">
-      <rect width="102" height="76" rx="12"/>
-      <path d="M38 18H64V25H38Z M38 29H64V36H38Z"/>
-      <text x="51" y="58">API</text>
+
+    <g class="node" data-node="0" transform="translate(20 48)">
+      <rect width="148" height="96" rx="12" />
+      <g transform="translate(60 16)">
+        <rect x="0" y="0" width="28" height="20" rx="4" />
+        <line x1="0" y1="6" x2="28" y2="6" stroke="#7aa2f7" stroke-width="1.6" />
+      </g>
+      <text x="74" y="60">Browser</text>
+      <text class="node-sub" x="74" y="78">HTTP client</text>
     </g>
-    <g class="node" data-node="2" transform="translate(313 29)">
-      <rect width="102" height="76" rx="12"/>
-      <ellipse cx="51" cy="19" rx="14" ry="5"/>
-      <path d="M37 19V33C37 40 65 40 65 33V19 M37 26C37 33 65 33 65 26"/>
-      <text x="51" y="58">Database</text>
+
+    <g class="node" data-node="1" transform="translate(246 48)">
+      <rect width="148" height="96" rx="12" />
+      <g transform="translate(61 14)">
+        <rect x="0" y="0" width="26" height="9" rx="2.5" />
+        <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      </g>
+      <text x="74" y="60">API</text>
+      <text class="node-sub" x="74" y="78">validates / routes</text>
+    </g>
+
+    <g class="node" data-node="2" transform="translate(472 48)">
+      <rect width="148" height="96" rx="12" />
+      <g transform="translate(62 14)">
+        <ellipse cx="12" cy="5" rx="11" ry="4" />
+        <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      </g>
+      <text x="74" y="60">Database</text>
+      <text class="node-sub" x="74" y="78">UNIQUE(code)</text>
     </g>
   </svg>
-  <div class="detail" role="status">
+
+  <div class="detail" role="status" aria-live="polite">
     <small id="position">Step 1 of 4</small>
     <p><strong id="message">POST /links</strong></p>
-    <p id="explanation">The browser sends the destination URL to the API.</p>
+    <p id="explanation">The browser sends https://example.org/guide as the destination.</p>
   </div>
+
   <div class="buttons">
     <button id="previous" type="button">Previous</button>
     <button id="next" type="button">Next</button>
+    <button id="play" type="button">Play</button>
+    <button id="reset" type="button">Reset</button>
+    <div id="step-pills" class="stepper" role="group" aria-label="Steps"></div>
   </div>
+
+  <div class="live-grid">
+    <section class="panel" aria-label="Current exchange">
+      <span class="muted">Message / query</span>
+      <pre id="payload" class="code-snippet">POST /links {"destination":"https://example.org/guide"}</pre>
+    </section>
+    <section class="panel" aria-label="Database links table state">
+      <table>
+        <caption><code>links</code> table (source of truth)</caption>
+        <thead>
+          <tr><th scope="col">code</th><th scope="col">destination</th></tr>
+        </thead>
+        <tbody id="db-rows">
+          <tr><td colspan="2" class="muted">No committed rows yet</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
   <script type="module" src="./simple-path.mjs"></script>
 </body>
 </html>

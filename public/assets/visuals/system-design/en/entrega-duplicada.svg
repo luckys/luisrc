@@ -1,1 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="494" viewBox="0 0 620 494" role="img" aria-labelledby="title"><title id="title">An event can arrive twice</title><rect width="620" height="494" rx="18" fill="#0f172a"/><g fill="#f1f5f9" font-family="system-ui,sans-serif"><text x="22" y="41" font-size="24" font-weight="700">An event can arrive twice</text><text x="22" y="68" font-size="15" fill="#cbd5e1">The consumption acknowledgment is lost after commit</text><rect x="22" y="98" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="120" fill="#67e8f9" font-size="12" font-weight="700">DELIVERY</text><text x="40" y="142" font-size="18" font-weight="700">Queue → Worker</text><text x="40" y="163" font-size="15" fill="#cbd5e1">The message contains event ID V1.</text><rect x="22" y="197" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="219" fill="#67e8f9" font-size="12" font-weight="700">TRANSACTION</text><text x="40" y="241" font-size="18" font-weight="700">Worker → Database</text><text x="40" y="262" font-size="15" fill="#cbd5e1">Record V1 and increment the counter together.</text><rect x="22" y="296" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="318" fill="#67e8f9" font-size="12" font-weight="700">REDELIVERY</text><text x="40" y="340" font-size="18" font-weight="700">Queue → Worker</text><text x="40" y="361" font-size="15" fill="#cbd5e1">The queue redelivers V1.</text><rect x="22" y="395" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="417" fill="#67e8f9" font-size="12" font-weight="700">DEDUPLICATION</text><text x="40" y="439" font-size="18" font-weight="700">Worker → Database</text><text x="40" y="460" font-size="15" fill="#cbd5e1">V1 already exists. Do not increment again.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="500" viewBox="0 0 920 500" role="img" aria-labelledby="title desc">
+  <title id="title">Duplicate delivery and idempotent worker deduplication</title>
+  <desc id="desc">Sequence across Queue, Worker, and Database: the worker commits counter + 1 and event_id V1 in one transaction, the ACK is lost, Queue redelivers V1, and UNIQUE(event_id) prevents double counting.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="918.5" height="498.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="918" height="498" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">An event can arrive twice (at-least-once)</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Committing the counter and processed ID in the same transaction prevents double counting</text>
+  
+    
+        <line x1="150" y1="134" x2="150" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="68" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#bb9af7" stroke-width="1.6" />
+        <text x="150" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Event queue</text>
+        
+      
+        <line x1="460" y1="134" x2="460" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="378" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#bb9af7" stroke-width="1.6" />
+        <text x="460" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Worker</text>
+        
+      
+        <line x1="770" y1="134" x2="770" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="688" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#e0af68" stroke-width="1.6" />
+        <text x="770" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Database</text>
+        <text x="770" y="125" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#e0af68">UNIQUE(event_id)</text>
+      
+
+    
+    <path d="M156 174 H452" fill="none" stroke="#bb9af7" stroke-width="2.2"  marker-end="url(#arr-purple)" />
+    
+    <rect x="183.5" y="149" width="243" height="22" rx="7" fill="#2a2140" stroke="#bb9af7" stroke-width="1.2" />
+    <text x="305" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">1. Delivery #1 · event_id = V1</text>
+  
+  
+
+    <!-- Atomic TX box -->
+    <rect x="444" y="194" width="342" height="60" rx="9" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.3" />
+    <text x="615" y="214" text-anchor="middle" font-size="12" font-weight="700" fill="#9ece6a">2. Atomic TX: INSERT V1 + counter = 1</text>
+    <text x="615" y="236" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#e6ecff">COMMIT ✓</text>
+
+    <!-- Lost ACK -->
+    <path d="M454 288 H310" fill="none" stroke="#f7768e" stroke-width="2.2" stroke-dasharray="5 4" />
+    <path d="M298 279 L316 297 M316 279 L298 297" stroke="#f7768e" stroke-width="3" stroke-linecap="round" />
+    
+    <rect x="282" y="263" width="146" height="22" rx="7" fill="#351d28" stroke="#f7768e" stroke-width="1.2" />
+    <text x="355" y="278" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#f7768e">3. Lost ACK for V1</text>
+  
+
+    
+    <path d="M156 338 H452" fill="none" stroke="#e0af68" stroke-width="2.2"  marker-end="url(#arr-amber)" />
+    
+    <rect x="176" y="313" width="258" height="22" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="305" y="328" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">4. Redelivery #2 · event_id = V1</text>
+  
+  
+    
+    <path d="M466 382 H762" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="493.5" y="357" width="243" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="615" y="372" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">5. INSERT V1 → UNIQUE conflict</text>
+  
+  
+    
+    <path d="M764 418 H468" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="482" y="393" width="266" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="615" y="408" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#e6ecff">6. Already seen · counter stays 1</text>
+  
+  
+    
+    <path d="M454 444 H158" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="254" y="419" width="102" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="305" y="434" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">7. ACK V1 ✓</text>
+  
+  
+
+    <text x="32" y="482" font-size="13" fill="#7882a8">
+      Updating the counter and recording the event ID in separate transactions risks losing or duplicating the increment.
+    </text>
+  
+  </g>
+</svg>

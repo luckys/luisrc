@@ -1,1 +1,121 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title desc"><title id="title">Sharding</title><desc id="desc">Distintas claves viven en particiones distintas</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#28714a"/></marker><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dadbd1"/></pattern></defs><rect width="720" height="300" rx="18" fill="#fffefa"/><rect width="720" height="300" rx="18" fill="url(#dots)"/><g fill="#202c26" font-family="system-ui,sans-serif" text-anchor="middle"><text x="360" y="42" font-size="25" font-weight="700">Sharding</text><text x="360" y="70" font-size="15">Distintas claves viven en particiones distintas</text><rect x="30" y="115" width="295" height="105" rx="12" fill="#d5eddb" stroke="#587260"/><text x="177" y="155" font-size="20" font-weight="700">Distribuidor</text><text x="177" y="188" font-size="14">Elige la partición por clave</text><rect x="395" y="115" width="295" height="105" rx="12" fill="#d5eddb" stroke="#587260"/><text x="542" y="155" font-size="20" font-weight="700">Particiones</text><text x="542" y="188" font-size="14">A–M → partición 1 · N–Z → partición 2</text><path d="M333 168H385" fill="none" stroke="#28714a" stroke-width="3" marker-end="url(#arrow)"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" role="img" aria-labelledby="title desc">
+  <title id="title">Sharding por clave con riesgo de hot key</title>
+  <desc id="desc">La API envía consultas a un router que aplica hash(code) % 3 para repartir claves entre Shard 1, Shard 2 y Shard 3, donde Shard 3 sufre sobrecarga por un enlace viral.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="898.5" height="388.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="898" height="388" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">Sharding: particionar datos entre nodos</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Reparte volumen y escrituras, pero complica rebalanceo y claves virales</text>
+  
+
+    <!-- API -->
+    <rect x="32" y="156" width="132" height="84" rx="12" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+    
+    <g transform="translate(85 171)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="26" height="9" rx="2.5" />
+      <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      <circle cx="5" cy="4.5" r="1.2" fill="#7aa2f7" />
+      <circle cx="5" cy="17.5" r="1.2" fill="#7aa2f7" />
+      <line x1="12" y1="4.5" x2="21" y2="4.5" />
+      <line x1="12" y1="17.5" x2="21" y2="17.5" />
+    </g>
+  
+    <text x="98" y="214" text-anchor="middle" font-size="14.5" font-weight="700" fill="#e6ecff">API</text>
+    <text x="98" y="231" text-anchor="middle" font-size="11.5" fill="#a9b1d6">envía clave</text>
+
+    <!-- Router -->
+    <rect x="220" y="144" width="194" height="108" rx="12" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.8" />
+    <text x="317" y="176" text-anchor="middle" font-size="15" font-weight="700" fill="#e6ecff">Router / Proxy</text>
+    
+    <rect x="249" y="194" width="136" height="24" rx="7" fill="#1e2233" stroke="#7dcfff" stroke-width="1.2" />
+    <text x="317" y="210" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#7dcfff">hash(code) % 3</text>
+  
+    <text x="317" y="236" text-anchor="middle" font-size="11.5" fill="#a9b1d6">elige partición</text>
+
+    <path d="M164 198 H212" fill="none" stroke="#7aa2f7" stroke-width="2.2" marker-end="url(#arr-blue)" />
+
+    <!-- Branching arrows -->
+    <path d="M414 172 H486 V126 H542" fill="none" stroke="#7dcfff" stroke-width="2" marker-end="url(#arr-cyan)" />
+    <path d="M414 198 H542" fill="none" stroke="#7dcfff" stroke-width="2" marker-end="url(#arr-cyan)" />
+    <path d="M414 224 H486 V282 H542" fill="none" stroke="#f7768e" stroke-width="2.4" marker-end="url(#arr-red)" />
+
+    <!-- Shard 1 -->
+    <rect x="550" y="92" width="318" height="68" rx="11" fill="#1e2233" stroke="#e0af68" stroke-width="1.5" />
+    
+    <g transform="translate(568 114)" fill="none" stroke="#e0af68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="11" ry="4" />
+      <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      <path d="M1 12c0 2.2 4.9 4 11 4s11-1.8 11-4" />
+    </g>
+  
+    <text x="610" y="121" font-size="14" font-weight="700" fill="#e6ecff">Shard 1 · (a–h)</text>
+    <rect x="610" y="133" width="160" height="8" rx="4" fill="#24283b" />
+    <rect x="610" y="133" width="58" height="8" rx="4" fill="#7dcfff" />
+    <text x="846" y="131" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">34%</text>
+
+    <!-- Shard 2 -->
+    <rect x="550" y="172" width="318" height="68" rx="11" fill="#1e2233" stroke="#e0af68" stroke-width="1.5" />
+    
+    <g transform="translate(568 194)" fill="none" stroke="#e0af68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="11" ry="4" />
+      <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      <path d="M1 12c0 2.2 4.9 4 11 4s11-1.8 11-4" />
+    </g>
+  
+    <text x="610" y="201" font-size="14" font-weight="700" fill="#e6ecff">Shard 2 · (i–p)</text>
+    <rect x="610" y="213" width="160" height="8" rx="4" fill="#24283b" />
+    <rect x="610" y="213" width="66" height="8" rx="4" fill="#7dcfff" />
+    <text x="846" y="211" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">38%</text>
+
+    <!-- Shard 3 (hot key) -->
+    <rect x="550" y="252" width="318" height="72" rx="11" fill="#351d28" stroke="#f7768e" stroke-width="1.7" />
+    
+    <g transform="translate(568 276)" fill="none" stroke="#f7768e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="11" ry="4" />
+      <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      <path d="M1 12c0 2.2 4.9 4 11 4s11-1.8 11-4" />
+    </g>
+  
+    <text x="610" y="280" font-size="14" font-weight="700" fill="#e6ecff">Shard 3 · (q–z)</text>
+    <rect x="610" y="292" width="160" height="8" rx="4" fill="#24283b" />
+    <rect x="610" y="292" width="148" height="8" rx="4" fill="#f7768e" />
+    
+    <rect x="788" y="275" width="72" height="22" rx="7" fill="#1e2233" stroke="#f7768e" stroke-width="1.2" />
+    <text x="824" y="290" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="600" fill="#f7768e">HOT KEY</text>
+  
+
+    <text x="32" y="362" font-size="13" fill="#7882a8">
+      El sharding responde a un límite medido; consultas entre particiones y claves virales requieren diseño extra.
+    </text>
+  
+  </g>
+</svg>

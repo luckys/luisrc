@@ -1,1 +1,130 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="494" viewBox="0 0 620 494" role="img" aria-labelledby="title"><title id="title">The link exists on the primary</title><rect width="620" height="494" rx="18" fill="#0f172a"/><g fill="#f1f5f9" font-family="system-ui,sans-serif"><text x="22" y="41" font-size="24" font-weight="700">The link exists on the primary</text><text x="22" y="68" font-size="15" fill="#cbd5e1">An immediate read may arrive before replication</text><rect x="22" y="98" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="120" fill="#67e8f9" font-size="12" font-weight="700">WRITE</text><text x="40" y="142" font-size="18" font-weight="700">API → Primary</text><text x="40" y="163" font-size="15" fill="#cbd5e1">COMMIT of link sol7.</text><rect x="22" y="197" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="219" fill="#67e8f9" font-size="12" font-weight="700">READ</text><text x="40" y="241" font-size="18" font-weight="700">API → Replica</text><text x="40" y="262" font-size="15" fill="#cbd5e1">The replica has not applied the change yet.</text><rect x="22" y="296" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="318" fill="#67e8f9" font-size="12" font-weight="700">RESULT</text><text x="40" y="340" font-size="18" font-weight="700">Replica → API</text><text x="40" y="361" font-size="15" fill="#cbd5e1">Missing on the replica does not prove it does not exist.</text><rect x="22" y="395" width="576" height="82" rx="12" fill="#1e293b"/><text x="40" y="417" fill="#67e8f9" font-size="12" font-weight="700">DECISION</text><text x="40" y="439" font-size="18" font-weight="700">API → Primary</text><text x="40" y="460" font-size="15" fill="#cbd5e1">Check the absence before responding.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="500" viewBox="0 0 920 500" role="img" aria-labelledby="title desc">
+  <title id="title">Delayed replica and read-your-writes fallback</title>
+  <desc id="desc">Sequence diagram across Client, API, Primary, and Replica: after sol7 commits on Primary, an immediate read misses on the lagging Replica and falls back to Primary.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="918.5" height="498.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="918" height="498" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">The link exists on primary, not yet on replica</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Avoiding a false 404 when asynchronous replication lags behind</text>
+  
+    
+        <line x1="112" y1="134" x2="112" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="30" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+        <text x="112" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Client</text>
+        
+      
+        <line x1="344" y1="134" x2="344" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="262" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+        <text x="344" y="116" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">API</text>
+        
+      
+        <line x1="576" y1="134" x2="576" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="494" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#e0af68" stroke-width="1.6" />
+        <text x="576" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Primary</text>
+        <text x="576" y="125" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#e0af68">source of truth</text>
+      
+        <line x1="808" y1="134" x2="808" y2="452" stroke="#414868" stroke-width="1.6" stroke-dasharray="5 5" />
+        <rect x="726" y="88" width="164" height="46" rx="10" fill="#1e2233" stroke="#7dcfff" stroke-width="1.6" />
+        <text x="808" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Replica</text>
+        <text x="808" y="125" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#7dcfff">async</text>
+      
+    
+    <path d="M118 174 H336" fill="none" stroke="#7aa2f7" stroke-width="2.2"  marker-end="url(#arr-blue)" />
+    
+    <rect x="166" y="149" width="124" height="22" rx="7" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.2" />
+    <text x="228" y="164" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">1. POST /links</text>
+  
+  
+    
+    <path d="M350 214 H568" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="364.5" y="189" width="191" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="460" y="204" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">2. INSERT + COMMIT sol7</text>
+  
+  
+    
+    <path d="M338 250 H120" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="128.5" y="225" width="199" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="228" y="240" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">3. 201 Created (/r/sol7)</text>
+  
+  
+
+    <!-- Async replication in flight -->
+    <path d="M582 226 L780 290" fill="none" stroke="#e0af68" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-amber)" />
+    
+    <rect x="623" y="255" width="138" height="22" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="692" y="270" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#e0af68">WAL in flight (lag)</text>
+  
+
+    
+    <path d="M118 294 H336" fill="none" stroke="#7dcfff" stroke-width="2.2"  marker-end="url(#arr-cyan)" />
+    
+    <rect x="166" y="269" width="124" height="22" rx="7" fill="#162d3d" stroke="#7dcfff" stroke-width="1.2" />
+    <text x="228" y="284" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">4. GET /r/sol7</text>
+  
+  
+    
+    <path d="M350 332 H800" fill="none" stroke="#7dcfff" stroke-width="2.2"  marker-end="url(#arr-cyan)" />
+    
+    <rect x="514" y="307" width="124" height="22" rx="7" fill="#162d3d" stroke="#7dcfff" stroke-width="1.2" />
+    <text x="576" y="322" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">5. SELECT sol7</text>
+  
+  
+    
+    <path d="M802 370 H352" fill="none" stroke="#e0af68" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#arr-amber)" />
+    
+    <rect x="450.5" y="345" width="251" height="22" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="576" y="360" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#e6ecff">6. Missing (not yet replicated)</text>
+  
+  
+    
+    <path d="M350 408 H568" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="349.5" y="383" width="221" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="460" y="398" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#e6ecff">7. Fallback to primary → OK</text>
+  
+  
+    
+    <path d="M338 444 H120" fill="none" stroke="#9ece6a" stroke-width="2.2"  marker-end="url(#arr-green)" />
+    
+    <rect x="132.5" y="419" width="191" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="228" y="434" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">8. 302 Found · Location</text>
+  
+  
+
+    <text x="32" y="482" font-size="13" fill="#7882a8">
+      Primary fallback protects read-your-writes, but adds primary load on genuine 404 lookups.
+    </text>
+  
+  </g>
+</svg>

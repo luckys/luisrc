@@ -1,0 +1,42 @@
+{
+  "validate_after_commit": {
+    "events": [
+      "begin",
+      "update",
+      "commit",
+      "error_salida"
+    ],
+    "outcome": "error_salida",
+    "stock": 2
+  },
+  "validate_before_commit": {
+    "events": [
+      "begin",
+      "update",
+      "error_salida",
+      "rollback"
+    ],
+    "outcome": "error_salida",
+    "stock": 3
+  },
+  "lost_response": {
+    "events": [
+      "begin",
+      "update",
+      "output_validado",
+      "commit"
+    ],
+    "outcome": "sin_respuesta",
+    "stock": 2
+  },
+  "success": {
+    "events": [
+      "begin",
+      "update",
+      "output_validado",
+      "commit"
+    ],
+    "outcome": "respuesta_correcta",
+    "stock": 2
+  }
+}

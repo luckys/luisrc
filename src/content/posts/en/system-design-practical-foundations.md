@@ -40,11 +40,11 @@ Statistics: visit    → record event → update counter
 
 The first version has three parts: a browser, an API, and a relational database. The browser sends requests to the API, which reads or writes the database.
 
-<a href="/assets/visuals/system-design/en/camino-sencillo.svg"><img src="/assets/visuals/system-design/en/camino-sencillo.svg" alt="Creating a link uses POST, INSERT, COMMIT, and 201. Opening it uses GET, a lookup, a destination, and a 302 redirect." width="720" height="420" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/camino-sencillo.svg"><img src="/assets/visuals/system-design/en/camino-sencillo.svg" alt="Two horizontal lanes across browser, API, and database with UNIQUE(code). Top: POST /links, INSERT, COMMIT, and 201 Created; bottom: GET /r/sol7, SELECT by code, and 302 redirect." width="900" height="460" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Open the scalable SVG](/assets/visuals/system-design/en/camino-sencillo.svg).
 
-<iframe src="/assets/interactive/system-design/en/simple-path.html" title="Animated diagram showing link creation and redirection" loading="lazy" width="100%" height="520" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/en/simple-path.html" title="Animated diagram showing link creation and redirection" loading="lazy" width="100%" height="600" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Open the interactive diagram](/assets/interactive/system-design/en/simple-path.html).
 
@@ -74,7 +74,7 @@ Assume **one million requests per day**. A day has 86,400 seconds, giving approx
 
 If 90% are reads, the peak has about 52.08 reads and 5.79 writes per second. If a cache serves 80% of reads, approximately 10.42 reads per second reach the database, alongside 5.79 writes. This assumes one database query per cache miss and one operation per write, excluding retries, invalidations, and multiple queries per request.
 
-<iframe src="/assets/interactive/system-design/en/index.html" title="Interactive traffic and database read calculator" loading="lazy" width="100%" height="780" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/en/index.html" title="Interactive traffic and database read calculator" loading="lazy" width="100%" height="840" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Open the calculator](/assets/interactive/system-design/en/index.html).
 
@@ -90,7 +90,7 @@ A **load balancer** distributes requests among instances and can stop routing to
 
 A **stateless** service does not depend on session state held only in one instance's memory, allowing another instance to handle a request. The system still has state, including the link mappings stored elsewhere.
 
-<a href="/assets/visuals/system-design/en/arquitectura.svg"><img src="/assets/visuals/system-design/en/arquitectura.svg" alt="A client reaches the link API through a load balancer. The API uses a cache and a database, while a queue and worker process statistics." width="960" height="570" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/arquitectura.svg"><img src="/assets/visuals/system-design/en/arquitectura.svg" alt="Zoned architecture: edge with DNS, TLS, and load balancer; synchronous critical path with stateless API, cache, and database; asynchronous path with outbox, event queue, worker, and counters." width="960" height="580" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge the architecture diagram](/assets/visuals/system-design/en/arquitectura.svg).
 
@@ -100,7 +100,7 @@ This is one possible evolution as requirements grow. It omits availability zones
 
 Start with a cache hit, then switch to a miss to see when the primary database is queried. The other scenarios show a delayed replica, a lost response, and duplicate delivery. Each is a simplified model of the example.
 
-<iframe src="/assets/interactive/system-design/en/flow.html" title="Interactive cache, replica, lost response, and duplicate delivery flows" loading="lazy" width="100%" height="650" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/en/flow.html" title="Interactive cache, replica, lost response, and duplicate delivery flows" loading="lazy" width="100%" height="730" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Open the flow explorer](/assets/interactive/system-design/en/flow.html).
 
@@ -112,29 +112,33 @@ Averages hide the slow end of a distribution. The **p95** is a threshold below w
 
 An illustrative objective could be that 99% of valid redirects finish in under 300 ms over four weeks. Define where measurement occurs, which requests count, and how errors are handled before treating that as a commitment.
 
+<a href="/assets/visuals/system-design/en/latencia-percentiles.svg"><img src="/assets/visuals/system-design/en/latencia-percentiles.svg" alt="Right-skewed latency distribution of 100 redirects showing p50 at 28 ms, mean at 42 ms, p95 at 180 ms, SLO at 300 ms, and p99 at 360 ms, contrasted with throughput." width="960" height="440" loading="lazy" style="width:100%;height:auto" /></a>
+
+[Enlarge latency and percentiles chart (SVG)](/assets/visuals/system-design/en/latencia-percentiles.svg).
+
 ## Databases: model, index, and scale
 
 A table with `code` and `destination` is enough to start. A unique index on `code` helps look up destinations and enforce uniqueness. Indexes occupy space and add work to writes, so choose them for actual queries.
 
 **Vertical scaling** gives a machine more resources. **Horizontal scaling** adds instances and distributes work or data. The latter introduces coordination, network communication, and additional failure modes.
 
-<a href="/assets/visuals/system-design/en/escalado-vertical.svg"><img src="/assets/visuals/system-design/en/escalado-vertical.svg" alt="A server before and after adding CPU and memory." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/escalado-vertical.svg"><img src="/assets/visuals/system-design/en/escalado-vertical.svg" alt="Comparison between a 2 vCPU / 4 GB RAM server and a scaled-up 16 vCPU / 64 GB RAM server with strengths and limits." width="900" height="360" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge vertical scaling](/assets/visuals/system-design/en/escalado-vertical.svg).
 
-<a href="/assets/visuals/system-design/en/escalado-horizontal.svg"><img src="/assets/visuals/system-design/en/escalado-horizontal.svg" alt="A load balancer distributes requests across multiple instances." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/escalado-horizontal.svg"><img src="/assets/visuals/system-design/en/escalado-horizontal.svg" alt="A load balancer distributes requests across healthy API #1 and API #2 while draining unhealthy API #3." width="900" height="380" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge horizontal scaling](/assets/visuals/system-design/en/escalado-horizontal.svg).
 
 A **replica** maintains a copy of data. Asynchronous replicas can lag. A link may have been created on the primary while a read from a replica still reports it missing. A service can temporarily route reads to the primary or verify an absence there, depending on its required guarantee.
 
-<a href="/assets/visuals/system-design/en/replicacion.svg"><img src="/assets/visuals/system-design/en/replicacion.svg" alt="A primary confirms a write and a replica receives the changes." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/replicacion.svg"><img src="/assets/visuals/system-design/en/replicacion.svg" alt="API sends writes to primary and reads to two replicas updated via an asynchronous WAL stream that can lag." width="900" height="380" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge replication](/assets/visuals/system-design/en/replicacion.svg).
 
 **Sharding** distributes data across nodes, perhaps by link code. It can address a measured limit, but complicates cross-partition queries, rebalancing, and hot keys.
 
-<a href="/assets/visuals/system-design/en/sharding.svg"><img src="/assets/visuals/system-design/en/sharding.svg" alt="A router assigns keys to different partitions." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/sharding.svg"><img src="/assets/visuals/system-design/en/sharding.svg" alt="A hash router distributes keys across three shards and shows how a viral key overloads Shard 3." width="900" height="390" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge sharding](/assets/visuals/system-design/en/sharding.svg).
 
@@ -144,7 +148,7 @@ SQL versus NoSQL is a question about access patterns, relationships, guarantees,
 
 **Read-your-writes** means relevant reads by a client can see its confirmed changes. Reading from the primary after creation or checking an absent replica result against it are possible approaches. The latter adds primary load and depends on its availability.
 
-<a href="/assets/visuals/system-design/en/replica-retrasada.svg"><img src="/assets/visuals/system-design/en/replica-retrasada.svg" alt="The primary confirms a link, a delayed replica reports it missing, and the API checks the primary." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/replica-retrasada.svg"><img src="/assets/visuals/system-design/en/replica-retrasada.svg" alt="Sequence diagram: primary commits sol7, async replication is in flight, lagging replica reports missing, and API falls back to primary before returning 302." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge the delayed replica flow](/assets/visuals/system-design/en/replica-retrasada.svg).
 
@@ -160,7 +164,7 @@ A cache stores a temporary copy. With **cache-aside**, the API first checks the 
 
 A cache introduces freshness decisions. A TTL, invalidation on writes, and versioning have different limits. Concurrent reads can even repopulate stale data if coordination is insufficient. [Cache-aside guidance](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside).
 
-<a href="/assets/visuals/system-design/en/lectura-cache.svg"><img src="/assets/visuals/system-design/en/lectura-cache.svg" alt="On a cache hit the API redirects using the copy. On a miss it reads the primary and fills the cache." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/lectura-cache.svg"><img src="/assets/visuals/system-design/en/lectura-cache.svg" alt="Two cache-aside lanes: on a hit the API returns 302 without querying primary; on a miss it queries primary, populates cache with TTL, and returns 302." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge cache flow](/assets/visuals/system-design/en/lectura-cache.svg).
 
@@ -180,13 +184,13 @@ For an approximate counter, losing a small number of visits during a failure mig
 
 With 150 events arriving each second and capacity for 100, 50 accumulate per second. Starting empty, 3,000 remain after a minute if both rates stay constant. Queue depth counts waiting messages. The age of the oldest message helps assess whether processing delay remains acceptable.
 
-<iframe src="/assets/interactive/system-design/en/queue.html" title="Interactive queue growth over 60 seconds" loading="lazy" width="100%" height="590" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/en/queue.html" title="Interactive queue growth over 60 seconds" loading="lazy" width="100%" height="690" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Open the queue model](/assets/interactive/system-design/en/queue.html).
 
 With **at-least-once delivery**, a message can be delivered again. Suppose a consumer commits a counter increment but its acknowledgment is lost. Recording the processed event ID and the increment in the same transaction allows a duplicate to be recognized without incrementing again.
 
-<a href="/assets/visuals/system-design/en/entrega-duplicada.svg"><img src="/assets/visuals/system-design/en/entrega-duplicada.svg" alt="The queue redelivers V1 after an acknowledgment is lost. The consumer detects the recorded ID and leaves the counter unchanged." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/entrega-duplicada.svg"><img src="/assets/visuals/system-design/en/entrega-duplicada.svg" alt="Sequence diagram: worker commits V1 and counter increment, ACK is lost, queue redelivers V1, and UNIQUE(event_id) avoids double counting." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge duplicate delivery](/assets/visuals/system-design/en/entrega-duplicada.svg).
 
@@ -196,7 +200,7 @@ A **dead-letter queue** can hold messages that exhaust their attempts. Decide wh
 
 A **timeout** stops waiting indefinitely, but it does not prove a remote operation failed. The server might have committed a write and lost the response.
 
-<a href="/assets/visuals/system-design/en/retardo-reintento.svg"><img src="/assets/visuals/system-design/en/retardo-reintento.svg" alt="A client sends a creation request with key K. The service commits it, the response is lost, and the client retries with the same key." width="960" height="390" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/en/retardo-reintento.svg"><img src="/assets/visuals/system-design/en/retardo-reintento.svg" alt="Sequence diagram: client sends a creation request with key K, service commits it, response is lost, and retry with the same key K replays the original link." width="960" height="480" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Enlarge the retry flow](/assets/visuals/system-design/en/retardo-reintento.svg).
 
@@ -213,6 +217,10 @@ Observability combines signals. **Metrics** describe request volume, errors, lat
 An **SLI** is a measure, such as the proportion of valid redirects that succeed. An **SLO** sets a target for that measure over a time window. An **SLA** is a formal agreement with defined terms.
 
 At 99.9% availability over 30 days, the remaining 0.1% corresponds to about **43.2 minutes**. That is a time conversion, not a complete SLI definition. For a request-based SLO, the number of failed requests matters, not just outage duration.
+
+<a href="/assets/visuals/system-design/en/observabilidad-slo.svg"><img src="/assets/visuals/system-design/en/observabilidad-slo.svg" alt="A GET /r/sol7 request emits aggregated metrics, redacted logs, and per-hop traces, alongside a 99.9% 30-day SLO with a 43.2-minute error budget." width="960" height="430" loading="lazy" style="width:100%;height:auto" /></a>
+
+[Enlarge observability and SLO diagram (SVG)](/assets/visuals/system-design/en/observabilidad-slo.svg).
 
 ### Test the design
 

@@ -72,7 +72,7 @@ La cookie dura 30 minutos y el registro tiene una expiración absoluta equivalen
 
 Un test inyecta un reloj: crea una sesión en el instante 1000 con TTL 100 y consulta en 1100. La consulta devuelve `null`. No esperamos cien milisegundos reales ni dependemos de la velocidad de la máquina. Ese reloj permite comprobar exactamente el límite.
 
-No hay **idle timeout** deslizante en esta implementación. Leer `/me` no añade otros treinta minutos. Si el producto necesitara caducidad por inactividad y una duración máxima, tendríamos que representar ambas reglas y probarlas por separado.
+No hay **idle timeout** deslizante en esta implementación. Leer `/me` no añade otros treinta minutos. Si el producto necesitara caducidad por inactividad y una duración máxima, tendríamos que representar ambas reglas y probarlas por separado. La [simulación de plazos de sesión](/posts/sesion-inactividad-limite-absoluto-actividad) compara esas reglas y el tráfico de fondo.
 
 Una sesión stateful facilita revocar un registro, pero exige consultar estado compartido cuando hay varios procesos. Cambiar Map por otro almacén no es solo sustituir una clase: hay que decidir consistencia, expiración, disponibilidad y comportamiento si el almacén falla.
 

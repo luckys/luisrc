@@ -55,11 +55,11 @@ Ya hay una decisión importante: el enlace es necesario para redirigir; el conta
 
 La primera versión tiene tres piezas: el **browser (navegador)**, la **API (interfaz de programación)** y una **database (base de datos)** relacional. Elige «Crear enlace» o «Abrir enlace» y avanza para ver cómo viajan la petición y la respuesta. En ambos recorridos, el navegador habla con la API y la API consulta o modifica la base de datos.
 
-<a href="/assets/visuals/system-design/camino-sencillo.svg"><img src="/assets/visuals/system-design/camino-sencillo.svg" alt="Crear un enlace: POST, INSERT, COMMIT y 201. Abrirlo: GET, consulta por código, destino y redirección 302." width="720" height="420" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/camino-sencillo.svg"><img src="/assets/visuals/system-design/camino-sencillo.svg" alt="Dos carriles horizontales entre navegador, API y base de datos con restricción UNIQUE(code). Arriba, POST /links, INSERT, COMMIT y 201 Created; abajo, GET /r/sol7, SELECT por código y redirección 302." width="900" height="460" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el camino sencillo (SVG)](/assets/visuals/system-design/camino-sencillo.svg).
 
-<iframe src="/assets/interactive/system-design/simple-path.html" title="Diagrama animado: crear y abrir un enlace corto" loading="lazy" width="100%" height="520" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/simple-path.html" title="Diagrama animado: crear y abrir un enlace corto" loading="lazy" width="100%" height="600" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Abrir el diagrama en una pestaña](/assets/interactive/system-design/simple-path.html).
 
@@ -99,7 +99,7 @@ Si el 90 % son lecturas, el pico tiene unas 52,08 lecturas y 5,79 escrituras por
 
 La calculadora permite cambiar esas hipótesis:
 
-<iframe src="/assets/interactive/system-design/index.html" title="Calculadora interactiva de tráfico y lecturas a la base de datos" loading="lazy" width="100%" height="780" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/index.html" title="Calculadora interactiva de tráfico y lecturas a la base de datos" loading="lazy" width="100%" height="840" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Abrir la calculadora en otra pestaña](/assets/interactive/system-design/index.html).
 
@@ -117,7 +117,7 @@ Si tenemos varias instancias, un **load balancer (balanceador de carga)** distri
 
 Un servicio **stateless (sin estado de sesión local)** es más sencillo de sustituir y escalar: cualquier instancia puede atender una petición porque no depende de una sesión guardada solo en su memoria. Esto no significa que el sistema carezca de estado; los enlaces y otros datos siguen viviendo en algún lugar.
 
-<a href="/assets/visuals/system-design/arquitectura.svg"><img src="/assets/visuals/system-design/arquitectura.svg" alt="Una petición pasa del cliente al balanceador y a la API de enlaces; la API utiliza caché y base de datos, y el procesamiento de estadísticas se representa mediante una cola y un worker." width="960" height="570" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/arquitectura.svg"><img src="/assets/visuals/system-design/arquitectura.svg" alt="Arquitectura por zonas: entrada con DNS, TLS y balanceador; camino crítico síncrono con API stateless, caché y base de datos; camino asíncrono con outbox, cola de eventos, worker y contadores." width="960" height="580" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/arquitectura.svg).
 
@@ -128,7 +128,7 @@ El diagrama es una versión posible a medida que crecen las necesidades. Por cla
 Empieza con un acierto de caché y cambia a un fallo para ver cuándo se añade la consulta al primario. Después prueba una réplica retrasada, la pérdida de una respuesta y la reentrega de un evento. Cada paso identifica quién envía qué y qué componente puede confirmar el resultado. Los escenarios son modelos del ejemplo y omiten saltos de red que no intervienen en la decisión.
 
 
-<iframe src="/assets/interactive/system-design/flow.html" title="Recorridos de caché, réplica, respuesta perdida y reentrega" loading="lazy" width="100%" height="650" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/flow.html" title="Recorridos de caché, réplica, respuesta perdida y reentrega" loading="lazy" width="100%" height="730" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Abrir el recurso en una pestaña](/assets/interactive/system-design/flow.html).
 
@@ -140,6 +140,10 @@ La media de latencia tampoco cuenta toda la historia. Si 95 de cada 100 peticion
 
 Podríamos proponer: «el 99 % de las redirecciones válidas terminan en menos de 300 ms durante cuatro semanas». Es solo un ejemplo; antes de convertirlo en compromiso hay que definir desde dónde se mide, qué peticiones cuentan, cómo se tratan los errores y si ese objetivo es útil para las personas que usan el servicio.
 
+<a href="/assets/visuals/system-design/latencia-percentiles.svg"><img src="/assets/visuals/system-design/latencia-percentiles.svg" alt="Curva asimétrica de latencia de 100 redirecciones mostrando p50 en 28 ms, media en 42 ms, p95 en 180 ms, SLO en 300 ms y p99 en 360 ms, junto a la diferencia entre latencia y throughput." width="960" height="440" loading="lazy" style="width:100%;height:auto" /></a>
+
+[Ampliar el gráfico de latencia y percentiles (SVG)](/assets/visuals/system-design/latencia-percentiles.svg).
+
 ## Bases de datos: modelar, indexar y escalar
 
 Para nuestro caso, una tabla con `code` y `destination` puede ser suficiente. Un índice único sobre `code` ayuda a localizar el destino y a imponer la unicidad. Los índices ocupan espacio y también tienen coste al escribir; se eligen según las consultas que realmente necesitamos.
@@ -148,12 +152,12 @@ Para nuestro caso, una tabla con `code` y `destination` puede ser suficiente. Un
 
 
 
-<a href="/assets/visuals/system-design/escalado-vertical.svg"><img src="/assets/visuals/system-design/escalado-vertical.svg" alt="Comparación de un servidor con menos y más recursos." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/escalado-vertical.svg"><img src="/assets/visuals/system-design/escalado-vertical.svg" alt="Comparación entre un servidor de 2 vCPU y 4 GB de RAM y otro ampliado a 16 vCPU y 64 GB de RAM, con sus ventajas y límites." width="900" height="360" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/escalado-vertical.svg).
 
 
-<a href="/assets/visuals/system-design/escalado-horizontal.svg"><img src="/assets/visuals/system-design/escalado-horizontal.svg" alt="Un balanceador distribuye solicitudes entre varias instancias." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/escalado-horizontal.svg"><img src="/assets/visuals/system-design/escalado-horizontal.svg" alt="Un balanceador distribuye solicitudes entre API #1 y API #2 saludables y retira API #3 cuando falla su comprobación." width="900" height="380" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/escalado-horizontal.svg).
 
@@ -161,7 +165,7 @@ Una **replica (réplica)** mantiene una copia de datos. Una réplica de lectura 
 
 
 
-<a href="/assets/visuals/system-design/replicacion.svg"><img src="/assets/visuals/system-design/replicacion.svg" alt="Un primario confirma una escritura y una réplica recibe los cambios." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/replicacion.svg"><img src="/assets/visuals/system-design/replicacion.svg" alt="La API envía escrituras al primario y lecturas a dos réplicas que reciben cambios mediante WAL asíncrono con posible lag." width="900" height="380" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/replicacion.svg).
 
@@ -169,7 +173,7 @@ Una **replica (réplica)** mantiene una copia de datos. Una réplica de lectura 
 
 
 
-<a href="/assets/visuals/system-design/sharding.svg"><img src="/assets/visuals/system-design/sharding.svg" alt="El distribuidor asigna claves a distintas particiones." width="720" height="300" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/sharding.svg"><img src="/assets/visuals/system-design/sharding.svg" alt="Un router reparte claves por hash entre tres particiones y muestra cómo una clave viral sobrecarga el tercer shard." width="900" height="390" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/sharding.svg).
 
@@ -179,7 +183,7 @@ Una **replica (réplica)** mantiene una copia de datos. Una réplica de lectura 
 
 **Read-your-writes (lectura de tus propias escrituras)** significa que, después de confirmar un cambio, las lecturas relevantes de ese cliente pueden verlo. En el acortador, consultar el primario tras la creación o verificar allí un resultado ausente en la réplica son opciones posibles. Esa segunda opción añade carga al primario en cada ausencia verificada y depende de que siga accesible.
 
-<a href="/assets/visuals/system-design/replica-retrasada.svg"><img src="/assets/visuals/system-design/replica-retrasada.svg" alt="El primario confirma sol7, la réplica retrasada devuelve ausencia y la API verifica en el primario antes de responder." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/replica-retrasada.svg"><img src="/assets/visuals/system-design/replica-retrasada.svg" alt="Diagrama de secuencia: el primario confirma sol7, la replicación asíncrona va en camino, la réplica devuelve ausencia y la API verifica en el primario antes de responder 302." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/replica-retrasada.svg).
 
@@ -199,7 +203,7 @@ Una **cache (caché)** guarda temporalmente una copia para responder sin repetir
 
 Este patrón se conoce como **cache-aside (caché gestionada por la aplicación)**. Mejora algunas lecturas, pero crea una pregunta nueva: ¿qué pasa si cambia o caduca el enlace y la copia sigue en caché? Un **TTL (tiempo de vida)**, la invalidación al escribir y las versiones son herramientas posibles, cada una con límites. Dos lecturas concurrentes también pueden volver a llenar la caché con datos antiguos si la coordinación es insuficiente. La [guía de cache-aside](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) describe estos compromisos.
 
-<a href="/assets/visuals/system-design/lectura-cache.svg"><img src="/assets/visuals/system-design/lectura-cache.svg" alt="En un acierto, la API redirige con la copia. En un fallo, consulta el primario, rellena la caché y devuelve la redirección." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/lectura-cache.svg"><img src="/assets/visuals/system-design/lectura-cache.svg" alt="Dos carriles de cache-aside: en un acierto la API responde 302 sin consultar al primario; en un fallo consulta el primario, guarda la copia con TTL y responde 302." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/lectura-cache.svg).
 
@@ -223,13 +227,13 @@ Para un contador aproximado quizá aceptemos perder alguna visita durante un fal
 
 Con 150 eventos por segundo y capacidad para completar 100, se acumulan 50 por segundo mientras se mantengan ambas tasas. Si la cola empieza vacía, al cabo de un minuto quedan 3.000 pendientes. El **queue depth (profundidad de la cola)** muestra cuántos esperan. La **age of oldest message (edad del mensaje más antiguo)** ayuda a saber si las estadísticas siguen dentro del retraso admitido.
 
-<iframe src="/assets/interactive/system-design/queue.html" title="Gráfica interactiva del crecimiento de una cola en 60 segundos" loading="lazy" width="100%" height="590" style="border:1px solid #475569;border-radius:12px;max-width:100%"></iframe>
+<iframe src="/assets/interactive/system-design/queue.html" title="Gráfica interactiva del crecimiento de una cola en 60 segundos" loading="lazy" width="100%" height="690" style="border:1px solid #3b4261;border-radius:14px;background:#141622;max-width:100%"></iframe>
 
 [Abrir el recurso en una pestaña](/assets/interactive/system-design/queue.html).
 
 Con **at-least-once delivery (entrega al menos una vez)** puede haber reentregas bajo las condiciones del sistema de mensajería. Imagina que el consumidor confirma el incremento en la base de datos, pero se pierde su **acknowledgement (confirmación de consumo)**. Cuando reciba otra vez el evento, puede usar su identificador para reconocerlo y omitir el incremento. En el ejemplo, la marca de procesado y el incremento se confirman juntos. Si se escribieran por separado, una caída entre ambos podría perder el incremento o duplicarlo.
 
-<a href="/assets/visuals/system-design/entrega-duplicada.svg"><img src="/assets/visuals/system-design/entrega-duplicada.svg" alt="La cola reentrega V1 tras perderse la confirmación. El consumidor detecta el identificador ya registrado y conserva el contador." width="620" height="494" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/entrega-duplicada.svg"><img src="/assets/visuals/system-design/entrega-duplicada.svg" alt="Diagrama de secuencia: el worker confirma V1 y el incremento, se pierde el ACK, la cola reentrega V1 y UNIQUE(event_id) evita volver a incrementar el contador." width="920" height="500" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/entrega-duplicada.svg).
 
@@ -239,7 +243,7 @@ Una **dead-letter queue (cola de mensajes fallidos)** puede apartar mensajes que
 
 Una dependencia puede tardar demasiado o dejar de responder. Un **timeout (tiempo límite)** evita esperar indefinidamente, pero no demuestra que la operación remota no haya sucedido. El servidor pudo confirmar la escritura y perder la respuesta de vuelta.
 
-<a href="/assets/visuals/system-design/retardo-reintento.svg"><img src="/assets/visuals/system-design/retardo-reintento.svg" alt="El cliente envía una creación con la clave K; el servicio confirma la escritura, la respuesta se pierde y el cliente reintenta con la misma clave." width="960" height="390" loading="lazy" style="width:100%;height:auto" /></a>
+<a href="/assets/visuals/system-design/retardo-reintento.svg"><img src="/assets/visuals/system-design/retardo-reintento.svg" alt="Diagrama de secuencia: el cliente envía una creación con la clave K, el servicio confirma la escritura, la respuesta se pierde y el reintento con la misma clave K devuelve el enlace original." width="960" height="480" loading="lazy" style="width:100%;height:auto" /></a>
 
 [Ampliar el diagrama (SVG)](/assets/visuals/system-design/retardo-reintento.svg).
 
@@ -262,6 +266,10 @@ La **observability (observabilidad)** ayuda a comprender qué está ocurriendo m
 Un **SLI (indicador de nivel de servicio)** es una medida, como la proporción de redirecciones válidas que responden correctamente. Un **SLO (objetivo de nivel de servicio)** fija un objetivo sobre esa medida y una ventana temporal. Un **SLA (acuerdo de nivel de servicio)** es un compromiso formal con condiciones acordadas; no es sinónimo de SLO.
 
 Si el objetivo de disponibilidad fuese del 99,9 % en una ventana de 30 días, el 0,1 % restante equivaldría aproximadamente a **43,2 minutos** de indisponibilidad permitida en esa ventana. Es una conversión de tiempo, no una predicción de incidentes ni una definición completa del SLI. En un SLO basado en peticiones importa cuántas fallan, no solo cuánto dura una interrupción.
+
+<a href="/assets/visuals/system-design/observabilidad-slo.svg"><img src="/assets/visuals/system-design/observabilidad-slo.svg" alt="Una petición GET /r/sol7 genera métricas agregadas, logs sin datos sensibles y trazas por salto, junto a un SLO del 99,9 % en 30 días con 43,2 minutos de margen de error." width="960" height="430" loading="lazy" style="width:100%;height:auto" /></a>
+
+[Ampliar el diagrama de observabilidad y SLO (SVG)](/assets/visuals/system-design/observabilidad-slo.svg).
 
 ### Probar el diseño antes de añadir más componentes
 

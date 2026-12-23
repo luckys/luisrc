@@ -2873,3 +2873,39 @@ mutua, persistencia ni reversión de efectos externos.
 La entrega de admisión añade un caso coordinado por eventos que compara gather
 y TaskGroup cuando un consumidor falla. La prueba observa cancelación y cola
 pendiente; no implementa recuperación durable ni mide rendimiento.
+
+## 75. Validación acumulada y frontera HTTP de errores
+
+P019 incorpora el borrador `validacion-acumulada-errores-api-seguros`, con validaciones independientes y dependientes, traducción a Problem Details y un laboratorio HTTP de loopback. Las pruebas cubren errores múltiples, entradas inválidas, límite de tamaño y fallo inesperado sin reflejar el marcador privado. El visor presenta respuestas archivadas, no ejecuta peticiones. El ejemplo no es un servidor de producción y no cubre toda la materia de P019.
+
+## 76. Contrato de API: estructura y significado
+
+P020 añade una simulación interactiva de campos adicionales y desacuerdo sobre unidades. Sus pruebas verifican las dos políticas de cliente y el contraste semántico. La simulación no sustituye al laboratorio HTTP ni demuestra compatibilidad con consumidores reales.
+
+## 77. PUT condicional y actualizaciones perdidas
+
+P021 incorpora el borrador `http-put-if-match-actualizaciones-perdidas`, con dos clientes y peticiones HTTP locales. El laboratorio contrasta la sobrescritura sin condición con un 412 seguido de relectura y resolución explícita; el visor presenta trazas archivadas. No implementa toda la gramática de If-Match ni almacenamiento compartido.
+
+## 78. Validación de salida y límite de transacción
+
+P022 añade el borrador `validacion-salida-commit-respuesta-perdida`: un laboratorio SQLite en memoria compara fallos de salida antes y después de confirmar y una respuesta perdida simulada. El visor usa resultados archivados; no implementa HTTP, idempotencia ni concurrencia entre conexiones.
+
+## 79. Conflictos de stock y versión observables
+
+P023 incorpora un visor con traza archivada generada por copias identificadas del servicio y adaptador originales. Comprueba los dos códigos 409, el estado interno y un error inesperado sin reflejar su mensaje. La traza usa llamadas directas; no prueba HTTP ni las dependencias Zod/Ajv del laboratorio principal.
+
+## 80. Keyset con direcciones de orden distintas
+
+P024 añade el borrador `keyset-orden-mixto-predicado-sql`: un laboratorio SQLite contrasta un predicado por componentes con una comparación de tuplas incorrecta. Prueba tamaños y fronteras sobre datos fijos; el visor presenta resultados archivados y no mide PostgreSQL ni concurrencia.
+
+## 81. Evolución de enums en peticiones y respuestas
+
+P025 añade el borrador `api-enum-clientes-servidores-despliegue` y una matriz ejecutable de versiones de cliente y servidor. El modelo distingue rechazo y estado desconocido; no implementa transporte, balanceador ni un despliegue real.
+
+## 82. Inactividad y duración máxima de sesiones
+
+P026 añade el borrador `sesion-inactividad-limite-absoluto-actividad` y un modelo interactivo con reloj virtual. Las pruebas cubren límites exactos y tráfico de fondo; el ejemplo no implementa sesiones reales, credenciales, concurrencia ni reautenticación.
+
+## 83. Asociación de identidad OIDC y cuenta local
+
+P027 añade el borrador `oidc-identidad-local-issuer-sub-cuentas` con un laboratorio SQLite y resultados archivados. Comprueba colisiones entre emisores, cambios de correo y sujetos distintos; parte de claims ficticios ya verificados y no implementa autenticación ni vinculación de cuentas.

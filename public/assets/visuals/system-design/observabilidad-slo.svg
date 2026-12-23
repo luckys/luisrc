@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="title desc">
+  <title id="title">Las tres señales de observabilidad y el presupuesto de error de un SLO</title>
+  <desc id="desc">Una petición GET /r/sol7 genera métricas, logs sin datos sensibles y trazas distribuidas, junto a la relación entre SLI, SLO del 99,9 % en 30 días (43,2 min de margen) y SLA.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="958.5" height="428.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="958" height="428" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">Observabilidad y objetivos de servicio (SLI / SLO)</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Métricas para detectar, trazas para localizar, logs para investigar y SLO para decidir</text>
+  
+
+    
+    <rect x="353" y="83" width="254" height="26" rx="7" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.2" />
+    <text x="480" y="100" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600" fill="#7dcfff">GET /r/sol7  ·  trace_id=9f2a</text>
+  
+    <path d="M480 109 V124 M176 124 H784 M176 124 V138 M480 124 V138 M784 124 V138" fill="none" stroke="#414868" stroke-width="1.6" />
+
+    <!-- Card 1: Metrics -->
+    <rect x="32" y="140" width="288" height="148" rx="12" fill="#24283b" stroke="#7dcfff" stroke-width="1.4" />
+    <text x="50" y="166" font-size="15" font-weight="700" fill="#7dcfff">Métricas (agregadas)</text>
+    <text x="50" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#e6ecff">p99_latency: 48 ms</text>
+    <rect x="50" y="200" width="248" height="7" rx="3" fill="#1e2233" /><rect x="50" y="200" width="118" height="7" rx="3" fill="#7dcfff" />
+    <text x="50" y="226" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#e6ecff">cache_hit_ratio: 82%</text>
+    <rect x="50" y="234" width="248" height="7" rx="3" fill="#1e2233" /><rect x="50" y="234" width="204" height="7" rx="3" fill="#9ece6a" />
+    <text x="50" y="266" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#e0af68">error_rate: 0.04% · queue_age: 2s</text>
+
+    <!-- Card 2: Logs -->
+    <rect x="336" y="140" width="288" height="148" rx="12" fill="#24283b" stroke="#7aa2f7" stroke-width="1.4" />
+    <text x="354" y="166" font-size="15" font-weight="700" fill="#7aa2f7">Logs (eventos con contexto)</text>
+    <rect x="352" y="180" width="256" height="92" rx="8" fill="#1e2233" stroke="#3b4261" stroke-width="1" />
+    <text x="364" y="201" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#9ece6a">level=info status=302</text>
+    <text x="364" y="221" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">trace_id=9f2a code=sol7</text>
+    <text x="364" y="241" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">cache=miss db_ms=18</text>
+    <text x="364" y="261" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#f7768e">auth=[redacted]</text>
+
+    <!-- Card 3: Traces -->
+    <rect x="640" y="140" width="288" height="148" rx="12" fill="#24283b" stroke="#bb9af7" stroke-width="1.4" />
+    <text x="658" y="166" font-size="15" font-weight="700" fill="#bb9af7">Trazas (recorrido: 25 ms)</text>
+    <text x="658" y="192" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">LB (2 ms)</text>
+    <rect x="752" y="182" width="18" height="10" rx="3" fill="#7aa2f7" />
+    <text x="658" y="216" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">API (4 ms)</text>
+    <rect x="770" y="206" width="28" height="10" rx="3" fill="#7dcfff" />
+    <text x="658" y="240" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">Cache (1 ms)</text>
+    <rect x="798" y="230" width="10" height="10" rx="3" fill="#e0af68" />
+    <text x="658" y="264" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">Primary (18 ms)</text>
+    <rect x="808" y="254" width="102" height="10" rx="3" fill="#bb9af7" />
+
+    <!-- Bottom SLO Bar -->
+    <rect x="32" y="308" width="896" height="96" rx="14" fill="#24283b" stroke="#3b4261" stroke-width="1.3" />
+    <text x="52" y="336" font-size="14.5" font-weight="700" fill="#e6ecff">SLO de disponibilidad: 99,9 % en 30 días</text>
+    <text x="908" y="336" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#e0af68">Margen 0,1 % ≈ 43,2 min</text>
+
+    <rect x="52" y="348" width="856" height="16" rx="6" fill="#1e2233" />
+    <rect x="52" y="348" width="816" height="16" rx="6" fill="#9ece6a" opacity="0.85" />
+    <rect x="868" y="348" width="40" height="16" rx="4" fill="#f7768e" />
+
+    <text x="52" y="388" font-size="12.5" fill="#a9b1d6">
+      SLI (medida real) → SLO (objetivo interno de fiabilidad) → SLA (contrato formal con consecuencias).
+    </text>
+  
+  </g>
+</svg>

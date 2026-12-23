@@ -1,0 +1,26 @@
+[
+  {
+    "issuer": "https://id-a.example",
+    "subject": "user-7",
+    "email": "old@example.test",
+    "account": 1
+  },
+  {
+    "issuer": "https://id-a.example",
+    "subject": "user-7",
+    "email": "new@example.test",
+    "account": 1
+  },
+  {
+    "issuer": "https://id-b.example",
+    "subject": "user-7",
+    "email": "new@example.test",
+    "account": 2
+  },
+  {
+    "issuer": "https://id-a.example",
+    "subject": "user-8",
+    "email": "new@example.test",
+    "account": 3
+  }
+]

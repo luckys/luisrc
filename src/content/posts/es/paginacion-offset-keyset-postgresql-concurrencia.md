@@ -33,7 +33,7 @@ Pero «posición 10.001» no identifica un pedido. Si insertamos una fila antes 
 
 Ordenamos por `created_at DESC, id DESC`. Primero aparecen los pedidos más recientes; entre dos con la misma fecha, aparece antes el de mayor ID. La fecha no basta porque varias filas pueden compartirla.
 
-El ID es único y ambos campos son `NOT NULL`. Esas decisiones simplifican la comparación. Si permitimos `NULL`, mezclamos direcciones o cambiamos la collation, necesitamos revisar tanto el cursor como el predicado. No basta con copiar el operador menor que a cualquier orden.
+El ID es único y ambos campos son `NOT NULL`. Esas decisiones simplifican la comparación. Si permitimos `NULL`, mezclamos direcciones o cambiamos la collation, necesitamos revisar tanto el cursor como el predicado. No basta con copiar el operador menor que a cualquier orden. La [entrega de orden mixto](/posts/keyset-orden-mixto-predicado-sql) construye y comprueba un predicado con direcciones diferentes.
 
 Archivo `queries.mjs`, consulta completa para continuar:
 

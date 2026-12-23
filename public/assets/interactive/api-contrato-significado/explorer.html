@@ -1,0 +1,6 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forma y significado del contrato</title>
+<style>body{font:1rem/1.5 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;color:#17233c}select{font:inherit;padding:.35rem}label{display:block;font-weight:600;margin-top:1rem}pre{overflow:auto;background:#edf2f8;padding:1rem;border-radius:.4rem}</style></head>
+<body><h1>¿Acepta el cliente el mensaje? ¿Significa lo mismo?</h1><p>Simulación local con importes en EUR. No conecta con el servidor de pedidos.</p>
+<label for="scenario">Respuesta del productor</label><select id="scenario"><option value="baseline">Original: unidades menores</option><option value="added">Añade label</option><option value="wrongUnit">Cambia el significado a euros completos</option></select>
+<label for="policy">Consumidor</label><select id="policy"><option value="strict">Rechaza campos desconocidos</option><option value="tolerant">Ignora campos desconocidos</option></select>
+<p id="explanation" aria-live="polite"></p><pre id="result"></pre><script type="module" src="./view.mjs"></script></body></html>

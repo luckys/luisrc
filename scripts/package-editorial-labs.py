@@ -5,13 +5,13 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 LABS = (
-    'cola-efecto-ack', 'dns-conexion-persistente', 'dsa-equivalencia', 'git-diff-review', 'git-etiquetas', 'git-merge-invariante',
-    'http-vary-idioma', 'javascript-snapshots', 'linux-log-descriptor', 'linux-proceso-socket',
+    'api-conflictos-traza', 'api-enum-despliegue', 'cola-efecto-ack', 'dns-conexion-persistente', 'dsa-equivalencia', 'git-diff-review', 'git-etiquetas', 'git-merge-invariante',
+    'http-if-match', 'http-vary-idioma', 'keyset-orden-mixto', 'javascript-snapshots', 'linux-log-descriptor', 'linux-proceso-socket',
     'ml-cache-etapas', 'ml-features-temporales', 'ml-puerta-subgrupos',
     'node-esm-identidad', 'node-libuv-pool', 'node-stream-backpressure',
-    'node-utf8-finalizacion', 'node-workers-muestras', 'python-contexto-tareas', 'python-future-cancelacion',
-    'python-generador-retencion', 'python-generador-recurso', 'python-cola-fallo', 'python-registro-explicito', 'rag-evaluacion', 'sql-antijoin-null',
-    'typescript-frontera-json', 'workflow-replay',
+    'node-utf8-finalizacion', 'node-workers-muestras', 'oidc-identidad-local', 'python-contexto-tareas', 'python-future-cancelacion',
+    'sesion-plazos-actividad', 'python-generador-retencion', 'python-generador-recurso', 'python-cola-fallo', 'python-registro-explicito', 'rag-evaluacion', 'sql-antijoin-null',
+    'typescript-frontera-json', 'validacion-acumulada', 'validacion-salida-transaccion', 'workflow-replay',
 )
 
 

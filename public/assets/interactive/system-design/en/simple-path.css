@@ -1,26 +1,107 @@
-:root {
-  color-scheme: light;
-  background: #faf9f5;
-  color: #202c26;
-}
-select, input, button { background: white; color: #22372c; border-color: #83998a; }
-button[aria-pressed="true"] { border-color: #28714a; background: #d7eddd; }
-button:focus-visible { outline-color: #28714a; }
-.detail { background: #f0efe8; border: 1px solid #ddd9ce; }
-svg {
+svg.bp-canvas {
   display: block;
   width: 100%;
-  max-height: 15rem;
-  margin-top: .8rem;
-  background: radial-gradient(#cdcfc2 1px, transparent 1px) 0 0 / 12px 12px, #fffefa;
-  border: 1px solid #ddd9ce;
-  border-radius: .6rem;
+  height: auto;
+  margin-top: 0.7rem;
+  background: radial-gradient(#282e44 1px, transparent 1px) 0 0 / 16px 16px, #141622;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
 }
-.node rect { fill: #f5f4ec; stroke: #88948b; stroke-width: 1.5; }
-.node path, .node ellipse { fill: none; stroke: #355a46; stroke-width: 1.6; }
-.node text { fill: #202c26; font-size: 13px; font-weight: 650; text-anchor: middle; }
-.node.active rect { fill: #cfebd5; stroke: #3a7953; }
-.node[data-node="2"].active rect { fill: #fff0cc; stroke: #9c7328; }
-.wire { fill: none; stroke: #829287; stroke-width: 2; stroke-dasharray: 4 5; }
-#signal { fill: none; stroke: #28714a; stroke-width: 2.5; }
-#packet { fill: #a55321; }
+
+.node rect {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  transition: fill 0.18s ease, stroke 0.18s ease;
+}
+
+.node path,
+.node ellipse,
+.node circle {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1.7;
+}
+
+.node[data-node='2'] path,
+.node[data-node='2'] ellipse {
+  stroke: var(--amber);
+}
+
+.node text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.node .node-sub {
+  fill: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: 500;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.node.active rect {
+  fill: var(--blue-bg);
+  stroke: var(--cyan);
+}
+
+.node[data-node='2'].active rect {
+  fill: var(--amber-bg);
+  stroke: var(--amber);
+}
+
+.wire {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+#signal {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 2.6;
+}
+
+#packet {
+  fill: var(--amber);
+}
+
+#wire-pill-bg {
+  fill: var(--panel);
+  stroke: var(--cyan);
+  stroke-width: 1.2;
+}
+
+#wire-pill-text {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-anchor: middle;
+}
+
+.live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.code-snippet {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--cyan);
+  overflow-x: auto;
+  margin: 0.35rem 0 0;
+}
+
+.row-highlight {
+  background: var(--green-bg);
+}

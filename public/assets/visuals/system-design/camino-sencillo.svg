@@ -1,11 +1,182 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title description">
-<title id="title">Crear y abrir un enlace corto</title>
-<desc id="description">La petición va a la derecha y la respuesta vuelve a la izquierda. Arriba, creación y confirmación de escritura. Abajo, lectura y redirección.</desc>
-<defs>
-<pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dadbd1"/></pattern>
-<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#28714a"/></marker>
-</defs>
-<rect width="720" height="420" rx="18" fill="#fffefa"/>
-<rect width="720" height="420" rx="18" fill="url(#grid)"/>
-<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#202c26">
-<text x="360" y="44" font-size="24" font-weight="700">Crear un enlace</text><rect x="24" y="96" width="134" height="62" rx="12" fill="#e1efdf" stroke="#587260"/><text x="91" y="134" font-size="17" font-weight="650">Navegador</text><rect x="293" y="96" width="134" height="62" rx="12" fill="#d5eddb" stroke="#587260"/><text x="360" y="134" font-size="17" font-weight="650">API</text><rect x="562" y="96" width="134" height="62" rx="12" fill="#ffedc4" stroke="#587260"/><text x="629" y="134" font-size="17" font-weight="650">Base de datos</text><path d="M164 114H286" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><path d="M287 140H165" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><text x="225.5" y="104" font-size="13">POST /links</text><text x="225.5" y="164" font-size="13">201 Created</text><path d="M433 114H555" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><path d="M556 140H434" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><text x="494.5" y="104" font-size="13">INSERT</text><text x="494.5" y="164" font-size="13">COMMIT</text><text x="360" y="244" font-size="24" font-weight="700">Abrir el enlace</text><rect x="24" y="296" width="134" height="62" rx="12" fill="#e1efdf" stroke="#587260"/><text x="91" y="334" font-size="17" font-weight="650">Navegador</text><rect x="293" y="296" width="134" height="62" rx="12" fill="#d5eddb" stroke="#587260"/><text x="360" y="334" font-size="17" font-weight="650">API</text><rect x="562" y="296" width="134" height="62" rx="12" fill="#ffedc4" stroke="#587260"/><text x="629" y="334" font-size="17" font-weight="650">Base de datos</text><path d="M164 314H286" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><path d="M287 340H165" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><text x="225.5" y="304" font-size="13">GET /r/sol7</text><text x="225.5" y="364" font-size="13">302 + Location</text><path d="M433 314H555" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><path d="M556 340H434" fill="none" stroke="#28714a" stroke-width="2" marker-end="url(#arrow)"/><text x="494.5" y="304" font-size="13">SELECT por código</text><text x="494.5" y="364" font-size="13">URL de destino</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="title desc">
+  <title id="title">Camino sencillo: crear y abrir un enlace corto</title>
+  <desc id="desc">Dos carriles horizontales entre navegador, API y base de datos con restricción UNIQUE(code). Arriba, POST /links y COMMIT; abajo, GET /r/sol7 y redirección 302.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="898.5" height="458.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="898" height="458" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">Camino sencillo: crear y abrir un enlace</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Tres piezas síncronas antes de introducir caché, réplicas o colas</text>
+  
+    
+      <rect x="28" y="84" width="844" height="156" rx="14" fill="#24283b" stroke="#3b4261" stroke-width="1.3" />
+      <rect x="44" y="96" width="195" height="24" rx="6" fill="#1c2f24" stroke="#9ece6a" stroke-width="1" />
+      <text x="141.5" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#9ece6a">1. CREAR (ESCRITURA)</text>
+
+      <!-- Node 1: Browser -->
+      <rect x="48" y="132" width="146" height="90" rx="11" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+      
+    <g transform="translate(107 147)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="28" height="22" rx="4" />
+      <line x1="0" y1="7" x2="28" y2="7" />
+      <circle cx="5" cy="3.5" r="1" fill="#7aa2f7" />
+      <circle cx="9.5" cy="3.5" r="1" fill="#7aa2f7" />
+    </g>
+  
+      <text x="121" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Navegador</text>
+      <text x="121" y="210" text-anchor="middle" font-size="11.5" fill="#a9b1d6">envía URL larga</text>
+
+      <!-- Node 2: API -->
+      <rect x="377" y="132" width="146" height="90" rx="11" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+      
+    <g transform="translate(437 147)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="26" height="9" rx="2.5" />
+      <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      <circle cx="5" cy="4.5" r="1.2" fill="#7aa2f7" />
+      <circle cx="5" cy="17.5" r="1.2" fill="#7aa2f7" />
+      <line x1="12" y1="4.5" x2="21" y2="4.5" />
+      <line x1="12" y1="17.5" x2="21" y2="17.5" />
+    </g>
+  
+      <text x="450" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">API</text>
+      <text x="450" y="210" text-anchor="middle" font-size="11.5" fill="#a9b1d6">valida y genera</text>
+
+      <!-- Node 3: DB -->
+      <rect x="706" y="132" width="146" height="90" rx="11" fill="#1e2233" stroke="#e0af68" stroke-width="1.6" />
+      
+    <g transform="translate(767 144)" fill="none" stroke="#e0af68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="11" ry="4" />
+      <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      <path d="M1 12c0 2.2 4.9 4 11 4s11-1.8 11-4" />
+    </g>
+  
+      <text x="779" y="190" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Base de datos</text>
+      <text x="779" y="209" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#e0af68">UNIQUE(code)</text>
+
+      <!-- Arrows Browser <-> API -->
+      <path d="M200 158 H367" fill="none" stroke="#7aa2f7" stroke-width="2.2" marker-end="url(#arr-blue)" />
+      
+    <rect x="219" y="126" width="132" height="24" rx="7" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.2" />
+    <text x="285" y="142" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">POST /links</text>
+  
+      <path d="M369 198 H202" fill="none" stroke="#9ece6a" stroke-width="2.2" marker-end="url(#arr-green)" />
+      
+    <rect x="209" y="206" width="152" height="24" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="285" y="222" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#9ece6a">201 Created</text>
+  
+
+      <!-- Arrows API <-> DB -->
+      <path d="M529 158 H696" fill="none" stroke="#e0af68" stroke-width="2.2" marker-end="url(#arr-amber)" />
+      
+    <rect x="538" y="126" width="152" height="24" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="614" y="142" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">INSERT sol7</text>
+  
+      <path d="M698 198 H531" fill="none" stroke="#9ece6a" stroke-width="2.2" marker-end="url(#arr-green)" />
+      
+    <rect x="540" y="206" width="148" height="24" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="614" y="222" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#9ece6a">COMMIT ✓</text>
+  
+    
+    
+      <rect x="28" y="258" width="844" height="156" rx="14" fill="#24283b" stroke="#3b4261" stroke-width="1.3" />
+      <rect x="44" y="270" width="195" height="24" rx="6" fill="#162d3d" stroke="#7dcfff" stroke-width="1" />
+      <text x="141.5" y="286" text-anchor="middle" font-size="12" font-weight="700" fill="#7dcfff">2. ABRIR (LECTURA)</text>
+
+      <!-- Node 1: Browser -->
+      <rect x="48" y="306" width="146" height="90" rx="11" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+      
+    <g transform="translate(107 321)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="28" height="22" rx="4" />
+      <line x1="0" y1="7" x2="28" y2="7" />
+      <circle cx="5" cy="3.5" r="1" fill="#7aa2f7" />
+      <circle cx="9.5" cy="3.5" r="1" fill="#7aa2f7" />
+    </g>
+  
+      <text x="121" y="366" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Navegador</text>
+      <text x="121" y="384" text-anchor="middle" font-size="11.5" fill="#a9b1d6">sigue Location</text>
+
+      <!-- Node 2: API -->
+      <rect x="377" y="306" width="146" height="90" rx="11" fill="#1e2233" stroke="#7aa2f7" stroke-width="1.6" />
+      
+    <g transform="translate(437 321)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="26" height="9" rx="2.5" />
+      <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      <circle cx="5" cy="4.5" r="1.2" fill="#7aa2f7" />
+      <circle cx="5" cy="17.5" r="1.2" fill="#7aa2f7" />
+      <line x1="12" y1="4.5" x2="21" y2="4.5" />
+      <line x1="12" y1="17.5" x2="21" y2="17.5" />
+    </g>
+  
+      <text x="450" y="366" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">API</text>
+      <text x="450" y="384" text-anchor="middle" font-size="11.5" fill="#a9b1d6">resuelve código</text>
+
+      <!-- Node 3: DB -->
+      <rect x="706" y="306" width="146" height="90" rx="11" fill="#1e2233" stroke="#e0af68" stroke-width="1.6" />
+      
+    <g transform="translate(767 318)" fill="none" stroke="#e0af68" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="12" cy="5" rx="11" ry="4" />
+      <path d="M1 5v14c0 2.2 4.9 4 11 4s11-1.8 11-4V5" />
+      <path d="M1 12c0 2.2 4.9 4 11 4s11-1.8 11-4" />
+    </g>
+  
+      <text x="779" y="364" text-anchor="middle" font-size="14" font-weight="700" fill="#e6ecff">Base de datos</text>
+      <text x="779" y="383" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#e0af68">UNIQUE(code)</text>
+
+      <!-- Arrows Browser <-> API -->
+      <path d="M200 332 H367" fill="none" stroke="#7aa2f7" stroke-width="2.2" marker-end="url(#arr-blue)" />
+      
+    <rect x="219" y="300" width="132" height="24" rx="7" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.2" />
+    <text x="285" y="316" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">GET /r/sol7</text>
+  
+      <path d="M369 372 H202" fill="none" stroke="#7dcfff" stroke-width="2.2" marker-end="url(#arr-cyan)" />
+      
+    <rect x="209" y="380" width="152" height="24" rx="7" fill="#162d3d" stroke="#7dcfff" stroke-width="1.2" />
+    <text x="285" y="396" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#7dcfff">302 · Location</text>
+  
+
+      <!-- Arrows API <-> DB -->
+      <path d="M529 332 H696" fill="none" stroke="#e0af68" stroke-width="2.2" marker-end="url(#arr-amber)" />
+      
+    <rect x="538" y="300" width="152" height="24" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="614" y="316" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e6ecff">SELECT code='sol7'</text>
+  
+      <path d="M698 372 H531" fill="none" stroke="#e0af68" stroke-width="2.2" marker-end="url(#arr-amber)" />
+      
+    <rect x="540" y="380" width="148" height="24" rx="7" fill="#32291c" stroke="#e0af68" stroke-width="1.2" />
+    <text x="614" y="396" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#e0af68">destino URL</text>
+  
+    
+    <text x="32" y="440" font-size="13" fill="#7882a8">
+      Limitación inicial: una sola API y una sola base de datos son puntos únicos de fallo (SPOF).
+    </text>
+  
+  </g>
+</svg>

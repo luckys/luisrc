@@ -1,0 +1,6 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Compatibilidad de enum durante despliegues</title><style>body{font:1rem/1.5 system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;color:#17233c}select{font:inherit;padding:.35rem}label{display:block;font-weight:600;margin-top:1rem}pre{overflow:auto;background:#edf2f8;padding:1rem;border-radius:.4rem}</style></head>
+<body><h1>Un enum viaja en dos direcciones</h1><p>Simulación local de políticas explícitas. No representa clientes ni servidores desplegados.</p>
+<label for="status">Valor enviado en filtro o recibido en respuesta</label><select id="status"><option value="pending">pending</option><option value="paid">paid</option><option value="refunded">refunded (nuevo)</option></select>
+<label for="server">Servidor que recibe el filtro</label><select id="server"><option value="old">Antiguo</option><option value="new">Actualizado</option></select>
+<label for="client">Cliente que interpreta el estado</label><select id="client"><option value="oldStrict">Antiguo estricto</option><option value="oldCautious">Antiguo con estado desconocido</option><option value="new">Actualizado</option></select>
+<pre id="result" aria-live="polite"></pre><script type="module" src="./view.mjs"></script></body></html>

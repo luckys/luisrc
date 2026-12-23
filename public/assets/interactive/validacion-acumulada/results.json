@@ -1,0 +1,44 @@
+{
+  "independientes": {
+    "status": 400,
+    "body": {
+      "type": "about:blank",
+      "title": "Bad Request",
+      "status": 400,
+      "errors": [
+        {
+          "field": "quantity",
+          "code": "out_of_range"
+        },
+        {
+          "field": "unitPriceMinor",
+          "code": "expected_integer"
+        },
+        {
+          "field": "discountMinor",
+          "code": "out_of_range"
+        }
+      ]
+    }
+  },
+  "dependiente": {
+    "status": 400,
+    "body": {
+      "type": "about:blank",
+      "title": "Bad Request",
+      "status": 400,
+      "errors": [
+        {
+          "field": "discountMinor",
+          "code": "discount_exceeds_subtotal"
+        }
+      ]
+    }
+  },
+  "valido": {
+    "status": 200,
+    "body": {
+      "totalMinor": 900
+    }
+  }
+}

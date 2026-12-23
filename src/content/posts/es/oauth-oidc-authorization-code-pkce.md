@@ -35,7 +35,7 @@ No hay un servicio de calendario ni una API de negocio protegida en la demo. `/m
 
 El **ID token** comunica al RP información sobre la autenticación según OIDC. El **access token** sirve para acceder al recurso previsto por el emisor y el servicio que lo acepta. Cambiarlos de lugar puede producir una confusión de tokens aunque ambos parezcan cadenas con claims.
 
-Por eso nuestra demo no usa el access token como documento de identidad ni envía el ID token a una API de pedidos. Valida el ID token y crea una sesión opaca propia. Conserva issuer y sub como identidad local.
+Por eso nuestra demo no usa el access token como documento de identidad ni envía el ID token a una API de pedidos. Valida el ID token y crea una sesión opaca propia. Conserva issuer y sub como identidad local. La [entrega sobre identidad y cuenta local](/posts/oidc-identidad-local-issuer-sub-cuentas) desarrolla por qué esa pareja no debe sustituirse por el correo.
 
 El scope **openid** activa la solicitud OIDC. Otros scopes, como profile, solicitan conjuntos definidos de información bajo la política del proveedor; no garantizan que todos los campos existan. Pedir un scope llamado `orders:read` tampoco demuestra autorización sobre cualquier pedido: el resource server debe interpretar el acceso correctamente.
 

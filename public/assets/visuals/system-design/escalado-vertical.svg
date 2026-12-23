@@ -1,1 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" role="img" aria-labelledby="title desc"><title id="title">Escalado vertical</title><desc id="desc">Más recursos para una instancia</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#28714a"/></marker><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#dadbd1"/></pattern></defs><rect width="720" height="300" rx="18" fill="#fffefa"/><rect width="720" height="300" rx="18" fill="url(#dots)"/><g fill="#202c26" font-family="system-ui,sans-serif" text-anchor="middle"><text x="360" y="42" font-size="25" font-weight="700">Escalado vertical</text><text x="360" y="70" font-size="15">Más recursos para una instancia</text><rect x="30" y="115" width="295" height="105" rx="12" fill="#d5eddb" stroke="#587260"/><text x="177" y="155" font-size="20" font-weight="700">Antes</text><text x="177" y="188" font-size="14">Servidor: 2 CPU / 4 GB</text><rect x="395" y="115" width="295" height="105" rx="12" fill="#d5eddb" stroke="#587260"/><text x="542" y="155" font-size="20" font-weight="700">Después</text><text x="542" y="188" font-size="14">Servidor: 8 CPU / 16 GB</text><path d="M333 168H385" fill="none" stroke="#28714a" stroke-width="3" marker-end="url(#arrow)"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <title id="title">Escalado vertical: más recursos en una máquina</title>
+  <desc id="desc">Comparación entre un servidor de 2 vCPU y 4 GB de RAM y otro ampliado a 16 vCPU y 64 GB de RAM, con sus ventajas y límites.</desc>
+  <defs>
+    <pattern id="dot-grid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#282e44" />
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7aa2f7" />
+    </marker>
+    <marker id="arr-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#bb9af7" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+    </marker>
+    <marker id="arr-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0 1L10 5L0 9Z" fill="#7882a8" />
+    </marker>
+    
+  </defs>
+  <rect x="0.75" y="0.75" width="898.5" height="358.5" rx="18" fill="#141622" stroke="#2e344e" stroke-width="1.5" />
+  <rect x="1" y="1" width="898" height="358" rx="18" fill="url(#dot-grid)" />
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    
+    
+    <text x="32" y="40" font-size="22" font-weight="700" fill="#e6ecff">Escalado vertical (scale up)</text>
+    <text x="32" y="64" font-size="14" fill="#a9b1d6">Dar más CPU y memoria a la misma instancia</text>
+  
+
+    <!-- Small server -->
+    <rect x="36" y="132" width="236" height="126" rx="12" fill="#1e2233" stroke="#414868" stroke-width="1.5" />
+    
+    <g transform="translate(59 155)" fill="none" stroke="#7aa2f7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="26" height="9" rx="2.5" />
+      <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      <circle cx="5" cy="4.5" r="1.2" fill="#7aa2f7" />
+      <circle cx="5" cy="17.5" r="1.2" fill="#7aa2f7" />
+      <line x1="12" y1="4.5" x2="21" y2="4.5" />
+      <line x1="12" y1="17.5" x2="21" y2="17.5" />
+    </g>
+  
+    <text x="102" y="164" font-size="15" font-weight="700" fill="#e6ecff">Instancia inicial</text>
+    <text x="102" y="184" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#7dcfff">2 vCPU · 4 GB RAM</text>
+    <rect x="54" y="206" width="200" height="10" rx="4" fill="#24283b" />
+    <rect x="54" y="206" width="52" height="10" rx="4" fill="#7aa2f7" />
+    <rect x="54" y="224" width="200" height="10" rx="4" fill="#24283b" />
+    <rect x="54" y="224" width="44" height="10" rx="4" fill="#7dcfff" />
+
+    <!-- Arrow -->
+    <path d="M286 195 H372" fill="none" stroke="#9ece6a" stroke-width="2.6" marker-end="url(#arr-green)" />
+    
+    <rect x="273" y="159" width="112" height="22" rx="7" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="329" y="174" text-anchor="middle" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600" fill="#9ece6a">+ CPU / + RAM</text>
+  
+
+    <!-- Big server -->
+    <rect x="386" y="100" width="276" height="180" rx="14" fill="#1d2845" stroke="#7aa2f7" stroke-width="1.8" />
+    
+    <g transform="translate(411 125)" fill="none" stroke="#9ece6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="26" height="9" rx="2.5" />
+      <rect x="0" y="13" width="26" height="9" rx="2.5" />
+      <circle cx="5" cy="4.5" r="1.2" fill="#9ece6a" />
+      <circle cx="5" cy="17.5" r="1.2" fill="#9ece6a" />
+      <line x1="12" y1="4.5" x2="21" y2="4.5" />
+      <line x1="12" y1="17.5" x2="21" y2="17.5" />
+    </g>
+  
+    <text x="454" y="134" font-size="16" font-weight="700" fill="#e6ecff">Instancia ampliada</text>
+    <text x="454" y="155" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#9ece6a">16 vCPU · 64 GB RAM</text>
+    <text x="406" y="186" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">CPU</text>
+    <rect x="444" y="176" width="196" height="12" rx="5" fill="#24283b" />
+    <rect x="444" y="176" width="176" height="12" rx="5" fill="#7aa2f7" />
+    <text x="406" y="212" font-family="'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#a9b1d6">RAM</text>
+    <rect x="444" y="202" width="196" height="12" rx="5" fill="#24283b" />
+    <rect x="444" y="202" width="168" height="12" rx="5" fill="#7dcfff" />
+    <text x="406" y="242" font-size="12.5" fill="#a9b1d6">Sin coordinación entre nodos</text>
+    <text x="406" y="262" font-size="12.5" fill="#a9b1d6">Mismo código y despliegue</text>
+
+    <!-- Trade-offs column -->
+    <rect x="684" y="100" width="188" height="82" rx="11" fill="#1c2f24" stroke="#9ece6a" stroke-width="1.2" />
+    <text x="700" y="126" font-size="13" font-weight="700" fill="#9ece6a">Ventaja</text>
+    <text x="700" y="148" font-size="12.5" fill="#e6ecff">Sencillo al principio,</text>
+    <text x="700" y="166" font-size="12.5" fill="#e6ecff">sin red extra.</text>
+
+    <rect x="684" y="198" width="188" height="82" rx="11" fill="#351d28" stroke="#f7768e" stroke-width="1.2" />
+    <text x="700" y="224" font-size="13" font-weight="700" fill="#f7768e">Límites</text>
+    <text x="700" y="246" font-size="12.5" fill="#e6ecff">Techo físico, coste y</text>
+    <text x="700" y="264" font-size="12.5" fill="#e6ecff">punto único de fallo.</text>
+
+    <text x="32" y="332" font-size="13" fill="#7882a8">
+      El escalado vertical suele ser el primer paso práctico antes de distribuir el servicio.
+    </text>
+  
+  </g>
+</svg>

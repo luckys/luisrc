@@ -58,6 +58,23 @@ Este es `OrderInput`, extraído de `openapi.json`:
 
 Rechazar propiedades desconocidas es una política de esta entrada, no una regla universal. Evita aceptar campos como `admin` que el cliente no controla. También significa que añadir un campo desde un cliente nuevo puede fallar contra un servidor antiguo. La compatibilidad requiere considerar ambas direcciones.
 
+## El mismo JSON puede pasar la validación y significar otra cosa
+
+Supongamos que un productor cambia accidentalmente la unidad de `amountMinor` a euros completos sin cambiar el campo ni su tipo. Un consumidor que conserva el acuerdo original interpreta `1250` como 12,50 EUR; el productor cree haber enviado 1.250 EUR. El documento sigue conteniendo el mismo entero y la misma moneda. Una validación estructural que no conoce la intención del productor no puede detectar por sí sola el desacuerdo.
+
+```text
+                  { amountMinor: 1250, currency: "EUR" }
+                    /                              \
+productor: 1.250 EUR                           consumidor: 12,50 EUR
+       unidad cambiada                           unidades menores
+```
+
+[Prueba la simulación de forma y significado](/assets/interactive/api-contrato-significado/explorer.html). Permite alternar entre el documento original, una respuesta con `label` y el cambio hipotético de unidades. También compara un consumidor que rechaza claves desconocidas con otro que las ignora. Es un modelo deliberadamente pequeño, no una petición al servidor ni una demostración general de compatibilidad. Cuando el cliente rechaza la estructura, el visor muestra la interpretación monetaria solo para comparar la intención de los dos lados, no como una operación realizada por ese cliente.
+
+Un test de contrato puede incluir un ejemplo compartido con un importe y un resultado esperado, como `1250` unidades menores deben mostrarse como `12,50 EUR`. Eso detecta el desacuerdo **si** el test comprueba realmente la transformación o la fuente del significado; comparar el mismo literal escrito dos veces no prueba que una integración externa lo respete. Tampoco basta con que las pruebas del servidor y del consumidor pasen por separado si cada una incorpora una suposición diferente.
+
+La tolerancia a campos adicionales resuelve otra cuestión. Un consumidor que descarta claves desconocidas acepta `label` en esta simulación; uno estricto la rechaza. Esto no obliga a aceptar valores desconocidos dentro de un campo conocido ni a confiar ciegamente en entradas arbitrarias. En el contrato de entrada de este laboratorio elegimos un objeto cerrado, por lo que un cliente nuevo que envíe una propiedad todavía desconocida puede fallar frente al servidor antiguo. [JSON Schema](https://json-schema.org/understanding-json-schema/reference/object) describe esa restricción; la decisión de despliegue y la interpretación de las unidades siguen necesitando un acuerdo explícito.
+
 ## Crear necesita un resultado que se pueda interpretar
 
 Una creación válida devuelve `201 Created`, `Location: /orders/o1` y el pedido con su `id`. La URI permite recuperarlo mediante GET. El ID es opaco para el consumidor: que esta demo use o1 no autoriza a deducir el siguiente en una integración real.
@@ -115,7 +132,7 @@ cd luisrc-blog-examples/packages/api-contracts
 
 ## Garantías y límites
 
-El [laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/api-contracts/openapi.json) prueba HTTP real para crear, leer, sustituir, cambiar parcialmente y borrar. También prueba entradas inválidas y límites. Usa Node 24.19.0 sin instalaciones.
+El [laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/api-contracts/openapi.json) prueba HTTP real para crear, leer, sustituir, cambiar parcialmente y borrar. También prueba entradas inválidas y límites. El paquete declara Node 24.19.0 o posterior y no necesita instalar dependencias. El 23 de diciembre de 2026 se ejecutaron sus 11 pruebas con Node 26.15.1: todas pasaron.
 
 La validación es manual y cubre el subconjunto declarado, no un motor general JSON Schema. No hay autenticación, pagos ni base de datos. Los tests tampoco certifican compatibilidad con todos los consumidores ni una implementación completa de HTTP para producción.
 

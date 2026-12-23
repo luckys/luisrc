@@ -109,6 +109,21 @@ Si otro caso de uso no necesita HTTP, puede tratar esos códigos sin copiar el r
 
 [Ampliar la secuencia de conflictos](/assets/visuals/api-contracts/P023.svg).
 
+## Observar los dos conflictos sin confundir el estado y la respuesta
+
+[Abre la traza interactiva de la reserva](/assets/interactive/api-conflictos-traza/explorer.html). El primer paso descuenta dos unidades. El segundo repite la versión antigua y el tercero utiliza la versión actual para pedir dos unidades cuando solo queda una. Ambos fallos muestran 409, pero sus campos `type` y `code` son distintos. Los campos `stock` y `version` que aparecen junto a cada paso representan una inspección interna del laboratorio; no forman parte del Problem Details público.
+
+La traza se genera mediante llamadas directas a una copia congelada de `service.mjs` y `problems.mjs` del laboratorio original. Para el éxito, el programa asigna el estado 200 que usa aquel servidor; para los fallos muestra el estado construido por el adaptador. No arranca HTTP, no usa el validador de entrada y no demuestra el comportamiento de versiones futuras. El identificador de solicitud mostrado es un marcador fijo, no el UUID generado por el servidor real.
+
+[Descarga el código y sus pruebas](/assets/laboratorios/api-conflictos-traza.zip) y ejecuta desde la raíz de la extracción:
+
+```bash
+node --test examples/api-conflictos-traza/experiment.test.mjs
+node examples/api-conflictos-traza/run.mjs
+```
+
+La primera prueba exige la secuencia `200, 409, 409`, tipos diferentes y stock sin cambios tras ambos rechazos. La segunda transforma una excepción con un marcador privado y comprueba que ese texto no llega al problema público. Esas comprobaciones cubren estas entradas; no sustituyen una revisión general de filtraciones.
+
 ## La prueba concurrente tiene una garantía local, no distribuida
 
 Un test envía dos solicitudes HTTP mediante `Promise.all`, con la misma versión y cantidad. Exige exactamente un **200** y un **409/version_conflict**. Después comprueba que queda una unidad y que la versión es dos.

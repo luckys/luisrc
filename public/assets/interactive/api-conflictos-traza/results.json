@@ -1,0 +1,53 @@
+[
+  {
+    "command": {
+      "sku": "BOOK",
+      "quantity": 2,
+      "expectedVersion": 1
+    },
+    "status": 200,
+    "output": {
+      "sku": "BOOK",
+      "reserved": 2,
+      "version": 2
+    },
+    "stock": 1,
+    "version": 2
+  },
+  {
+    "command": {
+      "sku": "BOOK",
+      "quantity": 2,
+      "expectedVersion": 1
+    },
+    "status": 409,
+    "problem": {
+      "type": "urn:api-lab:problem:version_conflict",
+      "title": "El inventario ha cambiado",
+      "status": 409,
+      "code": "version_conflict",
+      "instance": "urn:uuid:00000000-0000-4000-8000-000000000001",
+      "requestId": "00000000-0000-4000-8000-000000000001"
+    },
+    "stock": 1,
+    "version": 2
+  },
+  {
+    "command": {
+      "sku": "BOOK",
+      "quantity": 2,
+      "expectedVersion": 2
+    },
+    "status": 409,
+    "problem": {
+      "type": "urn:api-lab:problem:out_of_stock",
+      "title": "No hay unidades suficientes",
+      "status": 409,
+      "code": "out_of_stock",
+      "instance": "urn:uuid:00000000-0000-4000-8000-000000000001",
+      "requestId": "00000000-0000-4000-8000-000000000001"
+    },
+    "stock": 1,
+    "version": 2
+  }
+]

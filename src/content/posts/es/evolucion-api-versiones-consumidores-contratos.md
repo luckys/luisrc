@@ -29,7 +29,7 @@ En una respuesta, añadir `label` puede ser compatible con un cliente que selecc
 
 En una entrada, hacer obligatorio un campo opcional rompe a clientes que no lo envían. Permitir omitir uno que antes era obligatorio puede ampliar lo aceptado por un servidor nuevo, pero un cliente que empiece a omitirlo fallará contra un servidor antiguo. Importa qué versiones conviven durante el despliegue.
 
-Una nueva opción de un **enum** también merece atención. El cliente antiguo puede tener un `switch` exhaustivo y no saber presentar el nuevo estado. Decir «solo hemos añadido un valor» no resuelve qué hará esa aplicación.
+Una nueva opción de un **enum** también merece atención. El cliente antiguo puede tener un `switch` exhaustivo y no saber presentar el nuevo estado. Decir «solo hemos añadido un valor» no resuelve qué hará esa aplicación. La [matriz de versiones y estados nuevos](/posts/api-enum-clientes-servidores-despliegue) compara también lo que ocurre cuando el valor viaja en una petición.
 
 Y hay cambios que no alteran el tipo: si `amountMinor: 1250` deja de representar céntimos y pasa a representar euros, el esquema de un entero positivo puede seguir cumpliéndose. El comportamiento y las unidades forman parte del contrato, como vimos al [diseñar la primera representación](/posts/api-contrato-esquema-clientes).
 

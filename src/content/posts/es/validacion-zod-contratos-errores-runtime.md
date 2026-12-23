@@ -100,7 +100,7 @@ El cliente puede usar esos pointers para destacar controles, pero no debería in
 
 Después de reservar construimos un DTO con `sku`, `reserved` y `version`. Otro schema de Zod verifica esa representación y rechaza propiedades internas. Es distinto de serializar todo el registro de inventario.
 
-Si falla, devolvemos **500**, no 422: el usuario no puede corregir una salida que construyó el servidor. Pero esa validación ocurre después de modificar el Map. Detectar un fallo no revierte la operación, igual que perder la respuesta no demuestra que la reserva no ocurriera.
+Si falla, devolvemos **500**, no 422: el usuario no puede corregir una salida que construyó el servidor. Pero esa validación ocurre después de modificar el Map. Detectar un fallo no revierte la operación, igual que perder la respuesta no demuestra que la reserva no ocurriera. El [experimento de validación y commit](/posts/validacion-salida-commit-respuesta-perdida) compara esos momentos con una transacción SQLite independiente.
 
 Por eso no recomendamos reintentar un POST automáticamente ante cualquier 500. La [siguiente entrega sobre errores](/posts/errores-api-problem-details-stock-concurrencia) explica cómo distinguir causas sin prometer más de lo que sabemos.
 

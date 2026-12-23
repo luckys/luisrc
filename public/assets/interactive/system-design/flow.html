@@ -5,18 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Recorrido de una petición</title>
   <link rel="stylesheet" href="./workshop.css">
+  <style>
+    svg.flow-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin-top: 0.7rem;
+      background: radial-gradient(#282e44 1px, transparent 1px) 0 0 / 16px 16px, #141622;
+      border: 1px solid var(--border);
+      border-radius: 0.7rem;
+    }
+    .flow-edge { stroke: var(--border-strong); stroke-width: 1.8; stroke-dasharray: 5 5; fill: none; }
+    .flow-node rect { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.6; transition: fill 0.18s ease, stroke 0.18s ease; }
+    .flow-node text { fill: var(--text); font-size: 13px; font-weight: 700; text-anchor: middle; }
+    .flow-node.active-from rect { fill: var(--blue-bg); stroke: var(--blue); stroke-width: 2; }
+    .flow-node.active-to rect { fill: var(--cyan-bg); stroke: var(--cyan); stroke-width: 2; }
+    .flow-node.active-error rect { fill: var(--red-bg); stroke: var(--red); stroke-width: 2; }
+    .flow-node.active-warn rect { fill: var(--amber-bg); stroke: var(--amber); stroke-width: 2; }
+    .flow-node.active-ok rect { fill: var(--green-bg); stroke: var(--green); stroke-width: 2; }
+  </style>
 </head>
 <body>
   <h1>Recorrido de una petición</h1>
   <label for="scenario">Caso</label>
   <select id="scenario"></select>
-  <p>Avanza y retrocede para seguir cada mensaje. El diagrama muestra los componentes relevantes de cada caso.</p>
-  <div id="route" class="route" aria-hidden="true"><span id="from"></span><strong>→</strong><span id="to"></span></div>
-  <div class="detail" role="status"><small id="position"></small><p id="message"></p></div>
+  <p id="scenario-summary">Avanza y retrocede para seguir cada mensaje entre los componentes del caso.</p>
+
+  <svg id="flow-svg" class="flow-canvas" viewBox="0 0 740 260" role="img" aria-labelledby="flow-title">
+    <title id="flow-title">Diagrama interactivo de recorrido entre componentes</title>
+    <defs>
+      <marker id="arr-request" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1L10 5L0 9Z" fill="#7dcfff" />
+      </marker>
+      <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1L10 5L0 9Z" fill="#9ece6a" />
+      </marker>
+      <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1L10 5L0 9Z" fill="#e0af68" />
+      </marker>
+      <marker id="arr-error" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 1L10 5L0 9Z" fill="#f7768e" />
+      </marker>
+    </defs>
+    <g id="edges-layer"></g>
+    <g id="nodes-layer"></g>
+    <g id="active-layer"></g>
+  </svg>
+
+  <div id="state-chips" class="state-bar" aria-label="Estado del sistema"></div>
+
+  <div class="detail" role="status" aria-live="polite">
+    <small id="position"></small>
+    <p id="message"></p>
+  </div>
+
   <div class="buttons">
     <button id="back" type="button">Paso anterior</button>
     <button id="forward" type="button">Paso siguiente</button>
+    <button id="play" type="button">Reproducir</button>
+    <button id="reset" type="button">Reiniciar</button>
+    <div id="step-pills" class="stepper" role="group" aria-label="Pasos"></div>
   </div>
+
   <details><summary>Leer la secuencia completa</summary><ol id="timeline"></ol></details>
   <noscript>Los diagramas y el texto del artículo describen estos recorridos sin JavaScript.</noscript>
   <script type="module" src="./flow.mjs"></script>
