@@ -58,5 +58,17 @@
       "fingerprint": "92bd2d32aabd69cfdc4a548179a8bbb09164390c485818548235b032c802ac70",
       "voice": "en-US-AndrewNeural"
     }
+  },
+  "vde-01": {
+    "es": {
+      "src": "/assets/audio/es-9100a29287dff38f88497167bcc51414c57c2381cd77f8f4a0db681c122fec5e.mp3",
+      "fingerprint": "9100a29287dff38f88497167bcc51414c57c2381cd77f8f4a0db681c122fec5e",
+      "voice": "es-ES-AlvaroNeural"
+    },
+    "en": {
+      "src": "/assets/audio/en-6323e2d18bcec96319659caf81d8c566754dd5f1e62cf5b3891566158189b67a.mp3",
+      "fingerprint": "6323e2d18bcec96319659caf81d8c566754dd5f1e62cf5b3891566158189b67a",
+      "voice": "en-US-AndrewNeural"
+    }
   }
 }
