@@ -5,8 +5,8 @@ published: 2026-12-23T12:02:00Z
 locale: es
 translationKey: vde-02
 slug: verification-driven-engineering
-draft: true
-status: draft
+draft: false
+status: published
 description: "De Rattle y AnTT a una función que reparte trabajo. Una propuesta experimental para discutir qué evidencia hace falta antes de aceptar un cambio."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: diseñar software que podamos verificar"

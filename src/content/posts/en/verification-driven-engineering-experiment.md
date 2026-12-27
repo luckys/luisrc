@@ -5,8 +5,8 @@ published: 2026-12-23T12:02:00Z
 locale: en
 translationKey: vde-02
 slug: verification-driven-engineering-experiment
-draft: true
-status: draft
+draft: false
+status: published
 description: "From Rattle and AnTT to a job queue. How much evidence would you need before accepting a change?"
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"
