@@ -136,7 +136,9 @@ Consulta el [laboratorio de permisos](https://github.com/luckys/luisrc-blog-exam
 node --test tests/policy.test.mjs
 ```
 
-Son cinco tests de política, complementados por trece tests HTTP. El modelo está en memoria, utiliza datos ficticios y no pretende verificar la autenticación. No demuestra aislamiento SQL, cachés coherentes, permisos distribuidos ni una política adecuada para cualquier organización.
+El 27 de diciembre de 2026 ejecuté las cinco pruebas de política y las trece pruebas HTTP con Node.js 26.15.1: pasaron las 18. Entre ellas hay intentos de lectura y modificación entre tenants, cambios de rol y peticiones que intentan alterar el propietario. También comprobé que el visor contiene la misma versión de `policy.mjs` que el laboratorio. Esa coincidencia no prueba por sí sola el funcionamiento de la interfaz.
+
+El modelo está en memoria, utiliza datos ficticios y no pretende verificar la autenticación. No demuestra aislamiento SQL, cachés coherentes, permisos distribuidos ni una política adecuada para cualquier organización.
 
 La función pura permite revisar la decisión; todavía falta comprobar que todos los accesos a datos la utilizan. Esa es la responsabilidad del [siguiente artículo: construir un contexto multi-tenant y mantenerlo hasta la escritura](/posts/autorizacion-multi-tenant-contexto-datos).
 

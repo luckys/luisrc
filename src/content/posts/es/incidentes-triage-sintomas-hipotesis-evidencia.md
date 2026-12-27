@@ -59,6 +59,14 @@ export function selectBatch<T>(pending: readonly T[], batchSize: number): T[] {
 
 `slice(0, 0)` devuelve un array vacío aunque la entrada contenga elementos. El fallo no es que TypeScript permita escribir esa sintaxis: es que el contrato de configuración admite un valor incompatible con el progreso esperado.
 
+## La propia herramienta de mitigación también necesita validar sus entradas
+
+Al revisar el fixture apareció otro problema, distinto del lote cero que causó el incidente sintético. El campo `guarded` estaba tipado como booleano, pero una llamada desde JavaScript podía pasar la cadena `'false'`. Como esa cadena es truthy, se podía guardar una configuración que no respetaba el tipo esperado.
+
+La corrección rechaza explícitamente valores no booleanos cuando se proporciona `guarded`. Una prueba comprueba `'false'`, `null` y `0`, y verifica que el objeto original conserva configuración y revisión. El 27 de diciembre de 2026 pasaron las diez pruebas y la comprobación de tipos. La ruta legacy de `batchSize = 0` se mantiene deliberadamente para reproducir el incidente.
+
+La cronología anterior sigue siendo la de su ejecución original: el verificador conserva las fuentes modificadas después de esa captura y comprueba sus huellas. Las pruebas nuevas no convierten esa cronología histórica en una ejecución del código corregido.
+
 ## Contrastar hipótesis sin inventar componentes
 
 La investigación del fixture combina cuatro observaciones:

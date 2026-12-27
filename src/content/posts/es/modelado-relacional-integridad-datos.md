@@ -27,7 +27,7 @@ Usaremos una tienda ficticia que vende exclusivamente en euros. Un cliente puede
 
 Es una relación **many-to-many** entre pedidos y productos. La tabla intermedia `order_items` representa cada línea y contiene datos de esa relación: cantidad y precio acordado.
 
-<img src="/assets/visuals/database-series/modelo.svg" alt="Customers tiene una relación uno a muchos con Orders. Orders y Products se conectan mediante Order items, que guarda cantidad y precio histórico." width="1490" height="422" loading="lazy" style="width:100%;height:auto" />
+<img src="/assets/visuals/database-series/modelo.svg" alt="Customers tiene una relación uno a muchos con Orders. Orders y Products se conectan mediante Order items, que guarda cantidad y precio histórico. Orders tiene cero o varios Payments." width="1625" height="455" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar el recurso visual](/assets/visuals/database-series/modelo.svg).
 
@@ -135,7 +135,7 @@ INSERT INTO db_model.products VALUES ('BAD','Inválido',-1);
 INSERT INTO db_model.customers VALUES (4,'Otra Ana','ana@example.test');
 ```
 
-La referencia inexistente se rechaza con `23503`, el precio negativo con `23514` y el email repetido con `23505`. Puedes comprobar estas condiciones ejecutando `node --test tests/lab.test.mjs` desde el laboratorio. Las pruebas consultan el estado de PostgreSQL, no solo la respuesta de una función.
+La referencia inexistente se rechaza con `23503`, el precio negativo con `23514` y el email repetido con `23505`. Puedes comprobar estas condiciones ejecutando `node --test tests/lab.test.mjs` desde el laboratorio. Las pruebas consultan el estado de PostgreSQL, no solo la respuesta de una función. El 27 de diciembre de 2026 ejecuté la prueba de integridad seleccionada contra la imagen de PostgreSQL 18 fijada por el laboratorio: pasó. Esa ejecución comprueba los casos definidos en la prueba, no todas las reglas de negocio posibles.
 
 ## Código del artículo
 

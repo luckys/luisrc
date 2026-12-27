@@ -79,12 +79,20 @@ Cada escenario utiliza `withSchema`, también en `tests/database-fixture.mjs`:
 ```javascript
 export async function withSchema(database, run) {
   const fixture = await database.schema()
-  try { return await run(fixture) }
-  finally { await fixture.close() }
+  let result, scenarioError, failed = false
+  try { result = await run(fixture) }
+  catch (error) { failed = true; scenarioError = error }
+  try { await fixture.close() }
+  catch (cleanupError) {
+    if (failed) throw new AggregateError([scenarioError, cleanupError], 'Escenario y limpieza fallaron')
+    throw cleanupError
+  }
+  if (failed) throw scenarioError
+  return result
 }
 ```
 
-El `finally` se ejecuta tanto si pasan las aserciones como si el callback lanza un error. Otro escenario lo comprueba: inserta un pedido, lanza `planned_failure` y después consulta `pg_namespace` para exigir que el schema ya no exista.
+La limpieza se intenta tanto si pasan las aserciones como si el callback lanza un error. Si ambos fallan, `AggregateError` conserva el fallo original y el de limpieza; si falla solo uno, se propaga ese error. Otro escenario lo comprueba: inserta un pedido, lanza `planned_failure` y después consulta `pg_namespace` para exigir que el schema ya no exista.
 
 Los pools se cierran antes de eliminar su schema. Al finalizar el archivo de tests se detiene el contenedor. El wrapper comprueba además que no quede ninguno con el identificador de esa ejecución; si un timeout interrumpe al hijo, puede retirar únicamente esos recursos etiquetados.
 
@@ -108,7 +116,7 @@ docker pull postgres:18-alpine@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d29
 node packages/integration-contracts/scripts/verify.mjs
 ```
 
-Docker debe ser local. El verificador rechaza un daemon remoto y no utiliza una URL de base de datos externa. Se ejecutaron cuatro tests del núcleo, dos del consumidor y nueve con PostgreSQL/HTTP/Pact. La evidencia se guarda solo después de pasar la suite y comprobar el cleanup.
+Docker debe ser local. El verificador rechaza un daemon remoto y no utiliza una URL de base de datos externa. El 27 de diciembre de 2026 se ejecutaron cuatro tests del núcleo, dos del consumidor, dos de propagación de errores del fixture y nueve con PostgreSQL/HTTP/Pact. La evidencia se guarda solo después de pasar la suite y comprobar el cleanup.
 
 ## Garantías y límites
 

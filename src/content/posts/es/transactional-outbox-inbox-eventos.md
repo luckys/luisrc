@@ -67,6 +67,22 @@ La primary key de Inbox combina consumidor y evento. Solo una inserción nueva p
 
 `notifications` es un contador de una proyección **en PostgreSQL**, no un email enviado. Esa precisión importa: insertar en Inbox y llamar a un servicio de correo no se vuelve atómico por compartir una función TypeScript.
 
+## La identidad del evento también forma parte del contrato
+
+La clave `(consumer, event_id)` solo distingue identidades. El consumidor del ejemplo no conserva ni compara el contenido del evento. Si por un error del productor dos hechos distintos reciben `e1`, la segunda inserción encuentra conflicto y el consumidor la trata como repetición, aunque corresponda a otra operación.
+
+La prueba añadida procesa `e1` para `o1` y después intenta aplicar el mismo `e1` a `o2`. En PostgreSQL 18, la primera proyección queda en uno y **no se crea la segunda**. Pasó el 27 de diciembre de 2026; es un caso deliberadamente defectuoso, no una garantía deseable. El esquema del fixture no almacena un payload que permita detectar la discrepancia.
+
+Una implementación puede conservar un fingerprint de campos semánticos junto al identificador y distinguir «misma identidad y mismo contenido» de «misma identidad y contenido incompatible». Hay que definir canonicalización, ámbito del ID, retención y respuesta ante el conflicto. Esa medida permite detectar la discrepancia, pero no decide automáticamente cuál de los dos mensajes es correcto ni sustituye una fuente confiable de identidad. El laboratorio actual **no implementa** ese mecanismo.
+
+Para reproducir el caso con PostgreSQL del laboratorio en marcha, desde `packages/reliable-services`:
+
+```bash
+node --test --test-name-pattern='^Inbox simple:' tests/postgres.test.mjs
+```
+
+La prueba reinicia el esquema `reliable_lab`; úsala solo con datos desechables.
+
 ## Reproducir la caída sin fingir que ocurrió un crash real
 
 El test guarda `o1` y `e1`, ejecuta el consumidor y omite marcar `published_at`. Esa omisión representa el punto de caída después de entregar. La segunda entrega ejecuta el mismo SQL y el contador sigue en uno.

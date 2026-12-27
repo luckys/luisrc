@@ -134,6 +134,12 @@ CREATE TABLE orders (
 
 En DynamoDB Local, la condición que usamos para impedir una segunda inserción de la misma clave es `attribute_not_exists(pk)`. En MongoDB el documento incluye las líneas; comprobar el `_id` duplicado no equivale a demostrar una clave foránea entre colecciones. Cada ejemplo expresa una garantía concreta, no una equivalencia completa entre modelos.
 
+### La misma referencia necesita reglas distintas
+
+El 27 de diciembre de 2026 amplié y ejecuté el laboratorio: el `INSERT` de PostgreSQL con un cliente inexistente se rechazó por la foreign key. En los otros dos ejemplos, un pedido con `customerId = missing` se guardó porque el código de esas inserciones **no comprueba esa referencia**. El `_id` único de MongoDB y la condición `attribute_not_exists(pk)` de DynamoDB Local solo impiden duplicar la clave del pedido; no certifican que exista el cliente.
+
+Esto describe los diseños de la demostración, no una incapacidad general para construir una regla de integridad en esos motores. Una comprobación previa separada de la escritura tampoco basta automáticamente: otra operación podría borrar el cliente entre ambos pasos. Un diseño alternativo debe definir cómo coordina creación y eliminación, qué límites transaccionales necesita y cómo se recupera de fallos. El laboratorio no implementa ni verifica ese protocolo.
+
 La ejecución de Redis fuerza secuencialmente la lectura obsoleta antes de invalidar; no es una prueba de concurrencia. DynamoDB Local es un emulador local, no el servicio gestionado ni una medición de sus costes o distribución. Los contenedores usan datos y credenciales ficticios, y el script elimina los recursos temporales al terminar.
 
 ## Código del artículo

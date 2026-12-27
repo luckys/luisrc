@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dos guardias y una regla</title>
+<style>body{font:1rem system-ui;max-width:48rem;margin:auto;padding:1rem;line-height:1.5;color:#17233a;background:#f8fafc}button,select{font:inherit;padding:.45rem;margin:.3rem .5rem .3rem 0}article{border:1px solid #64748b;border-radius:.5rem;padding:1rem;background:white}output{font-weight:700}</style></head>
+<body><h1>¿Quién queda de guardia?</h1><p>Simulación de un intercalado concreto, no una conexión a PostgreSQL. Las dos sesiones comienzan viendo dos personas activas.</p>
+<label for="level">Aislamiento</label><select id="level"><option value="repeatable">REPEATABLE READ</option><option value="serializable">SERIALIZABLE</option></select><button id="next">Siguiente paso</button><button id="reset">Reiniciar</button>
+<article aria-live="polite"><p id="counter"></p><p id="action"></p><p>Personas activas en estado confirmado: <output id="active">2</output></p></article><p>En otro intercalado la transacción rechazada y el momento del error pueden variar. Los escritores deben participar en el protocolo.</p><script type="module" src="./explorer.mjs"></script></body></html>

@@ -118,7 +118,7 @@ Sin embargo, los 60 segundos empiezan cuando A escribe en Redis, no cuando leyó
 
 Tampoco la expiración sustituye a la invalidación cuando el producto necesita reflejar una escritura antes. Ambos mecanismos atienden problemas distintos.
 
-## Invalidar después del commit es necesario, pero no suficiente
+## En este cache-aside, invalidar después del commit evita una ventana, no todas
 
 Invalidar antes del commit permite que otro lector recargue inmediatamente el valor anterior. Hacerlo después evita esa ventana concreta, pero no la carrera del diagrama ni una caída entre el commit y el `DEL`.
 
@@ -148,6 +148,10 @@ return 1
 ```
 
 Otra operación atómica avanza la marca y elimina el precio solo si recibe una versión mayor; una invalidación tardía de la versión 1 no borra el valor de la versión 2. El ejemplo presupone que cada revisión identifica un único valor, aumenta para cada cambio y cabe en el rango numérico seguro de la implementación. No usa TTL para esa marca: perderla por expiración, eviction o reinicio podría volver a permitir una escritura antigua.
+
+La prueba también simula la pérdida de la marca eliminando el hash con `DEL`: una recarga atrasada con revisión 1 vuelve a aceptarse, aunque PostgreSQL conserva revisión 2 y precio 1200. Al volver a avanzar explícitamente la marca a 2 se elimina ese precio antiguo. Ese paso representa una acción de recuperación controlada por la prueba, no una recuperación automática del servicio. Se ejecutó el 27 de diciembre de 2026 con las imágenes locales fijadas por el laboratorio.
+
+La eliminación deliberada demuestra qué pasa **si la marca ya no está**; no reproduce ni mide cuándo Redis expulsaría una clave, cómo persistiría los datos ni qué sucedería durante un reinicio real. Mientras la marca no se haya reconstruido correctamente, la barrera no puede rechazar esa recarga antigua.
 
 Esta barrera resuelve **el intercalado que se ha probado**, no garantiza coherencia fuerte entre ambos sistemas. Existe una ventana después del commit en PostgreSQL y antes de avanzar la marca en Redis. Si el proceso cae ahí, la invalidación debe recuperarse mediante un mecanismo diseñado para ello; una lectura puede seguir viendo datos antiguos mientras tanto. Hay que decidir también cómo se conservan y reconstruyen las marcas, cómo se controla su crecimiento y qué ocurre ante fallos de Redis. La prueba no implementa esas piezas.
 

@@ -43,6 +43,14 @@ Frente al patrón clásico de una cola con ACK que permite retirar trabajo compl
 
 Si solo necesitamos ejecutar una tarea y no volver a consultarla como historial, mantener un log y sus contratos puede aportar más operación que valor. Tampoco necesitamos Kafka para guardar seis eventos: lo usamos para observar su semántica.
 
+## Un grupo nuevo y uno existente no parten necesariamente del mismo offset
+
+En KafkaJS, `fromBeginning: true` define desde dónde empezar cuando el grupo no tiene una posición válida; no obliga a ignorar una posición confirmada válida. El inicio significa el primer offset **todavía disponible**, que puede ser mayor que cero. La [documentación del consumidor KafkaJS](https://kafka.js.org/docs/consuming) describe esta opción.
+
+La prueba local usa un topic de una partición con offsets 0, 1 y 2. Un grupo lee el 0 sin confirmarlo y vuelve a recibirlo. Después confirma la siguiente posición, 1; al reiniciar, lee 1 y 2, y su posición confirmada queda en 3. Un **grupo nuevo**, suscrito con `fromBeginning: true`, lee 0, 1 y 2 mientras el primero sigue confirmado en 3.
+
+Esta ejecución del 27 de diciembre de 2026 demuestra posiciones independientes y reanudación con Kafka 3.9.1 y KafkaJS 2.2.4 en el broker local. No prueba la expiración de offsets del grupo ni el comportamiento ante una posición fuera de retención. Para reconstruir en producción hay que decidir si crear otro grupo, gestionar un reset explícito o usar otro mecanismo; alterar el offset de un grupo existente afecta a sus consumidores y requiere coordinación.
+
 ## El laboratorio fija una política, no usa defaults invisibles
 
 Archivo: `packages/kafka-streaming/tests/broker.test.mjs`, creación de cada topic de prueba. `name` es un nombre aleatorio propiedad de esa ejecución y `partitions` lo elige el caso.

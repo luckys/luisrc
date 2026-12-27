@@ -1,6 +1,6 @@
 ---
 id: P031
-title: 'Polling o eventos: seguir un pedido sin perder cambios'
+title: 'Polling o eventos: qué cambios puede observar el seguimiento de un pedido'
 published: 2026-10-20T08:00:00Z
 locale: es
 translationKey: polling-eventos-estado-pedido
@@ -118,6 +118,14 @@ Esto no proporciona **exactly once**. Solo evita aplicar dos veces la misma vers
 
 Si se cierra la conexión, el cliente de la demo termina con un error explícito. No hemos construido un bucle automático de reconexión. El test sí demuestra la recuperación obteniendo otro snapshot y abriendo el stream desde esa versión. El artículo de [SSE, reconexión y eventos perdidos](/posts/sse-websockets-reconexion-eventos-perdidos) desarrolla el cliente de interfaz con más detalle.
 
+## Este cliente no es el EventSource del navegador
+
+Aunque el servidor emite frames SSE, el cliente del laboratorio utiliza `fetch`, lee el cuerpo como stream y envía el cursor en `?after=`. Ese diseño le permite inspeccionar el 410. No implementa un parser SSE general ni un bucle automático de reconexión.
+
+La API nativa [`EventSource`](https://html.spec.whatwg.org/multipage/server-sent-events.html) tiene otro contrato. Al reconectar puede enviar el último identificador mediante `Last-Event-ID`, pero el servidor de esta demo solo lee el parámetro `after` y lo ignoraría. Además, el evento `error` de `EventSource` no ofrece directamente el código HTTP 410 para elegir la recuperación que usamos con `fetch`. No basta con reemplazar una llamada por la otra y asumir que el cursor avanzará.
+
+Para un cliente real hay que diseñar juntos el servidor y la recuperación: por ejemplo, aceptar y validar el cursor de reconexión, definir cómo comunicar que venció y volver a obtener el snapshot. La alternativa de leer con `fetch` requiere implementar y probar el parser, la cancelación y el backoff. Ninguna de las dos opciones garantiza por sí sola que una transición se conserve después de agotar la retención.
+
 ## Qué muestra la ejecución y qué no permite concluir
 
 La demo hace una lectura inicial, otra sin cambios y dos después de cambiar el estado. El consumidor de eventos hace su propia lectura inicial y mantiene una conexión SSE. Ambos terminan en shipped, versión 3.
@@ -146,5 +154,7 @@ pnpm install --frozen-lockfile
 pnpm --dir packages/api-integration test
 pnpm --dir packages/api-integration demo
 ```
+
+El 27 de diciembre de 2026 ejecuté `node --test tests/integration.test.mjs` con Node.js 26.15.1: pasaron sus 14 pruebas de HTTP, SSE, GraphQL y gRPC. Son pruebas locales del laboratorio; no cubren la API nativa `EventSource` ni una infraestructura distribuida.
 
 Antes de elegir, escribe dos requisitos: cuánto puede tardar la pantalla en enterarse y si necesita el estado actual o cada transición. Si un snapshot cada pocos segundos cumple el contrato, el polling puede ser una solución suficiente. Si necesitas cambios continuos, diseña también cómo recuperar lo ocurrido mientras nadie escuchaba.

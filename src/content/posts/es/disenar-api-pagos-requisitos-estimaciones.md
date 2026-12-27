@@ -48,6 +48,14 @@ Una respuesta HTTP rápida no demuestra que el pago externo haya finalizado. Si 
 
 Con el volumen hipotético de **51 840 000 solicitudes elegibles** en 30 días, el objetivo de 99,9 % permite hasta **51 840 solicitudes fallidas** en esa ventana. Si el volumen real cambia, cambia ese presupuesto. No es correcto convertirlo automáticamente en minutos de caída: ese cálculo requeriría un SLI basado en tiempo y otras hipótesis. [Google SRE: indicadores y objetivos](https://sre.google/sre-book/service-level-objectives/).
 
+### Redondear el presupuesto sin perder una petición
+
+Para cumplir el objetivo con un número entero de solicitudes, primero calculamos el **mínimo de respuestas correctas**: `ceil(solicitudes × objetivo)`. El máximo de fallos es el total menos ese mínimo. Con 1.000 solicitudes y un objetivo del 90 %, se necesitan 900 respuestas correctas y se admiten 100 fallos. Con tres solicitudes y un objetivo del 90 %, se necesitan las tres; el presupuesto es cero.
+
+La implementación inicial del laboratorio hacía `floor(1000 × (1 - 0.9))` con `Number` de JavaScript y obtenía 99 por redondeo binario. El laboratorio ahora convierte la representación decimal del objetivo en una fracción y hace esa cuenta con enteros; comprueba ambos ejemplos y rechaza recuentos fuera del rango entero seguro. Esto resuelve ese cálculo, no elimina todos los errores de redondeo de los demás resultados. [MDN explica la representación y el rango de Number](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number).
+
+El objetivo que recibe la función es un `Number`: si una operación anterior ya lo redondeó, el cálculo no puede recuperar una intención decimal perdida. En un sistema que exige precisión decimal contractual conviene definir explícitamente el formato de entrada y sus límites.
+
 ## Calcula una primera hipótesis de carga
 
 Suponemos 1 728 000 solicitudes elegibles al día, repartidas en promedio a lo largo de 86 400 segundos. Suponemos también que durante una ventana de pico estable la tasa alcanza cuatro veces la media y la latencia media de extremo a extremo es 150 ms.

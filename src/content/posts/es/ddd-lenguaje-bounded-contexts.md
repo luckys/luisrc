@@ -83,6 +83,14 @@ Un test carga estos casos y los contrasta con la función de traducción logíst
 
 [Ampliar el recorrido del lenguaje](/assets/visuals/domain-design/P044.svg).
 
+## Un término preciso no sustituye el contexto de la decisión
+
+En el laboratorio, `eligibilityFromShipment` recibe un envío y comprueba la forma de su identificador y su estado. **No recibe el pedido que se intenta devolver** y, por tanto, no puede compararlo con `orderId`. Una prueba muestra que un envío entregado de `other-order` también produce `eligible`: ese resultado solo significa «la precondición logística de este envío pasa», no «el envío pertenece a la solicitud actual».
+
+Para una operación real habría que asociar los hechos al pedido correcto, verificar su procedencia y aplicar además autorización, plazo y reglas de importe. El nombre más preciso ayuda a formular esas obligaciones, pero no las implementa. La [entrega sobre el caso completo](/posts/modelar-pedido-pago-devolucion) explora otras reglas con un modelo de juguete distinto; tampoco demuestra integración ni permisos de producción.
+
+El 27 de diciembre de 2026 pasaron las 26 pruebas del paquete y la comprobación de tipos. La prueba descrita documenta una **limitación deliberada**, no una validación de pertenencia.
+
 ## Lleva los verbos del negocio a las operaciones
 
 Un método `processOrder` obliga a abrir su implementación para saber qué promete. `requestRefund` expresa una intención más concreta. Sigue necesitando un contrato: qué importe recibe, qué valida, cuándo confirma y qué devuelve.

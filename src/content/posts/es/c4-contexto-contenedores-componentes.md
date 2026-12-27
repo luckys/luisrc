@@ -79,6 +79,8 @@ En el repositorio, `docs/architecture.json` hace explícitos los padres de cada 
   ],
 ```
 
+El inventario incluye también `payment-adapters`: el fake existe en `src/application.ts` y el adaptador SQL es una propuesta. La relación registrada indica que esos adaptadores implementan el contrato. La comprobación de documentación verifica esa entrada y que el archivo del fake existe; no comprueba que el SQL pendiente esté implementado.
+
 Es un inventario propio del ejercicio, **no un schema oficial C4**. Los tests comprueban IDs únicos, padres, referencias y archivos citados. No generan los dibujos automáticamente ni prueban que los límites elegidos sean adecuados: eso requiere revisión humana con las reglas y restricciones del sistema.
 
 ## Una estructura estática no explica el orden de una confirmación

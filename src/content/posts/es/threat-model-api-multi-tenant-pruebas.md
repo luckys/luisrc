@@ -62,6 +62,20 @@ Estos cuatro escenarios del bloque inicial tienen evidencia ejecutable:
 
 Cada escenario permite escribir una expectativa observable. Para T02 no basta con recibir 404: después consultamos el documento como Bob y verificamos que conserva su título.
 
+## Acceder al documento y modificar sus propiedades son decisiones distintas
+
+Supongamos que Alice puede abrir y cambiar el título de su propio borrador. Esa decisión responde a quién puede actuar sobre **ese objeto**. Todavía no responde qué partes del objeto puede ver o modificar. Si el mismo PATCH acepta `ownerId` o `state`, una autorización correcta sobre el documento puede acompañar a una modificación no autorizada de sus propiedades.
+
+| Pregunta | Ejemplo de fallo | Evidencia del laboratorio |
+| --- | --- | --- |
+| ¿Puede actuar sobre este objeto? | Alice intenta editar el documento de Bob en North o uno de South. | La petición se rechaza y se consulta después el estado con la identidad autorizada. |
+| ¿Puede cambiar esta propiedad? | Alice envía `state` junto con un título de su propio documento. | La variante vulnerable cambia el estado; el comando restringido rechaza el campo y conserva los datos. |
+| ¿Puede ver esta propiedad? | Una respuesta devuelve notas internas junto con el título permitido. | El DTO de salida del caso positivo limita las propiedades devueltas; la prueba no cubre todas las rutas futuras. |
+
+Estas preguntas se corresponden con riesgos distintos del [OWASP API Security Top 10 de 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/): autorización a nivel de objeto y a nivel de propiedad. Una comprobación por ID no sustituye una política de campos de entrada y salida. A la inversa, filtrar propiedades tampoco decide si Alice puede acceder al documento de Bob.
+
+En un producto real, revisaría estas decisiones para cada operación y para las rutas de lista, exportación y cambios de estado. El ejemplo no demuestra que esas rutas existan ni que una proyección fija cubra las necesidades de todos los roles.
+
 ## STRIDE ayuda a preguntar, no decide por nosotros
 
 **STRIDE** agrupa preguntas sobre suplantación, manipulación, repudio, divulgación, denegación de servicio y elevación de privilegios. Podemos recorrer el diagrama y preguntarnos qué variante de cada problema tiene sentido en esa frontera.
@@ -88,7 +102,7 @@ Desde la carpeta extraída, con Node 24.19.0 o posterior:
 pnpm test
 ```
 
-No hay librerías de aplicación que instalar. Las trece pruebas del bloque inicial ejecutan HTTP y SQLite en memoria; el laboratorio compartido añade después las de SSRF. Cada prueba crea sus propios fixtures y los cierra al terminar. Las rutas vulnerables solo existen para comparar comportamientos locales: no publiques el servidor ni abras un túnel.
+No hay librerías de aplicación que instalar. El 27 de diciembre de 2026 ejecuté `node --test tests/lab.test.mjs` con Node.js 26.15.1: pasaron sus trece pruebas. Este bloque utiliza HTTP y SQLite en memoria; el laboratorio compartido añade después las de SSRF. Cada prueba crea sus propios fixtures y los cierra al terminar. Las rutas vulnerables solo existen para comparar comportamientos locales: no publiques el servidor ni abras un túnel.
 
 Los tests combinan caminos legítimos y hostiles. Un título permitido cambia; un token inventado devuelve 401; una ruta de otro tenant devuelve 404; una propiedad extra devuelve 422 sin escritura. La consulta vulnerable expone tres filas ficticias de dos tenants; la parametrizada trata la misma entrada como texto.
 

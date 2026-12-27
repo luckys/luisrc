@@ -103,6 +103,25 @@ docker compose down
 
 La prueba reinicia el esquema `db_concurrency`, por lo que debe ejecutarse únicamente con datos prescindibles. El servidor es un fixture local y utiliza `psql`; para una aplicación real hacen falta un driver con consultas parametrizadas, autenticación y una política de errores y reintentos adecuada.
 
+## La misma reserva puede terminar distinto según el aislamiento
+
+Ahora considera este orden concreto: B abre una transacción y lee que queda una plaza. Después A descuenta la plaza y confirma. Por último, B ejecuta el mismo `UPDATE ... WHERE available > 0 RETURNING available` de arriba.
+
+| Nivel de B | Resultado observado en B | Qué debe interpretar la aplicación |
+| --- | --- | --- |
+| `READ COMMITTED` | Cero filas modificadas | La condición ya no se cumple en la versión examinada por el `UPDATE`; no se reservó. |
+| `REPEATABLE READ` | Error `40001` | La transacción no puede actualizar esa versión tras el cambio concurrente; hay que descartar el intento. |
+
+La diferencia no convierte una de las salidas en un éxito. Ante `40001`, si la política permite reintentar, abre una transacción nueva y repite **todas las lecturas y decisiones**; al volver a evaluar el stock, puede concluir que no queda plaza. No repitas solamente la última sentencia con decisiones antiguas. La [documentación de aislamiento de PostgreSQL](https://www.postgresql.org/docs/18/transaction-iso.html) describe el conflicto de actualización en `REPEATABLE READ`.
+
+El 27 de diciembre de 2026 se ejecutó una prueba de este intercalado con dos sesiones en PostgreSQL 18: observó esas dos salidas y stock final cero. La prueba fuerza el orden esperando cada respuesta; no mide contención ni prueba todos los posibles horarios de ejecución. Para reproducirla desde `packages/database-fundamentals` con el PostgreSQL del laboratorio iniciado:
+
+```bash
+node --test --test-name-pattern='^reserva: el nivel' tests/lab.test.mjs
+```
+
+La prueba reinicia `db_concurrency`, de modo que solo debe ejecutarse sobre datos de laboratorio.
+
 ## Para una inserción única, declara la unicidad
 
 La tabla del laboratorio permite una reserva por recurso. En este ejemplo `resource_id` ya representa una plaza y un intervalo concretos, no cualquier reserva futura de una sala.

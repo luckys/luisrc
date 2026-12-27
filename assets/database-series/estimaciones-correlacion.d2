@@ -1,0 +1,10 @@
+direction: right
+**.style.font-size: 22
+datos: "100.000 eventos\ntenant 1: 1.000 pending\notros tenants: 99.000 done"
+independiente: "Estimación con\nestadísticas por columna\n8 filas"
+extendida: "Estimación con\nestadísticas multicolumna\n893 filas"
+real: "Resultado observado\n1.000 filas"
+datos -> independiente
+datos -> extendida
+independiente -> real: "misma consulta"
+extendida -> real: "misma consulta"

@@ -119,7 +119,7 @@ La instrumentación también tiene coste. Compara mediciones repetidas, registra
 
 **ANALYZE** recopila estadísticas de distribución, valores frecuentes y otros datos que el planner utiliza para estimar. Después de cambios grandes, comprueba que las estadísticas sean adecuadas. [Estadísticas del planner](https://www.postgresql.org/docs/18/planner-stats.html).
 
-Si estima diez filas y devuelve cien mil, investiga antes de culpar al operador final. Puede haber distribución sesgada, columnas correlacionadas o expresiones difíciles de estimar. Las **extended statistics** sirven para ciertas dependencias entre columnas, no para corregir cualquier estimación.
+Si estima diez filas y devuelve cien mil, investiga antes de culpar al operador final. Puede haber distribución sesgada, columnas correlacionadas o expresiones difíciles de estimar. Las **extended statistics** sirven para ciertas dependencias entre columnas, no para corregir cualquier estimación. El [laboratorio de columnas correlacionadas](/posts/postgresql-estadisticas-correlacion-columnas) reproduce la diferencia entre estimación y filas reales antes y después de recopilarlas.
 
 Un **nested loop join** repite la búsqueda interior para filas del lado exterior; puede ser muy apropiado con pocas filas y acceso indexado. Un **hash join** construye una estructura hash para combinar coincidencias. Un **merge join** combina entradas ordenadas. No son categorías de «bueno, malo y moderno»: su coste depende de volumen, memoria y accesos.
 

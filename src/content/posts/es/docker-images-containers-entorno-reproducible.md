@@ -63,6 +63,12 @@ La API expone `POST /notes` y `GET /notes/:id`. Las notas son inmutables en este
 
 La API no necesita guardar archivos propios. Por eso su filesystem raíz puede ser de solo lectura. PostgreSQL recibe un volumen para los datos, mientras que Redis se configura sin persistencia. Las tres decisiones son intencionales; marcar todo como persistente solo ocultaría qué estado necesita realmente cada servicio.
 
+## Una caché disponible también puede contener datos inválidos
+
+Que Redis responda no demuestra que su valor sea utilizable. Las pruebas nuevas pasan al lector JSON mal formado, una nota vacía y una nota con otro identificador. En los tres casos descarta el valor, consulta la fuente simulada y vuelve a cachear la nota válida. Si la fuente también falla, propaga el error en vez de inventar una respuesta.
+
+Estas pruebas se ejecutaron el 27 de diciembre de 2026 con funciones simuladas: no alteran Redis ni PostgreSQL reales. Pasaron siete pruebas del paquete y la comprobación de tipos. La tolerancia a una caché inválida no demuestra que una nota bien formada sea la versión más reciente; esa es otra cuestión de coherencia.
+
 ## Qué significa reproducir el entorno en este laboratorio
 
 Queremos que un checkout con las mismas entradas permita levantar los servicios y repetir el comportamiento del ejercicio. Fijamos versiones, digests, lockfile, esquema inicial y configuración de Compose. Después comprobamos la creación y lectura de una nota.
@@ -87,7 +93,7 @@ node packages/container-environments/node_modules/typescript/bin/tsc --noEmit -p
 
 Se necesita Docker Engine con Compose y acceso a las images y paquetes si todavía no están descargados. `exercise` construye y ejecuta servicios reales; al terminar elimina sus containers, redes y volúmenes. Conserva las images del ejercicio para poder inspeccionarlas.
 
-`verify` comprueba el archivo guardado y sus hashes. No vuelve a ejecutar Docker. Esta diferencia importa al revisar evidencia: una captura consistente acredita aquel recorrido, mientras que una nueva ejecución comprueba que el entorno actual sigue funcionando.
+`verify` comprueba el archivo guardado y las huellas de las fuentes de aquella captura. El lockfile y la configuración del workspace han cambiado desde entonces, por lo que conserva copias históricas verificadas; las pruebas nuevas tampoco formaron parte de esa ejecución. No vuelve a ejecutar Docker ni afirma que el workspace actual reproduzca el mismo build. Una nueva ejecución es la que comprueba el entorno actual.
 
 El archivo `evidence/compose.json` conserva diez fases observadas, versiones y entradas del build. El identificador de proyecto y las notas pertenecen al laboratorio. No son registros de un servicio de producción.
 

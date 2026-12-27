@@ -100,6 +100,14 @@ La [documentación de Redis](https://redis.io/docs/latest/commands/xautoclaim/) 
 
 Redis se ejecutó en memoria y no se reinició. Tampoco simulamos un efecto externo, persistencia del broker, DLQ o una caída de red. La prueba muestra recuperación tras terminar un worker, no una garantía general de entrega o de efecto único.
 
+### Confirmado para un grupo no significa borrado del stream
+
+Tras el primer `XACK`, el laboratorio consulta `XPENDING` y obtiene cero pendientes para ese grupo. Después consulta `XRANGE` con el mismo ID: la entrada sigue en el stream; `XLEN` devuelve uno. Esta comprobación se ejecutó el 27 de diciembre de 2026 con el Redis local del laboratorio.
+
+La lista de pendientes pertenece al grupo y representa entregas que ese grupo aún no ha confirmado. El stream conserva entradas según su propia gestión. `XACK` retira el ID de la lista de pendientes del grupo, no equivale por sí mismo a [`XDEL`](https://redis.io/docs/latest/commands/xdel/) ni a una política de retención. Otros grupos pueden tener necesidades distintas; borrar o recortar entradas requiere diseñar esa política considerando a todos los consumidores.
+
+El experimento utiliza un único grupo y no ejecuta `XDEL`, recorte, reinicio de Redis ni recuperación de otro grupo. La permanencia observada no es una promesa de retención indefinida.
+
 ### ¿Y si el primer worker estaba lento, pero seguía vivo?
 
 El mismo laboratorio ejecuta un segundo escenario con otro mensaje. Esta vez A lo recibe y espera; B lo reclama con `XAUTOCLAIM` usando de nuevo un umbral de inactividad de cero. El controlador comprueba con `XPENDING` que Redis asigna el mensaje pendiente a B y que A sigue en ejecución.

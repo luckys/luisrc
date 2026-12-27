@@ -137,6 +137,8 @@ cd luisrc-blog-examples/packages/stripe-port-adapter
 
 La prueba arranca **stripe-mock**, el simulador oficial, con un puerto efímero accesible desde `127.0.0.1`. Comprueba que acepta la petición y que el adaptador interpreta su respuesta. También prueba el fake, la validación de entrada y el rechazo de claves live. Se ejecutó localmente sin credenciales de una cuenta.
 
+La batería incluye también un servidor HTTP local controlado que devuelve un importe distinto al solicitado. El adaptador rechaza esa respuesta y la prueba observa una sola petición. Otros casos comprueban que el caso de uso rechaza una referencia o estado inválidos y propaga un fallo del proveedor. El 27 de diciembre de 2026 pasaron las cinco pruebas, incluida la del simulador oficial. El servidor de respuesta errónea es un fixture propio: no representa el comportamiento de Stripe.
+
 **stripe-mock no es Stripe testmode**: no mantiene estado y sus respuestas son fixtures. Sirve para una comprobación básica de la forma de la petición, no para verificar cobros, idempotencia o comportamiento real. El propio proyecto recomienda probar integraciones contra testmode. [Limitaciones de stripe-mock](https://github.com/stripe/stripe-mock).
 
 El repositorio incluye un adaptador opcional para testmode que exige una clave `sk_test_` y utiliza el destino HTTPS fijo de Stripe. **No se ha ejecutado con una cuenta de prueba**, por lo que esa integración sigue pendiente de verificación. Al ejecutarlo se crea un objeto en la cuenta test; la clave debe permanecer en el entorno seguro del usuario y nunca incorporarse al código o a los registros. No hay reintentos, reconciliación ni webhooks en este ejemplo.

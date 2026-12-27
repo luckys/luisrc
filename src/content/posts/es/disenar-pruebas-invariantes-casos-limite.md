@@ -107,7 +107,11 @@ Ese último límite importa porque **TypeScript** usa el `number` de JavaScript 
 
 También probamos `toString` y `constructor` como comandos inválidos. Un objeto tiene propiedades heredadas: consultar una tabla sin distinguir sus claves propias podría aceptar algo que no es una transición. No son strings extravagantes elegidos para engordar la suite; atacan una suposición concreta de la implementación.
 
-Conviene revisar también los dos valores válidos justo en la frontera de un formato. Esta suite no agota todos los IDs posibles. Tener veinte combinaciones de estado completas no convierte la validación de entradas en exhaustiva.
+Una prueba anterior construía un ID largo repitiendo `j-a`. Esa entrada incumplía tanto la longitud como el formato, porque contenía guiones adicionales. Si se rechazaba, no sabíamos qué condición había provocado el rechazo.
+
+La nueva prueba separa las causas: acepta `j-` más uno y treinta y dos caracteres `a`, rechaza treinta y tres `a` sin introducir otro carácter inválido y comprueba el guion bajo aparte. También verifica que una repetición terminal con `Number.MAX_SAFE_INTEGER` no incrementa la versión, mientras que un cambio real desde ese valor se rechaza por overflow.
+
+El 27 de diciembre de 2026 pasaron 29 pruebas de núcleo y servicio y la comprobación de tipos. La suite sigue sin agotar todos los IDs o secuencias: veinte combinaciones inmediatas no convierten la validación en exhaustiva.
 
 ## Arrange, Act, Assert ayuda a leer la decisión
 
@@ -129,7 +133,7 @@ node --test packages/testing-strategy/tests/core.test.mjs packages/testing-strat
 node packages/testing-strategy/node_modules/typescript/bin/tsc --noEmit -p packages/testing-strategy/tsconfig.json
 ```
 
-Usamos Node 24.19.0 y TypeScript 5.9.2. El comando de pruebas de núcleo ejecuta 28 pruebas del núcleo y del servicio, incluidas las veinte combinaciones. Los tests HTTP y SQLite van en otro comando; no son necesarios para observar esta tabla pura.
+Usamos Node 24.19.0 y TypeScript 5.9.2. El comando de pruebas de núcleo ejecuta 29 pruebas del núcleo y del servicio, incluidas las veinte combinaciones. Los tests HTTP y SQLite van en otro comando; no son necesarios para observar esta tabla pura.
 
 ## Garantías y límites
 

@@ -35,6 +35,20 @@ El helper del laboratorio recibe un reloj y una función de espera para probarlo
 
 [Ampliar el diagrama](/assets/visuals/reliable-services/DIST-RETRIES.svg).
 
+## Un éxito tardío también puede superar la deadline
+
+El helper comprueba la deadline **antes** de empezar cada intento y antes de esperar. No vuelve a comprobarla cuando la operación devuelve éxito, ni puede obligar a una promesa a terminar. Una prueba con reloj simulado entrega 250 ms disponibles a una operación que ignora ese argumento; la operación avanza el reloj a 300 ms y devuelve `late-success`. El helper devuelve ese éxito aunque ya se haya superado la deadline.
+
+La prueba pasó el 27 de diciembre de 2026 y no espera 300 ms reales. Hace visible el contrato concreto del helper, no una política obligatoria para todas las APIs. Para acotar una espera real, el cliente de I/O debe aplicar el tiempo restante y soportar cancelación; envolver una promesa en `Promise.race` puede dejar de esperar, pero no cancela por sí solo el trabajo subyacente.
+
+Rechazar localmente un éxito tardío tampoco demuestra que un cargo o una escritura remota no hayan ocurrido. Si la respuesta se descarta o la conexión se interrumpe, la aplicación necesita tratar el resultado según el contrato de identidad y reconciliación de esa operación. El ejemplo no implementa esa reconciliación.
+
+```bash
+node --test --test-name-pattern='deadline:' tests/core.test.mjs
+```
+
+Ejecuta el comando desde `packages/reliable-services`.
+
 ## Exponential backoff con full jitter
 
 Con **full jitter**, la espera se elige aproximadamente entre cero y el menor de un límite y una base multiplicada por una potencia de dos. La intención es separar clientes que fallaron al mismo tiempo, no garantizar que el siguiente intento funcionará.

@@ -88,6 +88,18 @@ Las posibilidades no son garantías automáticas. Un servicio sin límites de re
 
 También hay fallos compartidos entre microservicios: base de datos, red, credenciales o librerías con el mismo defecto. Separar procesos reduce ciertos acoplamientos y crea otros. Hay que identificar cuáles importan para el sistema concreto.
 
+## Dos componentes pueden fallar en las mismas solicitudes
+
+Supongamos que una operación necesita obtener una respuesta correcta tanto de Shipping como de Reporting. En 1.000 solicitudes hipotéticas, cada componente falla en diez. Para contar los errores de la operación no basta con sumar veinte: algunas solicitudes pueden estar en ambos grupos.
+
+Si los diez fallos coinciden, fallan diez solicitudes. Si no coincide ninguno, fallan veinte. En ambos casos cada componente tiene la misma proporción individual de fallos, pero la operación conjunta no. La regla es `fallos de A + fallos de B − fallos coincidentes`.
+
+<iframe src="/assets/interactive/disponibilidad-dependencias/explorer.html" title="Simulación de fallos coincidentes en dos dependencias" loading="lazy" width="100%" height="470" style="border:1px solid #64748b;border-radius:12px"></iframe>
+
+[Abre la simulación](/assets/interactive/disponibilidad-dependencias/explorer.html) y cambia la coincidencia entre cero y diez. Si los eventos de éxito fueran estadísticamente independientes, el producto `0,99 × 0,99 = 0,9801` daría una disponibilidad esperada del 98,01 %. La independencia es una hipótesis, no una consecuencia de ejecutar dos procesos. Una base de datos o red compartida puede hacer que los fallos coincidan; otros patrones de dependencia producen resultados diferentes.
+
+El ejemplo cuenta la misma población de solicitudes, exige ambas dependencias y presupone que no hay otros fallos. No mide un servicio, no calcula un SLO temporal ni predice el efecto de extraer Reporting. En una decisión real hay que identificar rutas obligatorias, fallos comunes, degradación aceptable y evidencia de producción antes de asignar probabilidades. La simulación y sus extremos se verifican con `node --test tests/disponibilidad-dependencias.test.mjs`.
+
 ## Dos mitos que llevan a decidir antes de mirar el problema
 
 «Un monolito no escala» es un mito. Se pueden usar réplicas, optimizar consultas, separar trabajos y ajustar recursos. Lo que puede limitar una arquitectura es la carga, el estado compartido, las dependencias y cómo se opera, no su etiqueta por sí sola.

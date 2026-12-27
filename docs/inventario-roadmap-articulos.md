@@ -5,7 +5,7 @@ Una coincidencia indica **existencia de un candidato**, no cobertura completa, r
 cumplimiento del laboratorio ni preparación para publicar. Todos esos puntos requieren revisión.
 
 - Fichas: 175; fichas con al menos un candidato: 175; sin candidato: 0.
-- Los IDs P032, P034–P042, P049, P052 y P121 usan correspondencias manuales porque sus artículos emplean otros identificadores.
+- Los IDs P032–P042, P044, P047–P050, P052–P054 y P121 incluyen correspondencias manuales porque algunos artículos emplean otros identificadores.
 - Una ficha puede tener varios artículos; el ID compartido no garantiza que uno de ellos cubra todo el temario.
 - El estado de borrador y las dependencias deben verificarse en cada archivo; este inventario no cambia la publicación.
 
@@ -45,28 +45,28 @@ Regenerar desde la raíz con `python3 scripts/inventory-editorial.py`.
 | P030 | Seguridad avanzada de APIs | [threat-model-api-multi-tenant-pruebas](../src/content/posts/es/threat-model-api-multi-tenant-pruebas.md) |
 | P031 | REST, GraphQL, gRPC, Webhooks y APIs por eventos | [polling-eventos-estado-pedido](../src/content/posts/es/polling-eventos-estado-pedido.md) |
 | P032 | Bases de datos relacionales y modelado | [modelado-relacional-integridad-datos](../src/content/posts/es/modelado-relacional-integridad-datos.md) |
-| P033 | SQL básico y avanzado para análisis y backend | [sql-not-in-null-not-exists](../src/content/posts/es/sql-not-in-null-not-exists.md) |
+| P033 | SQL básico y avanzado para análisis y backend | [sql-not-in-null-not-exists](../src/content/posts/es/sql-not-in-null-not-exists.md), [sql-joins-null-agregaciones](../src/content/posts/es/sql-joins-null-agregaciones.md), [sql-cte-ventanas-cohortes](../src/content/posts/es/sql-cte-ventanas-cohortes.md) |
 | P034 | Normalización y desnormalización de datos | [normalizacion-desnormalizacion-datos](../src/content/posts/es/normalizacion-desnormalizacion-datos.md) |
 | P035 | Índices y estructuras internas de PostgreSQL | [indices-postgresql-fundamentos](../src/content/posts/es/indices-postgresql-fundamentos.md) |
-| P036 | Cómo ejecuta PostgreSQL una consulta | [explain-analyze-postgresql](../src/content/posts/es/explain-analyze-postgresql.md) |
-| P037 | Transacciones, ACID y niveles de aislamiento | [propiedades-acid-bases-de-datos](../src/content/posts/es/propiedades-acid-bases-de-datos.md) |
+| P036 | Cómo ejecuta PostgreSQL una consulta | [postgresql-estadisticas-correlacion-columnas](../src/content/posts/es/postgresql-estadisticas-correlacion-columnas.md), [explain-analyze-postgresql](../src/content/posts/es/explain-analyze-postgresql.md) |
+| P037 | Transacciones, ACID y niveles de aislamiento | [propiedades-acid-bases-de-datos](../src/content/posts/es/propiedades-acid-bases-de-datos.md), [transacciones-postgresql-ejemplos-practicos](../src/content/posts/es/transacciones-postgresql-ejemplos-practicos.md), [aislamiento-mvcc-postgresql](../src/content/posts/es/aislamiento-mvcc-postgresql.md), [reintentos-transacciones-serializables-postgresql](../src/content/posts/es/reintentos-transacciones-serializables-postgresql.md) |
 | P038 | Concurrencia y bloqueos en bases de datos | [concurrencia-bloqueos-postgresql](../src/content/posts/es/concurrencia-bloqueos-postgresql.md) |
 | P039 | Redis y patrones de caché | [redis-cache-consistencia](../src/content/posts/es/redis-cache-consistencia.md) |
 | P040 | SQL, NoSQL y motores especializados | [elegir-sql-nosql-motores-especializados](../src/content/posts/es/elegir-sql-nosql-motores-especializados.md) |
 | P041 | Migraciones, particionado y evolución del dato | [migraciones-base-datos-sin-romper-aplicacion](../src/content/posts/es/migraciones-base-datos-sin-romper-aplicacion.md) |
 | P042 | System Design: requisitos y estimación de capacidad | [disenar-api-pagos-requisitos-estimaciones](../src/content/posts/es/disenar-api-pagos-requisitos-estimaciones.md) |
 | P043 | Principios de diseño: cohesión, acoplamiento y SOLID | [cohesion-srp-razones-cambio](../src/content/posts/es/cohesion-srp-razones-cambio.md) |
-| P044 | Domain-Driven Design: dominio y límites | [ddd-lenguaje-bounded-contexts](../src/content/posts/es/ddd-lenguaje-bounded-contexts.md) |
+| P044 | Domain-Driven Design: dominio y límites | [ddd-lenguaje-bounded-contexts](../src/content/posts/es/ddd-lenguaje-bounded-contexts.md), [bounded-context-limites-modelos](../src/content/posts/es/bounded-context-limites-modelos.md), [value-objects-igualdad-inmutabilidad](../src/content/posts/es/value-objects-igualdad-inmutabilidad.md), [value-objects-agregados-invariantes](../src/content/posts/es/value-objects-agregados-invariantes.md), [repositorios-eventos-dominio-concurrencia](../src/content/posts/es/repositorios-eventos-dominio-concurrencia.md), [domain-events-hechos-confirmacion](../src/content/posts/es/domain-events-hechos-confirmacion.md), [modelar-pedido-pago-devolucion](../src/content/posts/es/modelar-pedido-pago-devolucion.md) |
 | P045 | Arquitectura hexagonal y Clean Architecture | [arquitectura-hexagonal-puertos-adaptadores](../src/content/posts/es/arquitectura-hexagonal-puertos-adaptadores.md) |
 | P046 | Arquitectura en capas, monolito modular y microservicios | [monolito-microservicios-despliegue-costes](../src/content/posts/es/monolito-microservicios-despliegue-costes.md) |
-| P047 | C4, ADR y documentación de decisiones | [c4-contexto-contenedores-componentes](../src/content/posts/es/c4-contexto-contenedores-componentes.md) |
-| P048 | Fundamentos de sistemas distribuidos | [replicacion-consistencia-lecturas-obsoletas](../src/content/posts/es/replicacion-consistencia-lecturas-obsoletas.md) |
-| P049 | Idempotencia y garantías de entrega | [idempotencia-api-claves-efectos](../src/content/posts/es/idempotencia-api-claves-efectos.md) |
-| P050 | Colas y procesamiento asíncrono | [colas-caida-efecto-antes-ack](../src/content/posts/es/colas-caida-efecto-antes-ack.md) |
+| P047 | C4, ADR y documentación de decisiones | [c4-contexto-contenedores-componentes](../src/content/posts/es/c4-contexto-contenedores-componentes.md), [adr-decisiones-arquitectura-evidencia](../src/content/posts/es/adr-decisiones-arquitectura-evidencia.md), [rfc-adr-design-review-decisiones-arquitectura](../src/content/posts/es/rfc-adr-design-review-decisiones-arquitectura.md) |
+| P048 | Fundamentos de sistemas distribuidos | [replicacion-consistencia-lecturas-obsoletas](../src/content/posts/es/replicacion-consistencia-lecturas-obsoletas.md), [quorum-interseccion-lecturas-escrituras](../src/content/posts/es/quorum-interseccion-lecturas-escrituras.md), [relojes-logicos-lamport-causalidad](../src/content/posts/es/relojes-logicos-lamport-causalidad.md), [cap-pacelc-particiones-latencia-consistencia](../src/content/posts/es/cap-pacelc-particiones-latencia-consistencia.md), [fallos-parciales-timeout-resultado-desconocido](../src/content/posts/es/fallos-parciales-timeout-resultado-desconocido.md) |
+| P049 | Idempotencia y garantías de entrega | [idempotencia-api-claves-efectos](../src/content/posts/es/idempotencia-api-claves-efectos.md), [idempotencia-reconciliacion-resultado-incierto](../src/content/posts/es/idempotencia-reconciliacion-resultado-incierto.md) |
+| P050 | Colas y procesamiento asíncrono | [colas-caida-efecto-antes-ack](../src/content/posts/es/colas-caida-efecto-antes-ack.md), [colas-ack-leases-trabajos-duplicados](../src/content/posts/es/colas-ack-leases-trabajos-duplicados.md), [aws-sqs-visibilidad-reintentos-batches](../src/content/posts/es/aws-sqs-visibilidad-reintentos-batches.md) |
 | P051 | Event Streaming con Kafka | [kafka-topics-log-retencion-replay](../src/content/posts/es/kafka-topics-log-retencion-replay.md) |
 | P052 | Consistencia eventual, Outbox, Inbox y eventos | [transactional-outbox-inbox-eventos](../src/content/posts/es/transactional-outbox-inbox-eventos.md) |
-| P053 | Sagas, máquinas de estados y ejecución duradera | [workflow-replay-determinismo-historial](../src/content/posts/es/workflow-replay-determinismo-historial.md) |
-| P054 | Resiliencia: timeouts, breakers, bulkheads y backpressure | [reintentos-capas-amplificacion-presupuesto](../src/content/posts/es/reintentos-capas-amplificacion-presupuesto.md) |
+| P053 | Sagas, máquinas de estados y ejecución duradera | [workflow-replay-determinismo-historial](../src/content/posts/es/workflow-replay-determinismo-historial.md), [sagas-compensaciones-workflows-duraderos](../src/content/posts/es/sagas-compensaciones-workflows-duraderos.md) |
+| P054 | Resiliencia: timeouts, breakers, bulkheads y backpressure | [reintentos-capas-amplificacion-presupuesto](../src/content/posts/es/reintentos-capas-amplificacion-presupuesto.md), [retries-deadlines-backoff-backpressure](../src/content/posts/es/retries-deadlines-backoff-backpressure.md) |
 | P055 | Estrategias de pruebas de software | [disenar-pruebas-invariantes-casos-limite](../src/content/posts/es/disenar-pruebas-invariantes-casos-limite.md) |
 | P056 | Integración y pruebas de contrato | [testcontainers-postgresql-integracion-ciclo-vida](../src/content/posts/es/testcontainers-postgresql-integracion-ciclo-vida.md) |
 | P057 | Property-based testing, fuzzing y fault injection | [property-based-testing-generadores-invariantes](../src/content/posts/es/property-based-testing-generadores-invariantes.md) |

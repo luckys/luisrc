@@ -52,7 +52,10 @@ Nuestra función recibe un vocabulario cerrado y un contexto explícito. Archivo
 ```typescript
 export function operationLog(event: 'job.accepted' | 'job.finished', operationId: string,
   requestId: string, result: 'accepted' | 'ok' | 'error', ctx: Context) {
-  if (!/^op-\d{3,8}$/.test(operationId) || !/^req-\d{3,8}$/.test(requestId)) {
+  if (event !== 'job.accepted' && event !== 'job.finished') throw new TypeError('fixture event required')
+  if (result !== 'accepted' && result !== 'ok' && result !== 'error') throw new TypeError('fixture result required')
+  if (typeof operationId !== 'string' || typeof requestId !== 'string' ||
+      !/^op-\d{3,8}$/.test(operationId) || !/^req-\d{3,8}$/.test(requestId)) {
     throw new TypeError('fixture IDs required')
   }
   const span = trace.getSpanContext(ctx)
@@ -66,6 +69,10 @@ export function operationLog(event: 'job.accepted' | 'job.finished', operationId
 El archivo completo importa `trace`, `isSpanContextValid` y el tipo `Context` de `@opentelemetry/api`. La función devuelve un objeto; el fixture lo archiva en memoria. **No es un pipeline de logs de producción**: faltan, entre otras cosas, timestamps de emisión, niveles, transporte, retención y controles de acceso.
 
 La validación de IDs es deliberadamente estrecha porque los genera este laboratorio. No es una recomendación de IDs secuenciales para una API pública. Si cambiamos el formato, tendremos que adaptar el contrato y sus tests.
+
+La versión anterior confiaba en las uniones de TypeScript para `event` y `result`. Una llamada desde JavaScript podía introducir texto arbitrario. Además, `RegExp.test` convertía un objeto a string antes de validar el ID. La corrección valida esos valores y comprueba el tipo del ID antes de aplicar la expresión regular. Las diez pruebas y la comprobación de tipos pasaron el 27 de diciembre de 2026; esto no valida todas las combinaciones semánticas de evento y resultado ni garantiza ausencia universal de datos sensibles.
+
+La captura anterior del navegador se conserva como evidencia histórica, con copias verificadas de las fuentes originales modificadas después. No se repitió esa captura para atribuirla al código corregido.
 
 En runtime también validamos las entradas HTTP del fixture. Los tipos de TypeScript no inspeccionan por sí solos un body recibido de la red.
 

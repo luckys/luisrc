@@ -43,9 +43,11 @@ export function percentile(values: readonly number[], p: number): number | null 
   if (values.some((value) => !Number.isFinite(value) || value < 0)) throw new RangeError('sample')
   if (values.length === 0) return null
   const sorted = [...values].sort((a, b) => a - b)
-  return sorted[Math.ceil(p * sorted.length) - 1]!
+  return sorted[nearestRank(sorted.length, p) - 1]!
 }
 ```
+
+`nearestRank` calcula la posición con aritmética entera a partir de la representación decimal recibida de `p`; su implementación completa está en el laboratorio. Esa precisión importa en la frontera: en JavaScript, `0.07 * 100` puede ser ligeramente mayor que 7 y `Math.ceil` elegiría erróneamente la octava observación. El test añadido distingue p=0,07, que elige la séptima, de `0.07000000000000002`, que elige la octava. No recupera una intención decimal que ya se hubiera perdido antes de llamar a la función.
 
 Con `[10, 20, 30, 40, 100]`, p50 es 30 y p95 es 100. Una sola observación decide la cola de una muestra tan pequeña. Mostrar muchos decimales no añade información que no hemos recogido.
 
@@ -90,6 +92,8 @@ Para sumar dos histogramas exigimos los mismos límites. Después sumamos sus co
 Dos herramientas pueden obtener números algo distintos usando interpolación en lugar de nearest-rank. Eso no demuestra que una esté rota. Antes de investigar un decimal, hay que revisar el método y qué observaciones se incluyeron.
 
 El laboratorio conserva las muestras HTTP, las métricas de k6 y nuestros cálculos separados en `evidence/load.json`. Podemos recalcularlos. El informe no contiene únicamente un p99 que ya no sabemos de dónde salió.
+
+La versión original del cálculo está conservada junto a las capturas con su huella original. Al corregir la frontera decimal se recalcularon los resúmenes de las siete ventanas archivadas: coincidieron con los valores anteriores. No se repitió la carga ni se cambian sus muestras históricas. El verificador contrasta la copia archivada con la huella y comprueba los resúmenes con el cálculo actual.
 
 No mezclamos tampoco una ventana de cinco segundos bajo stress con otra de sesenta a baja carga para afirmar un único comportamiento estable. Cada escenario tiene su contexto.
 

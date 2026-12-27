@@ -92,6 +92,29 @@ El primer `SELECT` sigue mostrando 3500; después del **refresh**, muestra 4500.
 
 La materialized view no es adecuada si cada lectura exige inmediatamente el último estado. También tiene coste de refresco y locks; `REFRESH ... CONCURRENTLY` tiene requisitos y un coste distinto, no convierte la actualización en gratuita. [Materialized views](https://www.postgresql.org/docs/18/rules-materializedviews.html).
 
+## Detectar una copia desactualizada sin ocultar filas ausentes
+
+Comparar solo clientes presentes en ambas vistas con un `INNER JOIN` detectaría un total cambiado, pero ocultaría un cliente nuevo o eliminado desde el último refresh. La consulta siguiente conserva las claves de ambos lados. `customer_totals` es la fuente calculada desde las tablas; `customer_summary` es la copia materializada.
+
+Archivo: sesión `psql`, después de preparar las vistas del laboratorio.
+
+```sql
+SELECT coalesce(a.id, m.customer_id) AS customer_id,
+       a.total_minor AS actual_minor,
+       m.total_minor AS cached_minor
+FROM db_model.customer_totals AS a
+FULL OUTER JOIN db_model.customer_summary AS m ON m.customer_id = a.id
+WHERE a.id IS NULL OR m.customer_id IS NULL
+   OR a.total_minor IS DISTINCT FROM m.total_minor
+ORDER BY customer_id;
+```
+
+`FULL OUTER JOIN` incluye una fila aunque falte del otro lado. Comprobamos la ausencia mediante las claves, que no son nulas en las fuentes. `IS DISTINCT FROM` compara también valores nulos sin producir el resultado desconocido de `<>` con NULL. El [manual de PostgreSQL](https://www.postgresql.org/docs/18/functions-comparison.html) precisa su semántica.
+
+En la prueba local, tras refrescar no hay diferencias. Al aumentar una cantidad, añadir un cliente y eliminar otro cliente sin pedidos, aparecen respectivamente `4500 | 3500`, `0 | NULL` y `NULL | 0`; después de refrescar desaparecen. El 27 de diciembre de 2026 pasaron esa prueba y la prueba original de obsolescencia en PostgreSQL 18.
+
+El resultado representa una comparación en la instantánea de esa consulta, no una reparación automática ni una garantía de que otra escritura no llegue después. En un sistema real hay que decidir el momento de comparación, la concurrencia y qué hacer con diferencias antes de actuar.
+
 ## Compara alternativas con el mismo requisito
 
 Calcular al leer evita mantener una copia, pero repite trabajo. Mantener un resumen en la misma transacción puede dar coherencia inmediata, a cambio de ampliar escrituras y coordinar concurrencia. Refrescar periódicamente simplifica algunos accesos si el producto acepta una ventana explícita de antigüedad.
@@ -132,7 +155,7 @@ Un resumen correctamente refrescado representa los datos de su evaluación. No p
 
 ## Ejercicio: detecta una divergencia antes de repararla
 
-Escribe una consulta que compare `customer_summary` con `customer_totals` por cliente. Debe no devolver diferencias tras un refresh y detectar a Ana después de cambiar la cantidad sin refrescar.
+Amplía la comparación para informar el tipo de diferencia: cliente nuevo, cliente eliminado o total cambiado. Prueba los tres casos y comprueba que no hay diferencias tras un refresh.
 
 No repares automáticamente diferencias sin definir cuál es la fuente de verdad. Para acelerar consultas sin introducir otra copia lógica del total, sigue con [fundamentos de índices](/posts/indices-postgresql-fundamentos).
 

@@ -118,7 +118,7 @@ cd luisrc-blog-examples/packages/browser-security
 
 ## Garantías y límites
 
-Ejecuta `pnpm test`. La prueba de Chromium compara ejecución vulnerable, texto literal y ausencia de nodos img en la variante corregida. Otra comprueba HttpOnly, storage y una petición autenticada desde el XSS.
+Ejecuta `pnpm test`. La prueba de Chromium compara ejecución vulnerable, texto literal y ausencia de nodos img en la variante corregida. Otra comprueba HttpOnly, storage y una petición autenticada desde el XSS. El 27 de diciembre de 2026 ejecuté el conjunto completo con Node.js 26.15.1 y Chromium Headless Shell 141.0.7390.37: pasaron las ocho pruebas de navegador y las siete HTTP. Incluyen también los casos de CSP, CSRF y CORS tratados en las siguientes entregas.
 
 Las peticiones del navegador de pruebas se limitan a los servidores locales de ese test. No hay usuarios reales ni un servicio publicado. La corrección demuestra el comportamiento de este div, no la ausencia de XSS en cualquier plantilla o dependencia de una aplicación completa.
 

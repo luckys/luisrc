@@ -93,6 +93,10 @@ Las filas modificadas son distintas. Ambas transacciones confirman y una consult
 
 Repite desde el setup con **SERIALIZABLE** en ambas sesiones. El sistema detecta que esas lecturas y escrituras no pueden confirmarse todas como si hubieran ocurrido secuencialmente. Una transacción falla con `40001`; no debes depender de cuál sea la víctima ni del punto exacto del fallo.
 
+<iframe src="/assets/interactive/guardias-aislamiento/explorer.html" title="Simulación de dos guardias bajo distintos niveles de aislamiento" loading="lazy" width="100%" height="470" style="border:1px solid #64748b;border-radius:12px"></iframe>
+
+[Abre la simulación](/assets/interactive/guardias-aislamiento/explorer.html) y cambia el nivel para recorrer el mismo orden. Representa el estado confirmado y el desenlace observado en el laboratorio; no ejecuta SQL. El 27 de diciembre de 2026 pasaron las pruebas de MVCC y write skew contra PostgreSQL 18. El caso no demuestra que todos los accesos de una aplicación respeten la regla.
+
 ## Un retry necesita repetir la decisión
 
 Después de un **serialization failure**, la operación debe comenzar otra transacción, volver a consultar cuántas personas siguen activas y decidir de nuevo. Repetir únicamente el último `UPDATE` conservaría una decisión basada en datos anteriores.

@@ -80,6 +80,12 @@ El resultado del pipeline marca `not_granted_negative_fixture`. Más adelante se
 
 Esta separación permite estudiar recuperación sin presentar el fallo conocido como una promoción legítima.
 
+## Un umbral también necesita casos de frontera
+
+El gate de canary del laboratorio exige al menos veinte observaciones en el candidato y en el control. Después considera el control no sano si su proporción de errores es **mayor** del 1 %; con un control sano solicita rollback si la del candidato es **mayor** del 1 %. Si ninguna condición lo impide, devuelve `eligible_for_review`, no una autorización automática de producción.
+
+Una prueba añadida compara cien respuestas: un error representa exactamente el 1 % y no supera ese umbral estricto; dos errores representan el 2 % y sí lo superan. También rechaza conteos imposibles, como más errores que solicitudes. El 27 de diciembre de 2026 pasaron las ocho pruebas actuales y la comprobación de tipos. Es una política inventada para el fixture, no una recomendación estadística: cumplirla no prueba que una muestra pequeña sea representativa ni que la regresión esté ausente.
+
 ## El mismo contrato debe llegar al entorno desplegado
 
 Probar una función en memoria ayuda a localizar errores. Probar la image desplegada añade rutas de importación, dependencias empaquetadas, configuración, red y SQL reales.
@@ -101,7 +107,7 @@ pnpm --dir packages/progressive-delivery install --ignore-workspace --ignore-scr
 (cd packages/progressive-delivery && node scripts/verify.mjs)
 ```
 
-`ci:local` construye dos images y consulta el registry público para el audit. `exercise` incluye ese pipeline y el recorrido completo. `verify` solo contrasta el archivo guardado; no vuelve a desplegar nada.
+`ci:local` construye dos images y consulta el registry público para el audit. `exercise` incluye ese pipeline y el recorrido completo. `verify` contrasta el archivo guardado con las fuentes usadas en la captura; conserva copias verificadas del lockfile, la configuración y los archivos modificados después. No vuelve a desplegar ni demuestra que el workspace actual produzca las mismas imágenes.
 
 ## Garantías y límites
 

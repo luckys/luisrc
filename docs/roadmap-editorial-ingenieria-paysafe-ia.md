@@ -2909,3 +2909,229 @@ P026 añade el borrador `sesion-inactividad-limite-absoluto-actividad` y un mode
 ## 83. Asociación de identidad OIDC y cuenta local
 
 P027 añade el borrador `oidc-identidad-local-issuer-sub-cuentas` con un laboratorio SQLite y resultados archivados. Comprueba colisiones entre emisores, cambios de correo y sujetos distintos; parte de claims ficticios ya verificados y no implementa autenticación ni vinculación de cuentas.
+
+## 84. Autorización: comprobación del laboratorio existente
+
+P028 conserva su borrador y su laboratorio HTTP. Se ejecutaron 18 pruebas con
+Node.js 26.15.1, incluidos intentos entre tenants, y se comprobó que la política
+del visor coincide con la del laboratorio. Esto no verifica una base de datos,
+credenciales reales ni el comportamiento visual de la interfaz.
+
+## 85. P029: fallo de preparación del navegador
+
+Al repetir el laboratorio sin Chromium instalado, las ocho pruebas de navegador
+fallaron al arrancar y el proceso quedó abierto porque los servidores se creaban
+antes de registrar su limpieza. Se corrigió la limpieza en el repositorio de
+ejemplos: la ejecución ahora termina con el error de navegador ausente. Después se verificó la integridad del archivo descargado y se extrajo en una
+carpeta temporal independiente: con Chromium Headless Shell 141.0.7390.37 y
+Node.js 26.15.1 pasaron las ocho pruebas de navegador y las siete HTTP. El
+instalador original quedó detenido durante la extracción y se interrumpió.
+
+## 86. P030: autorización de objeto y de propiedad
+
+Se amplía el modelo de amenazas con una comparación entre acceso al objeto,
+modificación de propiedades y proyección de salida. Las 13 pruebas del bloque
+inicial pasaron con Node.js 26.15.1; no prueban todas las rutas de una API real.
+
+## 87. P031: cursor SSE y cliente de navegador
+
+Se aclara que el cliente del laboratorio usa fetch y que el servidor solo lee
+`after`, no `Last-Event-ID`. El título ya no promete conservar todos los cambios.
+Pasaron 14 pruebas de integración con Node.js 26.15.1; no prueban EventSource
+nativo ni recuperación distribuida.
+
+## 88. P032: relación de pagos en el modelo
+
+Se incorpora Payments y su cardinalidad al diagrama generado desde D2. La prueba
+de integridad del laboratorio pasó contra PostgreSQL 18; comprueba casos concretos
+de claves y restricciones, no reglas completas de cobro.
+
+## 89. P033: inventario y semántica de agregaciones
+
+El inventario incluye los dos borradores SQL con identificadores DB además del
+anti-join P033. Se aclara por qué DISTINCT sobre importes no deduplica pedidos.
+Tres pruebas seleccionadas de joins y analítica pasaron en PostgreSQL 18.
+
+## 90. P034: reconciliación de vistas materializadas
+
+Se añade una comparación que detecta valores diferentes y filas ausentes en
+ambos lados, con un ejercicio reproducible en el repositorio de ejemplos. Dos
+pruebas pasaron en PostgreSQL 18; no se ha probado reconciliación concurrente.
+
+## 91. P035: actualizaciones HOT e índices
+
+Se añade una comparación de actualizaciones sobre columnas indexadas y no
+indexadas en PostgreSQL 18. La prueba pasó con mil filas por tabla; se observan
+contadores HOT, sin medir latencia, WAL ni escrituras físicas.
+
+## 92. P036: estimaciones y correlación
+
+Se añade una entrega con diagrama y prueba contra PostgreSQL 18 sobre
+estadísticas multicolumna. Se observaron 8 y 893 filas estimadas para 1.000
+reales; no se atribuye mejora de latencia ni efecto a un tipo de estadística.
+
+## 93. P037: visualizar una anomalía de aislamiento
+
+Se añade una simulación del intercalado de guardias y se contrasta con las dos
+pruebas locales de MVCC y write skew en PostgreSQL 18. El inventario incorpora
+los borradores de transacciones y aislamiento con identificadores alternativos.
+
+## 94. P038: actualización condicional y aislamiento
+
+Se compara el resultado de una reserva tras una lectura antigua en READ
+COMMITTED y REPEATABLE READ. Una prueba coordinada pasó en PostgreSQL 18:
+cero filas frente a 40001, con stock final cero; no mide contención.
+
+## 95. P039: pérdida de una marca de versión
+
+La prueba de la barrera simula con DEL la pérdida de su clave y demuestra que
+una recarga antigua vuelve a aceptarse. Un avance explícito restablece la marca;
+no se ha implementado recuperación automática ni simulado eviction real.
+
+## 96. P040: referencia inexistente entre modelos
+
+Se amplía el laboratorio de cuatro motores con pedidos cuyo cliente no existe.
+PostgreSQL rechaza por FK; los ejemplos de MongoDB y DynamoDB Local aceptan la
+referencia porque no incluyen comprobación. El ensayo no prueba un protocolo
+transaccional alternativo ni el servicio gestionado de DynamoDB.
+
+## 97. P041: CHECK NOT VALID y escritores antiguos
+
+Se comprueban inserciones y actualizaciones sobre una fila previa inválida:
+ambas se rechazan hasta que se rellena la columna. La validación falla antes del
+backfill y funciona después. Dos pruebas de migración pasaron en PostgreSQL 18.
+
+## 98. P042: redondeo del presupuesto de errores
+
+Se reprodujo un resultado de 99 en lugar de 100 por aritmética binaria y se
+corrigió el laboratorio mediante una fracción decimal y cuentas enteras. Tres
+pruebas pasan; el ejemplo no recupera precisión perdida antes de recibir Number.
+
+## 99. P043: caracterización y dependencias compartidas
+
+Se explicita que comparar versiones con el mismo parser no detecta todos sus
+defectos. Una prueba independiente verifica límites exactos y copia inmutable
+del objeto plano. Pasaron 21 pruebas y la comprobación de tipos del laboratorio.
+
+## 100. P044: significado y pertenencia del envío
+
+Se muestra que la precondición logística aislada no compara el envío con el
+pedido solicitado. El límite se comprueba explícitamente; pasaron 26 pruebas y
+typecheck. El inventario enlaza otras entregas del dominio con IDs alternativos.
+
+## 101. P045: contrato ante respuestas incoherentes
+
+Se prueban la propagación de fallos y el rechazo de un importe distinto desde
+un servidor local controlado. Pasaron cinco pruebas, incluida stripe-mock; la
+integración con una cuenta Stripe testmode sigue sin verificarse.
+
+## 102. P046: fallos coincidentes entre dependencias
+
+Una simulación aritmética muestra la diferencia entre sumar fallos y contar su
+unión, y compara con una hipótesis de independencia. Dos pruebas verifican los
+extremos y entradas imposibles; no mide disponibilidad ni despliegues reales.
+
+## 103. P047: correspondencia de vistas y evidencia
+
+El inventario C4 incorpora el adaptador que ya aparecía en el dibujo y distingue
+el fake existente del SQL propuesto. Dos pruebas de documentación pasaron. El
+inventario editorial también enlaza las entregas ADR y RFC relacionadas.
+
+## 104. P048: lectura propia y lectura monotónica
+
+Un nuevo caso reproduce una sesión que observa versión 2 y después recibe 1
+al conservar un mínimo antiguo; exigir el máximo observado rechaza la lectura
+hasta entregar el mensaje. Pasaron 27 pruebas y typecheck del modelo en memoria.
+
+## 105. P049: claves distintas para la misma carga
+
+La prueba HTTP en memoria contrasta cien intentos con una clave y dos peticiones
+con claves distintas y la misma carga. El proveedor ficticio registra uno y dos
+efectos respectivamente. No se prueba una regla de unicidad de negocio ni un
+proveedor real.
+
+## 106. P050: ACK y retención en Redis Streams
+
+El laboratorio Redis comprueba que XACK elimina el pendiente del grupo pero
+que XRANGE sigue mostrando la entrada en el stream. No se han probado recortes,
+otros grupos ni reinicio del broker.
+
+## 107. P051: posición de grupo y replay
+
+Se contrasta en Kafka 3.9.1 el offset confirmado de un grupo existente con un
+grupo nuevo sobre el mismo topic. El grupo nuevo leyó 0, 1 y 2; el existente
+conservó 3. No se comprobó expiración del offset ni topologías multibroker.
+
+## 108. P052: identidad reutilizada en Inbox
+
+Una prueba PostgreSQL reproduce la pérdida silenciosa de una segunda operación
+si se reutiliza el mismo event_id. Se explica la necesidad de un contrato de
+identidad y detección de contenido incompatible, aún no implementada.
+
+## 109. P053: reanudar estados terminales
+
+El ensayo de recuperación vuelve a arrancar las sagas completada y rechazada y
+comprueba estados finales y registros locales sin nuevos cargos o facturas. No
+cuenta llamadas externas ni prueba coordinadores simultáneos.
+
+## 110. P054: éxito después de la deadline
+
+Una prueba con reloj simulado comprueba que el helper acepta un éxito tardío si
+la operación ignora el tiempo restante. No simula cancelación HTTP ni efectos
+remotos; el artículo distingue dejar de esperar de detener el trabajo.
+
+## 111. P055: aislar las causas de rechazo
+
+La prueba de IDs distingue exceso de longitud y carácter inválido y comprueba
+los límites aceptados. También contrasta repetición sin cambio y overflow de
+versión. Pasaron 29 pruebas seleccionadas y typecheck.
+
+## 112. P056: conservar el fallo original durante cleanup
+
+El fixture ya no oculta un error del escenario cuando falla también la limpieza:
+propaga ambos en AggregateError. Pasaron dos pruebas de error y nueve de
+PostgreSQL/HTTP/Pact, además de núcleo y consumidor; cleanup sin contenedores.
+
+## 113. P057: propiedades simétricas y destinatario del resto
+
+Un contraejemplo invertido conserva suma, longitud y equilibrio pero cambia el
+destinatario del resto. Se añade una propiedad de orden con 500 casos; pasaron
+17 tests y typecheck. No es una campaña exhaustiva de mutaciones.
+
+## 114. P058: frontera decimal de nearest-rank
+
+Se corrige un percentil 7 que elegía la posición 8 por redondeo binario. El
+verificador conserva la fuente original de las mediciones y comprueba que las
+siete ventanas archivadas mantienen sus resúmenes con el cálculo corregido.
+Pasaron 11 pruebas sin repetir la carga.
+
+## 115. P059: vocabulario de logs en runtime
+
+Se valida event, result y el tipo de IDs antes de aplicar la allowlist. Pasaron
+10 pruebas y typecheck; las fuentes usadas en la captura anterior se conservan
+por separado y se comprueba su huella, sin volver a ejecutar el navegador.
+
+## 116. P060: validar observaciones del SLI
+
+El clasificador rechaza categorías, booleanos, IDs, rutas y estados HTTP fuera
+del contrato en vez de clasificarlos por coerción. Pasaron 13 tests y typecheck;
+la simulación histórica conserva fuentes originales y mantiene su informe.
+
+## 117. P061: validar la configuración del fixture
+
+Se rechazan valores no booleanos para guarded sin eliminar la ruta legacy que
+reproduce el lote cero. Pasaron 10 pruebas y typecheck; las fuentes de la
+cronología histórica se conservan y verifican por separado.
+
+## 118. P062: caché corrupta y procedencia del entorno
+
+Dos pruebas aisladas verifican el descarte de caché inválida y el fallo de la
+fuente simulada. Pasaron siete pruebas y typecheck. La captura Docker conserva
+sus lockfiles históricos; verificarla no repite el build ni prueba el workspace
+actual.
+
+## 119. P063: frontera del gate de canary
+
+Se prueban la igualdad y el exceso del umbral del 1 %, así como muestras
+imposibles. Pasaron ocho tests y typecheck; las 18 fases archivadas se cotejan
+con fuentes históricas, sin repetir despliegue.

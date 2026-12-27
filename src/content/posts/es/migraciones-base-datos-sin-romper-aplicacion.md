@@ -120,6 +120,20 @@ La prueba reinicia el esquema `db_migration_race`; ejecútala solo en la base de
 
 Un `CHECK ... NOT VALID` evita inicialmente el examen completo de las filas antiguas, pero exige la regla a nuevas filas y actualizaciones. Por eso añadirlo mientras la versión antigua sigue insertando sin `display_name` podría romperla.
 
+La distinción también afecta a un **UPDATE de una fila antigua**. Si `display_name` es nulo, cambiar solamente `name` deja la nueva versión de la fila incumpliendo el `CHECK`, y PostgreSQL rechaza la actualización. La fila antigua que nadie modifica puede permanecer hasta la validación.
+
+En una prueba local de PostgreSQL 18 ejecutada el 27 de diciembre de 2026 se observó esta secuencia:
+
+| Operación después de añadir `CHECK ... NOT VALID` | Resultado |
+| --- | --- |
+| Leer la fila antigua con `display_name` nulo | La fila sigue presente. |
+| Insertar otra fila omitiendo `display_name` | Se rechaza con `23514`. |
+| Cambiar solo `name` en la fila antigua | Se rechaza con `23514`. |
+| Validar antes del backfill | Falla porque sigue habiendo una fila inválida. |
+| Rellenar `display_name` y validar | Ambas operaciones tienen éxito. |
+
+La prueba amplía `tests/migration-race.test.mjs` y reinicia el esquema ficticio `db_migration_constraint`. No mide el tiempo ni los bloqueos de validación en tablas grandes. El comportamiento de nuevas escrituras está documentado en [ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html).
+
 `VALIDATE CONSTRAINT` comprueba los registros previos con un modo de bloqueo diferente del usado para muchas alteraciones estructurales. Si ya hay un `CHECK` válido que demuestra ausencia de nulos, PostgreSQL puede evitar otro escaneo al aplicar `SET NOT NULL`. Eso **no elimina todos los locks**. [ALTER TABLE](https://www.postgresql.org/docs/18/sql-altertable.html).
 
 En una migración real fija un `lock_timeout` corto y un plan de reintento controlado para no permanecer esperando detrás de una transacción larga. Revisa el lock específico de cada operación, no supongas que todos los `ALTER TABLE` se comportan igual.

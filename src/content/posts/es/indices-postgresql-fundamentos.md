@@ -128,6 +128,27 @@ El benchmark incluye otra comparación: insertar diez mil filas en una tabla sin
 
 Un índice que acelera una consulta muy rara puede perjudicar una tabla que recibe escrituras constantemente. Revisa frecuencia de uso, tamaño y distribución, no solo que un plan aislado sea más corto.
 
+## Un índice adicional puede cambiar cómo se actualiza una fila
+
+PostgreSQL crea una versión nueva de la fila al actualizarla. En ciertas condiciones puede usar **HOT** (heap-only tuple): la nueva versión queda en la misma página del heap y no necesita nuevas entradas en los índices ordinarios. Para ello, la actualización no debe modificar columnas referenciadas por esos índices y debe quedar espacio suficiente en la página. Los índices resumidos, como BRIN, tienen un tratamiento distinto. Consulta los detalles en la [documentación de HOT de PostgreSQL 18](https://www.postgresql.org/docs/18/storage-hot.html).
+
+El laboratorio compara dos tablas con mil filas y `fillfactor=50`. Las dos tienen clave primaria; solo una tiene además un B-tree sobre `valor`. Se incrementa esa columna en ambas y se consultan los contadores de `pg_stat_user_tables` después de forzar la publicación de estadísticas de la sesión.
+
+| Tabla | Actualizaciones | Actualizaciones HOT observadas |
+| --- | ---: | ---: |
+| Sin índice sobre `valor` | 1.000 | 1.000 |
+| Con B-tree sobre `valor` | 1.000 | 0 |
+
+La prueba se ejecutó el 27 de diciembre de 2026 con PostgreSQL 18 en un contenedor local. El porcentaje de HOT depende del espacio disponible y de las columnas modificadas; no se puede extrapolar el 100 % a otra carga. El contador no mide latencia, volumen de WAL ni escrituras físicas. Tampoco significa que un índice sobre `valor` sea incorrecto: puede justificar su coste si acelera lecturas necesarias. Un `fillfactor` menor reserva espacio para futuras versiones a costa de ocupar más páginas inicialmente.
+
+Para repetir el caso, con el servicio PostgreSQL del laboratorio en marcha, ejecuta desde `packages/database-fundamentals`:
+
+```bash
+node --test --test-name-pattern='^índices: HOT' tests/lab.test.mjs
+```
+
+La prueba comprueba que ambas tablas reciben mil actualizaciones, que existe al menos una HOT sin el índice y ninguna con él. Los valores exactos de la tabla anterior son una observación de esa ejecución, no los criterios universales del test.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/db-indexes/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:

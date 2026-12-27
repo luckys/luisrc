@@ -62,6 +62,14 @@ Escribimos una prueba de caracterización: para ambas zonas y subtotales de 0, 4
 
 Esa comparación tampoco demuestra que el requisito original fuese correcto. Por eso hay tests independientes que esperan 500 antes del umbral y 0 en el umbral exacto. Conservar un error también sería conservar comportamiento.
 
+## Una comparación puede compartir el mismo defecto
+
+En esta matriz, `legacyPreview` y `preview` llaman al mismo `parseShipment`. Si alguien cambiara el parser para aceptar una zona incorrecta, comparar ambos resultados no detectaría necesariamente ese cambio: los dos recorridos compartirían la nueva decisión. La caracterización protege la parte que compara, pero no es un oráculo independiente de todas sus dependencias.
+
+Por eso el laboratorio también prueba el contrato del parser directamente. Acepta los límites exactos de peso, de 1 a 20.000 gramos, y de subtotal, de 0 a 1.000.000.000 céntimos; rechaza valores fuera de esos límites. Otra comprobación modifica el objeto de entrada después de parsearlo y verifica que la copia devuelta conserva su valor. Para este objeto, cuyos campos son primitivos, `Object.freeze` impide además modificar sus propiedades. No demuestra inmutabilidad profunda de estructuras anidadas.
+
+El 27 de diciembre de 2026 pasaron las 21 pruebas del paquete y `tsc --noEmit`. Son comprobaciones de este ejemplo, no una prueba exhaustiva de equivalencia ni una medida de calidad del diseño.
+
 ## Después: coordinar no es volver a decidir cada detalle
 
 Archivo: `packages/design-principles/src/preview.ts`, extracto. El archivo completo incluye los imports.

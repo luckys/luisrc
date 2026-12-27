@@ -89,6 +89,14 @@ Por eso comprobamos **longitud**, **conservación**, **enteros no negativos** y 
 
 El oráculo no vuelve a calcular el cociente ni el resto para comparar dos copias del mismo algoritmo. Comprueba consecuencias observables del contrato. Aun así, no fija a quién corresponde el sobrante. El ejemplo explícito `[3, 2]` conserva esa decisión de orden. No sustituimos los tests concretos: los acompañamos.
 
+## Una propiedad simétrica puede pasar con el destinatario equivocado
+
+El laboratorio añade un contraejemplo concreto: invertir `[3, 2]` produce `[2, 3]`. Sigue habiendo dos importes enteros no negativos, su suma es cinco y la diferencia entre ambos es uno. Las cuatro comprobaciones anteriores pasan, pero el céntimo sobrante ya no va al primer destinatario, como exige la política de este ejemplo.
+
+Para comprobar también esa decisión, se añadió una propiedad: cada parte debe ser menor o igual que la anterior. Junto con las otras condiciones, expresa que las partes con el céntimo adicional aparecen primero. La nueva propiedad pasó 500 casos con seed `5703`; el ejemplo explícito `[3, 2]` sigue siendo útil para mostrar el resultado esperado.
+
+El contraejemplo invierte una salida de la implementación para ilustrar el hueco; no es una campaña completa de mutation testing. Esta política de orden tampoco es necesariamente justa entre destinatarios si siempre se repite: rotar el orden podría ser otro requisito, con pruebas distintas. El 27 de diciembre de 2026 pasaron 17 tests del paquete y la comprobación de tipos.
+
 ## Las entradas inválidas necesitan sus propias expectativas
 
 El generador anterior nunca produce cero como total. Sería incorrecto afirmar que sus quinientas ejecuciones verifican el rechazo de cero.

@@ -86,6 +86,17 @@ Una aplicación podría esperar hasta un deadline, consultar un nodo que ya teng
 
 Esto por sí solo no demuestra **linearizability**. Otro cliente sin token todavía puede leer 0; tampoco evitamos que una misma sesión lea 2 y luego pida solo su antiguo mínimo 1. Si queremos lecturas monotónicas, la sesión tendría que conservar también la mayor posición observada y el sistema respetarla.
 
+### Un token propio antiguo no conserva lo último observado
+
+El laboratorio ahora comprueba una secuencia concreta:
+
+1. La sesión escribe `packed` y conserva el token **1**; B recibe esa versión.
+2. Otra escritura produce `shipped`, versión **2**, y la sesión la lee en A.
+3. Antes de que B reciba el mensaje 2, la sesión lee B con su token antiguo **1**. B devuelve `packed`, versión 1: satisface ese mínimo, pero la sesión ha retrocedido respecto de lo que acaba de observar.
+4. Si en cambio exige el máximo observado, **2**, B responde `not_caught_up` hasta recibir la versión 2.
+
+La prueba del 27 de diciembre de 2026 usa dos réplicas lógicas en memoria y confirma estos cuatro pasos. Mantener el máximo observado es una forma de expresar el requisito en este modelo; una implementación real también necesita definir el alcance del token, el comportamiento ante failover y cómo compara posiciones entre generaciones o particiones. La cifra de versión de este ejemplo no resuelve automáticamente esos problemas.
+
 Puedes probar el comportamiento con este visor: escribe `packed` y después `shipped`, entrega primero el mensaje más reciente y luego el antiguo. Activa la versión mínima para ver cómo cambia la respuesta mientras B está atrasada. El control exige la versión de la última escritura realizada en el propio visor; es una simplificación de cómo una aplicación conservaría su token.
 
 <iframe src="/assets/interactive/replication/replication-explorer.html" title="Simulación interactiva de replicación asíncrona" loading="lazy" style="width:100%;height:1000px;border:1px solid #475569;border-radius:12px" sandbox="allow-scripts allow-same-origin"></iframe>

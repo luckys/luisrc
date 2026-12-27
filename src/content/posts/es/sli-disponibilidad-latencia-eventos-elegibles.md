@@ -45,6 +45,14 @@ El laboratorio recibe observaciones ya construidas. **No implementa esa recolecc
 
 [Ampliar el diagrama](/assets/visuals/service-objectives/P060.svg).
 
+## Una observación mal formada no debe entrar silenciosamente
+
+El primer clasificador confiaba en los tipos TypeScript. Una entrada desde JavaScript con `traffic: 'bot'` no coincidía con `synthetic` y podía contarse como tráfico de usuario. Del mismo modo, el string `'false'` es truthy y podía tratarse como una petición válida. Ninguno de esos resultados representa una decisión consciente sobre elegibilidad.
+
+El fixture ahora rechaza observaciones con categorías desconocidas, booleanos que no son booleanos, IDs o rutas vacíos y códigos HTTP fuera de 100–599. También conserva las validaciones de duración y duplicados. El 27 de diciembre de 2026 pasaron 13 pruebas y la comprobación de tipos. Esta validación no certifica que un recolector real esté completo ni que `bodyValid` sea verdadero en el mundo: solo comprueba la forma aceptada por este ejemplo.
+
+La simulación anterior se conserva con copias verificadas de sus fuentes originales. El verificador compara además el informe archivado con el resultado del código corregido para los datos válidos del fixture; no se ha recogido telemetría real.
+
 ## Disponibilidad no significa simplemente recibir un 200
 
 Para este endpoint, una respuesta buena de disponibilidad es un 200 con body válido o un 404 esperado con body válido. El segundo caso representa correctamente que el informe solicitado no existe.

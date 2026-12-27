@@ -91,6 +91,17 @@ node --test packages/idempotency-http/lab.test.mjs
 
 Esta prueba añade el transporte HTTP a la observación, pero sigue usando coordinación y proveedor en memoria. No verifica persistencia, varios procesos, recuperación tras caídas ni garantías de un proveedor de pagos real. El fingerprint se envía como cabecera solo para controlar el ejercicio; en un servicio real hay que calcularlo a partir de datos validados y una representación canónica. Tampoco hay autenticación ni dinero real.
 
+### Cambiar la clave cambia la identidad que ve el servidor
+
+Una segunda prueba envía la misma carga ficticia `EUR:1200` con dos claves distintas. Ambas peticiones reciben `200` y el proveedor registra **dos efectos simulados**. Al volver a ejecutar el archivo el 27 de diciembre de 2026 pasaron tanto ese caso como el de las cien solicitudes con una sola clave.
+
+| Intención representada en el fixture | Claves | Efectos simulados |
+| --- | --- | ---: |
+| Cien intentos coordinados de una operación | La misma clave | 1 |
+| Dos peticiones con el mismo contenido | Dos claves diferentes | 2 |
+
+El contenido igual no demuestra por sí solo si se trata de un duplicado o de dos compras legítimas. Si el negocio exige una sola operación por pedido, necesita definir y proteger esa regla adicional. El test no implementa dicha restricción, ni reproduce pagos reales, retención o un proceso reiniciado.
+
 ## Cien solicitudes repartidas entre dos procesos
 
 Para comprobar un paso más, el [segundo laboratorio HTTP](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/idempotency-persistent) inicia dos procesos de API que comparten PostgreSQL. El proveedor sigue siendo ficticio y cuenta cuántas veces recibe la operación.

@@ -84,6 +84,10 @@ rechazo definitivo → release_required → reserva liberada → SIGKILL
 
 Repetir `SET status = 'released'` deja el mismo estado en esta tabla ficticia. Eso no demuestra que un servicio externo de inventario trate igual una segunda solicitud: necesitaría su propia identidad, contrato de repetición y forma de conocer el resultado. Tampoco hemos contado llamadas externas ni ejecutado dos coordinadores simultáneos.
 
+La prueba también vuelve a arrancar el coordinador para ambas sagas **después** de llegar a `completed` y `rejected`. En la ejecución del 27 de diciembre de 2026 ambas conservaron su estado terminal; la comprobación final encontró una fila de cargo y una de factura para la compra completada, ninguna de cargo para la rechazada y la reserva rechazada seguía liberada.
+
+Esto verifica el estado persistido del fixture tras reanudar secuencialmente. No cuenta llamadas a proveedores ni demuestra que dos coordinadores simultáneos se excluyan mutuamente. Un estado terminal almacenado ayuda a evitar trabajo innecesario, pero el protocolo de cada efecto externo sigue necesitando sus propias garantías.
+
 Una clave única en esta base no demuestra que un proveedor externo acepte la misma identidad ni que sus efectos sean idempotentes. Tampoco se han probado varios coordinadores concurrentes, una caída de PostgreSQL o el resultado desconocido de una llamada de red. Para ese último caso haría falta consultar o conciliar antes de decidir si compensar. El laboratorio no ejecuta Temporal ni demuestra replay determinista.
 
 ## Código del artículo

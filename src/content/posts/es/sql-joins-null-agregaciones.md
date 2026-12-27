@@ -58,6 +58,8 @@ JOIN db_model.order_items i ON i.order_id=o.id;
 
 Obtienes `6500`: el total 3000 aparece dos veces y el 500 una. **SUM(DISTINCT total_minor) no es la solución**: si dos pedidos distintos costaran lo mismo, eliminaría uno de sus importes.
 
+Imagina dos pedidos distintos de 500 céntimos cada uno. Su suma correcta es 1000, pero `SUM(DISTINCT total_minor)` conserva el valor 500 una sola vez. `DISTINCT` elimina valores iguales, no copias de una misma entidad. Para deduplicar necesitas saber qué identifica al pedido, no solo cuánto cuesta.
+
 Hay dos caminos razonables. Si necesitas sumar líneas, suma sus cantidades por precio. Si necesitas sumar totales de pedidos, trabaja con una fila por pedido y no vuelvas a unir líneas sin necesidad.
 
 ## Preagrega en el nivel que necesitas
@@ -145,7 +147,7 @@ cd luisrc-blog-examples/packages/database-fundamentals
 
 La preagregación corrige el grano del ejemplo; no demuestra que cualquier join posterior sea seguro. Comprueba las claves y la cardinalidad en cada paso. También necesitas acordar qué operaciones cuentan como ventas, cómo tratar devoluciones y en qué moneda agregar.
 
-Aquí solo existen euros y pedidos sin devoluciones. No sumamos monedas distintas ni afirmamos que este total sea contabilidad de producción. Las pruebas del laboratorio comparan el total erróneo 6500, el correcto 3500 y la presencia de clientes sin pedidos.
+Aquí solo existen euros y pedidos sin devoluciones. No sumamos monedas distintas ni afirmamos que este total sea contabilidad de producción. Las pruebas del laboratorio comparan el total erróneo 6500, el correcto 3500 y la presencia de clientes sin pedidos. El 27 de diciembre de 2026 pasaron en PostgreSQL 18 las tres pruebas seleccionadas de joins y analítica, incluidos filtros en `ON`, empates y meses sin actividad. No son una prueba de rendimiento ni cubren todas las consultas posibles.
 
 ## Ejercicio: un segundo pedido con el mismo importe
 
