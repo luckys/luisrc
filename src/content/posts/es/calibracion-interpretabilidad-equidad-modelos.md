@@ -46,6 +46,28 @@ Ambos conservan ranking, **ROC-AUC=0,8** y las mismas clases al aplicar threshol
 
 Son frecuencias construidas para explicar la diferencia, no una demostración de calibración en una población futura. Una transformación monótona puede conservar AUC y empeorar mucho las probabilidades.
 
+### Contar los pares y los errores
+
+Hay diez positivos y diez negativos, así que podemos comparar **100 pares positivo-negativo**. En ambos predictores, 64 pares ordenan el positivo por encima del negativo y 32 empatan; los cuatro restantes quedan invertidos. Contando cada empate como medio acierto, $\mathrm{AUC}=(64+32/2)/100=0.8$.
+
+A umbral 0,5, ambos aciertan 16 casos y fallan cuatro. La diferencia aparece en las probabilidades asignadas a esos casos:
+
+| Predictor | Probabilidad del resultado observado en los 16 aciertos | En los cuatro fallos | Brier | Log loss |
+| --- | ---: | ---: | ---: | ---: |
+| Moderado | 0,8 | 0,2 | 0,1600 | 0,5004 |
+| Más confiado | 0,99 | 0,01 | 0,1961 | 0,9291 |
+
+En este ejemplo Brier se puede comprobar como $(16\times0.2^2+4\times0.8^2)/20=0.16$ para el predictor moderado. Sus mismos cuatro errores cuestan mucho más al predictor confiado porque asigna solo 0,01 al resultado que ocurrió. Una accuracy igual no implica pérdidas probabilísticas iguales.
+
+El [contraste independiente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/calibration_walkthrough.py) calcula AUC por pares, Brier y log loss con biblioteca estándar, y reproduce las cifras archivadas para ambos predictores. Para mostrar el límite matemático, devuelve pérdida infinita si asignamos probabilidad cero al resultado observado; algunas bibliotecas recortan probabilidades por motivos numéricos, así que hay que revisar esa convención antes de comparar. Tres pruebas también cubren empates, ausencia de una clase y probabilidades inválidas.
+
+```bash
+python3 calibration_walkthrough.py
+python3 -m unittest discover -s tests -p test_calibration_walkthrough.py -v
+```
+
+Ejecuta estos comandos desde `packages/machine-learning`. El cálculo es cuadrático en el número de pares y está pensado para ejemplos pequeños, no para sustituir una implementación optimizada.
+
 <img src="/assets/visuals/ml-series/P094.svg" alt="Una predicción se revisa en cuatro dimensiones independientes: ranking, calibración, explicación de entradas y errores por grupo; ninguna certifica por sí sola las otras." width="666" height="1128" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar el diagrama](/assets/visuals/ml-series/P094.svg).
@@ -94,6 +116,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 El laboratorio distingue ranking, calibración y grupos con números verificables. No realiza una auditoría legal, causal o de equidad. Las explicaciones se calculan sobre validation y son exploratorias; no se usan para rediseñar después la comparación final ya fijada.
+
+Las tres pruebas del contraste independiente se ejecutaron en esta revisión; también reproducen el Brier original de validation a partir de las predicciones archivadas. No se volvió a ajustar el calibrador ni se ejecutó el pipeline científico, porque su imagen fijada no está disponible localmente.
 
 ## Ejercicio: revisar un bin antes de confiar en él
 

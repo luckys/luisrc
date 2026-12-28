@@ -67,6 +67,30 @@ pnpm exec node tools/measure-dom.mjs
 
 El comando sustituye `results/dom.json` con tus muestras. Es normal obtener otros valores. Guarda el entorno y compara distribuciones, no una cifra aislada elegida porque resulta favorable.
 
+## Comparar una interacción de filtro sobre dos tablas
+
+El experimento anterior no incluía ninguna interacción. Para acercarnos a una tarea concreta añadimos otro: escribir `1` en el filtro de **5.000 entregas**. Ambas variantes calculan las mismas **2.084 coincidencias** con JavaScript y dibujan una tabla HTML. La versión completa monta todas las coincidencias; la paginada monta 20 filas y ofrece botones para cambiar de página. Una prueba independiente compara las dos primeras páginas con las primeras 40 filas de la tabla completa y comprueba la navegación de vuelta.
+
+La medición comienza al entrar en el handler de `input` y termina en el segundo callback de `requestAnimationFrame`. Incluye filtrado, creación de filas y esperas entre callbacks. **No incluye el tiempo que el evento esperó antes de empezar el handler**, y un callback de animación no garantiza que los píxeles hayan llegado a pantalla. Por tanto, no es INP ni tiempo de presentación medido. El código usa DOM nativo, no React; no mide red, scroll ni dispositivos móviles.
+
+En una ejecución local del 27 de diciembre de 2026, con Chromium Headless Shell 151.0.7922.34, Linux, Intel Core Ultra 9 285H y viewport de 1280 × 720, la mediana de siete muestras fue **52,0 ms** para la tabla completa y **26,6 ms** para la paginada. Se alternó el orden de las variantes y se descartó una ronda de calentamiento. Las muestras completas variaron entre 35,7 y 165,5 ms; las paginadas, entre 24,8 y 31,3 ms. Son pocas observaciones de una máquina, con una muestra alta visible: no establecen un percentil fiable ni un factor de mejora general.
+
+<img src="/assets/visuals/frontend-series/table-filter-samples.svg" alt="Siete muestras de cada variante: tabla completa con mediana de 52 milisegundos y paginada con mediana de 26,6. La muestra más alta de la tabla completa alcanza 165,5 milisegundos." width="760" height="260" loading="lazy" style="width:100%;height:auto" />
+
+[Ampliar la gráfica](/assets/visuals/frontend-series/table-filter-samples.svg). Los [datos, entorno y huellas de las fuentes](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/results/table-filter.json) quedan archivados. La prueba funcional cubre las dos primeras páginas, no todas las rutas posibles ni la accesibilidad con tecnologías de asistencia.
+
+La paginación cambia la experiencia: acceder a la fila 41 requiere cambiar de página. No es equivalente a mantener todas las filas visibles, y esta prueba tampoco la compara con virtualización al desplazarse. Antes de aplicarla elegiría la navegación con las personas que usan la tabla y mediría también esa tarea en los dispositivos pertinentes.
+
+Desde la raíz del repositorio de ejemplos, una vez instalados dependencias y Chromium como indica el [README](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md):
+
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend exec node tools/measure-table-filter.mjs
+pnpm --filter @luisrc-examples/realtime-frontend exec node tools/verify-table-filter.mjs
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test tests/browser/table-filter.spec.ts
+```
+
+El primer comando sobrescribe la captura con una medición nueva; el segundo contrasta la captura existente y sus hashes sin ejecutar el experimento. Las cargas del ejemplo se sirven mediante rutas interceptadas localmente por Playwright, no desde un servidor externo.
+
 ## Elegir la optimización que corresponde al cuello de botella
 
 Si el coste es calcular sobre muchos datos, reduce el trabajo o considera un **Web Worker**. Un worker ejecuta tareas fuera del hilo principal, pero no manipula el DOM de la página. También hay coste de comunicación y transferencia de datos, como explica su [API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
@@ -77,16 +101,16 @@ No implementamos todas estas alternativas en la demo. El experimento aísla el D
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p070/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p070/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
 
-Se conservan muestras y método del microexperimento; la prueba de navegador comprueba además que la lista virtual de 100.000 posiciones mantiene acotado el DOM. No se ha medido rendimiento en dispositivos móviles ni se ha realizado un estudio de campo de Core Web Vitals.
+Se conservan muestras y métodos de ambos experimentos; la prueba de navegador comprueba además que la lista virtual de 100.000 posiciones mantiene acotado el DOM. No se ha medido rendimiento en dispositivos móviles ni se ha realizado un estudio de campo de Core Web Vitals.
 
 En una herramienta operativa, establecería primero una tarea y un presupuesto observables: por ejemplo, cambiar un filtro sin bloquear la edición. El presupuesto requiere contexto de producto y dispositivos; no sale automáticamente de este benchmark.
 

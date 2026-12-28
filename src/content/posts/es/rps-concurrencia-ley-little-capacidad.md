@@ -77,6 +77,24 @@ Otra trampa es usar llegadas de un minuto de pico junto con la latencia media de
 
 La prueba del laboratorio comprueba 20 y 80 como resultados aritméticos bajo entradas declaradas. No los presenta como métricas observadas en un servicio. El comparador de la quinta entrega permite cambiar el tiempo medio conservando 100 RPS para explorar esa relación.
 
+## Qué ocurre cuando la ventana corta peticiones
+
+Imagina cuatro peticiones con intervalos `[-5, 2]`, `[1, 3]`, `[4, 8]` y `[8, 13]` segundos. Observamos solamente de `0` a `10`. La primera ya estaba dentro cuando empezó la ventana; la última todavía está dentro cuando termina.
+
+La concurrencia media en esa ventana se obtiene sumando solo el tiempo de cada petición que cae dentro de ella. Las contribuciones son **2 + 2 + 4 + 2 = 10 petición·segundos**. Divididas entre los 10 segundos observados dan **1 petición en curso de media**.
+
+Si contamos solo las tres peticiones que terminan dentro de la ventana, obtenemos `3 / 10 = 0,3` finalizaciones por segundo. Sus duraciones completas suman `7 + 2 + 4 = 13` segundos: la primera incluye cinco segundos anteriores a la ventana. Multiplicar esa tasa por su duración media da `0,3 × (13 / 3) = 1,3`, distinto de 1. La diferencia se explica aquí por el trabajo anterior al inicio y el trabajo que continúa al final, que la selección de completadas no representa de la misma manera.
+
+La identidad de Little para medias de largo plazo no se ha roto. El ejemplo muestra que una ventana finita y dos poblaciones distintas no son suficientes para sustituir sus condiciones. La integral de concurrencia dentro de la ventana sí es exactamente la suma de las estancias **recortadas** a esa ventana; no hay que confundir esa identidad contable con una predicción de throughput o de percentiles.
+
+Cambia los límites para ver cuáles peticiones entran en la cuenta. El visor usa una traza inventada y no envía datos ni mide un servicio:
+
+<iframe src="/assets/interactive/little-ventanas/explorer.html" title="Concurrencia y peticiones que cruzan una ventana de observación" loading="lazy" width="100%" height="760" style="border:0;border-radius:12px"></iframe>
+
+[Abrir el visor de ventana finita](/assets/interactive/little-ventanas/explorer.html).
+
+Para un análisis real registraría una identidad por petición, sus tiempos de entrada y salida y las operaciones en curso en ambos extremos. Compararía ventanas suficientemente largas con el ritmo de cambio de la carga y separaría abandonos, errores y reintentos según la población definida. Alargar una ventana no convierte una cola que crece sin cesar en un sistema estable.
+
 ## Código completo y pruebas
 
 El código de laboratorio vive en el [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples.git). Consulta el [modelo y validaciones](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/capacity-costs/src/model.ts), las [pruebas](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/capacity-costs/tests/model.test.mjs) y las [entradas de los escenarios](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/capacity-costs/scenarios.json). No requiere credenciales ni servicios de pago.

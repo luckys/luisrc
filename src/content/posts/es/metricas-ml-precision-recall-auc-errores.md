@@ -49,6 +49,22 @@ Que no haya falsos positivos en quince alertas no demuestra precision perfecta e
 
 Para defectos industriales puede interesar priorizar recall de defectos críticos con un límite de falsas alarmas por mil piezas. Para retrasos, quizá la restricción sea cuántos envíos puede revisar una persona al día. La métrica debe incluir esa condición, no maximizar F1 por costumbre.
 
+## Coste y capacidad pueden descartar elecciones distintas
+
+Asignemos **costes ficticios** de 1 a cada falsa alerta y 10 a cada retraso omitido. Con las mismas 180 predicciones archivadas de validation, los tres umbrales anteriores producen:
+
+| Umbral | Alertas | FP | FN | Coste ficticio $FP+10\,FN$ | ¿Cabe en 30 revisiones? |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 0,2 | 57 | 20 | 7 | 90 | No |
+| 0,5 | 32 | 5 | 17 | 175 | No |
+| 0,8 | 15 | 0 | 29 | 290 | Sí |
+
+Si el límite fuera estrictamente 30 revisiones para este conjunto completo, **entre estas tres opciones** solo 0,8 cumpliría la capacidad. Eso no demuestra que sea el mejor umbral factible: hay otros valores posibles y el volumen por día puede variar. Tampoco convierte los costes elegidos en euros ni demuestra que revisar una alerta evite el retraso.
+
+Una [prueba del visor](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/tests/explorer.test.mjs) reconstruye las tres matrices y métricas a partir de las predicciones archivadas, y comprueba los costes de la tabla. También fija que un score igual al umbral cuenta como alerta y que precision sin alertas se muestra como cero por la convención del ejemplo. La comparación usa validation, no test; seleccionar repetidamente con ella puede sobreajustar la decisión a esa ventana.
+
+Desde `packages/machine-learning`, `node --test tests/explorer.test.mjs` ejecuta estas dos comprobaciones sin bibliotecas científicas. No vuelve a entrenar el clasificador ni estima costes de una operación real.
+
 ### Mueve el umbral sin volver a entrenar
 
 Puedes [abrir el laboratorio interactivo de umbrales](/assets/interactive/ml-series/explorer.html). Cambia el threshold y los costes ficticios de FP y FN: la matriz, las métricas y el coste se actualizan con las mismas 180 predicciones de validation. La línea vertical relaciona tu elección con las curvas de precision y recall.
@@ -102,7 +118,7 @@ El [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packag
 
 ## Ejercicio: traducir un coste a una evaluación
 
-Asigna coste uno a FP y diez a FN. Con la matriz a 0,5 el coste ficticio es $5+10\times17=175$. A 0,2 es $20+10\times7=90$. Explica por qué elegirías otro umbral si solo pudieras revisar treinta envíos, aunque el coste calculado favorezca 0,2.
+Conserva los costes ficticios de la tabla y utiliza el visor para buscar un umbral entre 0,5 y 0,8 que no supere 30 alertas en esta ventana. Explica por qué esa elección todavía necesita una evaluación posterior y qué cambiaría si la capacidad se aplicara por día en vez de a los 180 envíos completos.
 
 La [siguiente entrega](/posts/umbrales-costes-capacidad-revision-ml) desarrolla otro ejemplo de umbrales con capacidad limitada y trata los empates. Después seguimos con [calibración, explicaciones y errores por grupo](/posts/calibracion-interpretabilidad-equidad-modelos).
 

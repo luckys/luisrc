@@ -53,6 +53,18 @@ El gradiente de una salida escalar tiene una componente por entrada. Para una fu
 
 No es una diferencia terminológica menor: multiplicar Jacobianos exige ejes compatibles. Los mismos contratos de dimensiones del primer artículo vuelven a aparecer.
 
+## El gradiente también predice cambios en una dirección
+
+En $(w,b)=(2,1)$, el error es $e=3$ y el gradiente de la pérdida es $(18,6)$. Supongamos que movemos ambos parámetros mediante $(w,b)=(2,1)+t(2,-1)$. La dirección escogida no es unitaria: $t$ es el parámetro del recorrido, no una distancia recorrida.
+
+El producto del gradiente por la dirección predice el cambio inicial de la pérdida respecto a $t$:
+
+$$
+\frac{dL}{dt}\bigg|_{t=0}=\nabla L\cdot(2,-1)=18\times2+6\times(-1)=30.
+$$
+
+Podemos contrastarlo sustituyendo el recorrido completo: $L(t)=(3+5t)^2$, cuya derivada en cero también es 30. La prueba numérica comprueba ambas parciales y esa derivada direccional en tres puntos. No demuestra el comportamiento de un salto grande: el gradiente describe la pendiente local.
+
 ## Una comprobación numérica puede detectar una derivada mal escrita
 
 Las **finite differences** centrales comparan valores a ambos lados de $x$.
@@ -80,6 +92,12 @@ La gráfica usa $\sin(x)$ en $x=1$, cuya derivada conocida es $\cos(1)$. Muestra
 
 Los [consejos de gradient checking de CS231n](https://cs231n.github.io/neural-networks-3/) explican por qué importa comparar con tolerancias y tener cuidado con puntos no diferenciables. Para entrenar un modelo grande, calcular diferencias por cada parámetro resulta costoso; las usaremos como comprobación, no como motor de entrenamiento.
 
+### Cuando el paso desaparece al sumarlo
+
+Con Python 3.12.3 y el `float` del laboratorio, `1.0 + 1e-20` y `1.0 - 1e-20` se redondean ambos a `1.0`. La función de diferencias centrales evalúa entonces `sin(1.0)` dos veces y devuelve cero. Sin embargo, la derivada analítica es $\cos(1)$, aproximadamente 0,5403.
+
+Una prueba reproduce ese resultado y verifica que se rechazan pasos negativos, cero y no finitos. El helper acepta el paso diminuto porque es positivo y finito: **su resultado cero es un fallo de la aproximación, no una derivada válida**. En una comprobación real hay que examinar la escala de cada parámetro y probar pasos y tolerancias razonables; tampoco hay un único paso óptimo para todas las funciones y máquinas.
+
 ## Código del artículo
 
 Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p078/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
@@ -93,9 +111,11 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py) verifica la derivada de esta función y archiva el barrido de pasos. Una coincidencia numérica no demuestra una fórmula para todas las entradas. Una discrepancia tampoco prueba automáticamente que la derivada analítica esté mal: revisa paso, precisión y diferenciabilidad.
 
+Desde `packages/mathematics-statistics`, `python3 -m unittest discover -s tests -v` ejecutó 18 pruebas con Python 3.12.3. Las nuevas cubren parciales, una dirección y el paso que desaparece por redondeo; no son una implementación de autodiferenciación.
+
 ## Ejercicio: comprobar la parcial del bias
 
-Fija $w=2$ y aproxima la derivada respecto a $b$ en cero. Debe acercarse a 4. Después cambia a $b=1$: recalcula el error antes de predecir el resultado. No reutilices una derivada numérica de otro punto como si fuera constante.
+Fija $w=2$ y aproxima la derivada respecto a $b$ en cero. Debe acercarse a 4. Después cambia a $b=1$: recalcula el error antes de predecir el resultado. Prueba otra dirección y compara el producto del gradiente con la derivada numérica del recorrido parametrizado.
 
 En la siguiente entrega desarrollaremos [un Jacobiano con dos entradas y dos salidas](/posts/jacobiano-regla-cadena-dos-entradas). Después utilizaremos el gradiente para [estudiar una secuencia de actualizaciones](/posts/gradiente-descendente-learning-rate-convergencia).
 

@@ -66,25 +66,36 @@ También necesitamos límites de conexiones y políticas para consumidores lento
 
 EventSource nativo restringe la configuración de cabeceras arbitrarias. La identidad requiere un diseño explícito; poner tokens sensibles en la URL puede filtrarlos en registros. La demo no implementa autenticación.
 
-## Qué comprueba la prueba real
+## Qué comprueban las pruebas de reconexión
 
-[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/data.ts). Desde `realtime-frontend/`, ejecuta:
+Una prueba existente desconecta la vista, genera dos eventos y comprueba que la secuencia avanza tras reconectar. Hemos añadido otra observación sobre el mismo recorrido: instrumenta `EventSource` para registrar el tipo y el ID de los mensajes recibidos. Tras confirmar que se ha abierto la conexión y aplicar un evento, desconecta, crea dos eventos más y vuelve a conectar.
+
+| Punto del recorrido | Comprobación |
+| --- | --- |
+| Antes del corte | El contador muestra el ID del último evento aplicado. |
+| Mientras está desconectado | Se generan dos IDs consecutivos en el servidor local. |
+| Al reconectar | Se reciben esos dos IDs en orden, no aparece un evento `reset` y la vista muestra el último. |
+
+Otra prueba genera doce eventos durante el corte. Como la historia solo conserva diez, espera `reset` y el snapshot con la secuencia actual. El test unitario de `acceptEvent` comprueba por separado duplicado, siguiente ID y hueco. No hemos inyectado un duplicado en el stream del navegador ni demostrado idempotencia de un efecto de negocio.
+
+El navegador usa una conexión SSE real con el servidor local. El botón de desconexión cierra `EventSource` y el de reconexión crea otra instancia con el parámetro `after`: esta prueba **no** fuerza una reconexión automática de la misma instancia ni verifica el envío de `Last-Event-ID`. Tampoco ejecuta WebSockets o un despliegue detrás de proxy. El contador visible permite comprobar el estado final, pero no sustituye un log durable de pedidos.
+
+Desde la raíz del [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md), tras instalar dependencias y Chromium:
 
 ```bash
-pnpm test:browser --grep SSE
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "SSE:"
+pnpm --filter @luisrc-examples/realtime-frontend test
 ```
 
-La prueba genera un evento, desconecta la vista, produce doce más y reconecta. Como solo conservamos diez, exige recuperar el snapshot y comprobar la secuencia. El test unitario prueba duplicados y huecos por separado.
-
-No simulamos el transporte con un array en React: el navegador mantiene una conexión SSE real con el servidor local. No se ejecutan WebSockets ni un despliegue detrás de proxy.
+Pasaron tres pruebas SSE en navegador y nueve pruebas unitarias con Playwright 1.56.1 y Chromium Headless Shell 151 en Linux; también pasó la comprobación de TypeScript.
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p073/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p073/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
@@ -95,7 +106,7 @@ Un transporte activo no conserva lo que la aplicación dejó de retener. La recu
 
 ## Ejercicio: recuperar dos eventos sin reset
 
-Añade una prueba con dos eventos durante el corte. Deben recuperarse sin `reset`. Después repite un ID: no debe aplicar dos veces el efecto lógico. No confundas contar mensajes recibidos con aplicar cambios únicos.
+Amplía la prueba para inyectar un ID duplicado en el stream del navegador y verificar que no se aplica dos veces un efecto observable. Después fuerza un corte de red de la misma instancia de `EventSource` y comprueba qué cursor envía al reconectar. No confundas contar mensajes recibidos con aplicar cambios únicos.
 
 En la siguiente entrega veremos [cómo evitar el hueco entre snapshot y suscripción SSE](/posts/snapshot-cursor-sse-evitar-huecos). Después seguiremos con [ediciones desconectadas que deben conservar aportaciones concurrentes](/posts/crdt-yjs-offline-convergencia).
 

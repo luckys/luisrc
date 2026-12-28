@@ -51,16 +51,37 @@ Los imports, la lectura del elemento `root` y los datos de arranque están en el
 
 ## Una comparación que se puede observar sin cronómetro
 
-Desde el [laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/client.tsx), ejecuta:
+Desde la raíz del [repositorio del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md), ejecuta:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm start
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @luisrc-examples/realtime-frontend start
 ```
 
 Abre `http://127.0.0.1:4399/?mode=ssr` y la variante `?mode=csr`. Con JavaScript desactivado, la primera contiene el formulario; la segunda tiene el contenedor vacío. La prueba `SSR contiene datos` comprueba precisamente esa diferencia. Otra prueba verifica que las dos variantes son editables con JavaScript y que no aparecen errores de hydration.
 
 No deducimos de esto que SSR sea siempre más rápido. No hemos comparado TTFB, caché, red móvil ni coste del servidor. Hemos comprobado una propiedad anterior: qué contenido existe antes del código del cliente.
+
+## Qué pasa si el JavaScript llega después del HTML
+
+Añadimos una prueba de navegador que intercepta `/client.js` y mantiene pendiente esa respuesta hasta que la prueba la libera. No usa un retraso fijo para adivinar cuándo aparece el problema: espera a que se solicite el bundle y observa el documento antes de dejarlo continuar.
+
+| Momento observado | SSR del laboratorio | CSR del laboratorio |
+| --- | --- | --- |
+| HTML recibido, bundle retenido | El formulario y su título están visibles. Un envío todavía no ejecuta el handler React. | `#root` está vacío y el formulario aún no existe. |
+| Bundle liberado y página cargada | React hidrata el árbol; editar y guardar confirma el cambio. | React crea el árbol; editar y guardar confirma el cambio. |
+
+En la fase previa a la hidratación la prueba cancela deliberadamente el envío nativo del formulario para conservar la página y comprobar que no se genera la petición `PUT` de React. Sin esa instrumentación el navegador puede intentar la navegación nativa del formulario; no debemos prometer que el botón «no hace nada». El ejemplo tampoco dispone de un endpoint de envío HTML alternativo.
+
+El resultado comprueba la secuencia bajo una condición controlada, no cuantifica durante cuánto tiempo un usuario vería esa situación. No mide FCP, TTFB, INP, velocidad de red ni latencia de hidratación; tampoco prueba que cualquier aplicación SSR tenga ese comportamiento exacto. Los controles HTML pueden tener comportamiento nativo antes de que React se cargue, y otras arquitecturas pueden ofrecer un envío funcional sin JavaScript.
+
+Para reproducir ambas variantes con Playwright desde la raíz, después de instalar dependencias y Chromium como indica el [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md):
+
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "contenido e interacción"
+```
+
+Las dos pruebas pasaron en Linux con Playwright 1.56.1 y Chromium Headless Shell 151.0.7922.34. La comparación usa `renderToString`, que [no ofrece streaming ni espera datos suspendidos](https://react.dev/reference/react-dom/server/renderToString).
 
 ## Routing, bundling y carga incremental cambian la secuencia
 
@@ -80,11 +101,11 @@ SSR no elimina las actualizaciones de componentes en el cliente. Tampoco hace fu
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p068/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p068/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites

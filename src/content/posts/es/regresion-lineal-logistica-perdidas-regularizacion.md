@@ -57,6 +57,19 @@ En el [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/pac
 
 Los tests incluyen la recta exacta $2+3x$ y una entrada constante que impide identificar por separado intercept y pendiente. Una biblioteca puede devolver una solución de norma mínima en el segundo caso; nuestro ejemplo lo rechaza para hacer visible que los coeficientes no son únicos.
 
+## Cambiar de kilómetros a metros cambia el coeficiente
+
+En la recta no regularizada del ejemplo, expresar la misma distancia en metros multiplica la entrada por 1.000. Para mantener la predicción, la pendiente se divide por 1.000:
+
+| Unidad de entrada | Intercept | Pendiente | Predicción para 4 km |
+| --- | ---: | ---: | ---: |
+| Kilómetros | 2,2 | 2,963636… min/km | 14,054545… min |
+| Metros | 2,2 | 0,002963636… min/m | 14,054545… min para 4.000 m |
+
+El [contraste escalar](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/linear_walkthrough.py) calcula la recta con medias y sumas centradas usando la biblioteca estándar. Sus pruebas comparan los coeficientes con los valores archivados de NumPy y scikit-learn, comprueban las diez predicciones en ambas unidades y rechazan una feature constante. También comprueban que la suma de residuos y su producto con la feature son aproximadamente cero, propiedades del mínimo de este ejemplo con intercept.
+
+No se han vuelto a ejecutar NumPy ni scikit-learn en esta revisión: la comparación usa los resultados anteriores. La fórmula escalar es didáctica y no sustituye una factorización estable para múltiples variables o datos mal condicionados.
+
 <img src="/assets/visuals/ml-series/P089.svg" alt="Una combinación lineal produce un número para regresión con MSE, o pasa por sigmoid para clasificación con log loss; el umbral de decisión se aplica después de estimar la probabilidad." width="858" height="798" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar el diagrama](/assets/visuals/ml-series/P089.svg).
@@ -81,6 +94,8 @@ Una salida 0,8 no garantiza que el 80 % de los envíos similares se retrasen. Es
 
 La penalización hace que las escalas importen. Un modelo puede necesitar un coeficiente pequeño para kilómetros y uno grande para una proporción sin que la primera entrada sea menos importante. Estandarizar dentro del pipeline evita comparar magnitudes arbitrarias al penalizar.
 
+En la recta anterior, solo cambiar unidades reduce $w^2$ de aproximadamente 8,7831 a 0,0000087831, aunque las predicciones sean iguales. Por tanto, mantener el mismo coeficiente de penalización sobre esos dos valores no expresa la misma preferencia. Este cálculo compara la penalización de una misma recta; no hemos reajustado aquí dos modelos regularizados ni demostrado cuánto cambiarían sus predicciones.
+
 El laboratorio usa logística con `C=1`, regularización L2 por defecto en la versión registrada. **C** es una fuerza inversa de regularización: menor C implica mayor penalización. No debe confundirse con el parámetro alpha de otros estimadores, ni trasladarse entre implementaciones sin revisar la normalización del objetivo.
 
 ## El threshold convierte una predicción en una acción
@@ -101,6 +116,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 La comparación con NumPy comprueba el ajuste numérico de una regresión simple. No valida supuestos inferenciales, intervalos de coeficientes ni causalidad. La clasificación usa datos sintéticos, y un buen ajuste lineal aquí no anticipa el mejor algoritmo para otro dataset.
+
+Desde `packages/machine-learning`, `python3 -m unittest discover -s tests -p test_linear_walkthrough.py -v` ejecutó dos pruebas sin dependencias externas. El pipeline científico completo requiere la imagen fijada en el laboratorio y no se repitió porque esa imagen no está disponible localmente.
 
 ## Ejercicio: cambiar unidades sin cambiar la pregunta
 

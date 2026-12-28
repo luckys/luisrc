@@ -85,6 +85,25 @@ La logística tiene AP menor que en validation y omite **25 de 47 retrasos** a e
 
 El archivo de resultados conserva IDs, targets y probabilidades para reconstruir cada métrica. Volver a ejecutar el mismo cálculo verifica reproducibilidad; no proporciona un nuevo test independiente. Si usamos lo observado para rediseñar el modelo, necesitaremos otra evaluación final pertinente.
 
+## Verificar la captura cuando no está el entorno de entrenamiento
+
+El [verificador independiente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/verify_archive.py) utiliza solo la biblioteca estándar para revisar la captura ya generada:
+
+1. Compara los hashes del CSV y del protocolo con los registrados en el JSON.
+2. Reconstruye el corte temporal y comprueba los 180 IDs y etiquetas guardados para test.
+3. Comprueba los modelos y el umbral del protocolo, y recalcula sus matrices, recall, average precision y Brier a partir de las probabilidades archivadas.
+
+Para average precision agrupa las predicciones con el mismo score antes de calcular cada salto de recall. Esto importa para la referencia constante: sus 180 scores empatan y AP coincide aquí con la prevalencia, $47/180$. Las cifras reconstruidas coinciden con la tabla anterior dentro de tolerancia `1e-12`.
+
+```bash
+python3 verify_archive.py
+python3 -m unittest discover -s tests -p test_verify_archive.py -v
+```
+
+Desde `packages/machine-learning` pasaron tres pruebas: contraste del archivo, tratamiento de empates y detección de una probabilidad alterada en una copia temporal. La última prueba demuestra detección de **esa alteración**, no de cualquier modificación posible. Los hashes guardados cubren datos y protocolo; este verificador no acredita que el código del entrenamiento sea idéntico ni que las predicciones se generaran siguiendo el protocolo.
+
+La imagen científica fijada no está disponible localmente, así que no hemos vuelto a entrenar los modelos con NumPy y scikit-learn ni reproducido el bootstrap. Esta verificación es una comprobación interna de la evidencia archivada, no una evaluación independiente ni una nueva ejecución del experimento completo.
+
 ## Error analysis empieza por casos, no por otra búsqueda automática
 
 Podemos revisar falsos negativos, distribuciones de scores y grupos operativos. Cada observación puede sugerir una hipótesis nueva, no justificar retrospectivamente el experimento anterior.

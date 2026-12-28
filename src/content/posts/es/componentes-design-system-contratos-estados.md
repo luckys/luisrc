@@ -81,13 +81,23 @@ Las pruebas de navegador ejercitan el componente dentro del formulario y comprue
 
 Comparar capturas detecta cambios de apariencia, no decide si son correctos ni si la interfaz funciona con teclado. Por eso no sustituye las pruebas de comportamiento o la revisión de accesibilidad. Este laboratorio no incorpora baselines visuales automáticos.
 
+## Qué demuestra el catálogo y qué decisiones aún faltan
+
+La prueba de navegador abre `/?view=components` y comprueba por separado el botón normal, el pendiente y el deshabilitado. Verifica que el primero conserva `type="button"`, que el pendiente está deshabilitado y expone `aria-busy="true"`, y que el deshabilitado por otro motivo no se presenta como pendiente. También comprueba el nombre de la tabla, sus encabezados y una fila con texto largo; durante esa vista no observa peticiones a rutas `/api/`.
+
+La prueba no ejecuta todas las posibles pantallas consumidoras ni demuestra por sí sola el desacoplamiento estructural. Para eso hay que leer la API del componente: `DeliveryTable` recibe las filas y su implementación no importa un cliente HTTP. La captura de tráfico aporta una comprobación adicional para esta vista concreta.
+
+Hay dos decisiones que no conviene trasladar sin examinarlas. La tabla vacía muestra sus encabezados, pero no comunica con un mensaje propio si no hay resultados o si todavía no llegaron datos. El botón pendiente siempre cambia su texto a «Guardando…», incluso si se usa para otra acción. Si aparecen consumidores con necesidades distintas, habría que acordar qué mensaje muestra cada estado y cómo se anuncia, y añadir pruebas de esos contratos. La [tabla de la siguiente entrega](/posts/storybook-tablas-pruebas-regresion-visual) implementa mensajes de carga y vacío en un laboratorio separado; no son capacidades de esta primera tabla.
+
+Conservar el nombre de una acción pendiente también importa para su identificación y para el foco. La [entrega dedicada al botón asíncrono](/posts/boton-asincrono-foco-envios-duplicados) compara alternativas; no damos por resuelto ese problema solo con `aria-busy`.
+
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p072/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p072/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
@@ -96,7 +106,14 @@ cd luisrc-blog-examples/packages/realtime-frontend
 
 Los formularios conservan etiquetas y mensajes fuera del botón. No intentamos resolver errores de negocio mediante un componente genérico que solo puede mostrar «Algo ha fallado».
 
-Desde `realtime-frontend/`, ejecuta `pnpm test:browser --grep "teclado|optimismo|responsive"`. Para revisar variantes manualmente, inicia `pnpm start` y abre la vista `components`.
+Desde la raíz, tras instalar dependencias y Chromium siguiendo el [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md):
+
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "componentes: contratos|teclado: saltar|optimismo:|responsive:"
+pnpm --filter @luisrc-examples/realtime-frontend start
+```
+
+Las cuatro pruebas seleccionadas pasaron en Linux con Playwright 1.56.1 y Chromium Headless Shell 151. El segundo comando inicia el servidor local para revisar la vista `/?view=components`; deténlo con Ctrl+C.
 
 ## Ejercicio: añadir una variante sin romper el formulario
 

@@ -72,6 +72,18 @@ En una llamada interesan pérdida, **jitter** y retardo. Jitter es variación de
 
 No calculamos esa latencia a partir del número de paquetes. Medirla exige otro experimento, especialmente si los extremos tienen relojes distintos.
 
+## Qué prueba cada observación de la llamada
+
+| Observación | Qué demuestra en el laboratorio | Qué sigue sin demostrar |
+| --- | --- | --- |
+| Pista local `live` | La captura sintética de ese extremo está activa en ese momento. | Que haya llegado audio al otro extremo o que se trate de un micrófono físico. |
+| Paquetes RTP de audio recibidos | El peer informa de paquetes entrantes de audio. | Que el audio se haya reproducido, escuchado o entendido. |
+| Pista remota asociada al elemento `audio` | El reproductor tiene una pista de medios como fuente. | Que las políticas de reproducción permitan escucharla o que la calidad sea adecuada. |
+| Ping y respuesta por `DataChannel` | Se midió un intervalo de ida y vuelta para ese mensaje y ese entorno. | Latencia boca-oído o retardo unidireccional del audio. |
+| Pistas locales `ended` tras colgar | La captura local del escenario probado se detuvo. | Que todos los dispositivos, permisos o fallos de red se hayan ensayado. |
+
+Estas observaciones provienen del [laboratorio de dos pestañas](/posts/webrtc-dos-pestanas-audio-rtt), que complementa el loopback de una página. Su prueba comprueba pistas y paquetes en ambos extremos, y un ping local. Una ejecución adicional pasó en Chromium 151 con audio sintético; no utilizó STUN, TURN ni una red remota.
+
 ## Elegir medios según la tarea
 
 Para avisar de una transcripción nueva puede bastar SSE. Para procesar audio grabado después, una subida de archivo puede ser más sencilla. Para conversación interactiva, WebRTC aporta mecanismos de medios, pero no elimina gestión de sesiones ni operación de relays.
@@ -80,22 +92,22 @@ Tampoco garantiza un camino siempre directo entre peers. Puede haber TURN u otra
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p075/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p075/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
 
-[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/media.ts). Desde `realtime-frontend/`: `pnpm --ignore-workspace exec playwright test --grep WebRTC`.
+[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/media.ts). Desde la raíz, tras instalar dependencias y Chromium como explica el README: `pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "WebRTC:"`. Pasaron cuatro pruebas en Chromium Headless Shell 151 en Linux.
 
 Se prueban transporte local de audio sintético y cierre de llamada. No se prueban STUN, TURN, redes remotas, calidad perceptiva o latencia extremo a extremo. No es un servicio de llamadas listo para publicar. La siguiente entrega profundiza en [la captura que llega después de colgar](/posts/webrtc-cancelar-permiso-microfono-captura-tardia). Después ampliaremos el experimento a [dos pestañas y una medida de ida y vuelta](/posts/webrtc-dos-pestanas-audio-rtt).
 
 ## Ejercicio: conceder permiso después de colgar
 
-Controla la promesa de `getUserMedia`: inicia, cuelga y resuelve después con un stream de prueba. Sus tracks deben terminar y la interfaz no debe reactivar la llamada. Añade otro caso donde se rechace el permiso.
+Amplía la prueba de captura tardía para desmontar la vista mientras el permiso sigue pendiente. Al resolver el stream, sus tracks deben terminar sin volver a activar la llamada. Compara ese caso con la prueba existente de rechazo de permiso.
 
 Antes de ampliar el panel, vuelve a recorrerlo con teclado y corta las conexiones. La tarea debe seguir siendo comprensible cuando falla, no solo cuando el caso feliz se ve bien.
 

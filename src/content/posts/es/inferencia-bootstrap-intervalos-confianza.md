@@ -28,6 +28,19 @@ Si evaluamos solo casos fáciles, podemos obtener una cifra muy precisa sobre la
 
 También importa la unidad: 200 mensajes de cinco personas no equivalen necesariamente a 200 personas independientes. Una dependencia fuerte puede hacer que tratarlos como 200 observaciones independientes infravalore la incertidumbre.
 
+## Antes del intervalo, decide qué media quieres estimar
+
+Imagina dos personas: una aporta dos predicciones y ambas son correctas; la otra aporta ocho y ninguna acierta. Hay **dos aciertos de diez predicciones**, una accuracy global del 20 %. Si primero calculamos la accuracy de cada persona y después damos el mismo peso a ambas, obtenemos $(100\% + 0\%)/2 = 50\%$.
+
+| Estimador | Pregunta que responde en esta muestra | Resultado |
+| --- | --- | ---: |
+| Aciertos / predicciones | ¿Qué proporción de las predicciones observadas fue correcta? | 20 % |
+| Media de accuracies por persona | ¿Cuál es la accuracy media de las dos personas, con el mismo peso para cada una? | 50 % |
+
+La diferencia no es un error de aritmética. La primera media da más peso a quien aporta más predicciones; la segunda da el mismo peso a cada persona. Si cada una aporta el mismo número, ambas coinciden en esta muestra. Ninguna de las dos cifras basta para generalizar desde solo dos personas.
+
+El [laboratorio de bootstrap agrupado](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/cluster-bootstrap/bootstrap.py) incluye `accuracy_summary` y pruebas para ambos casos. En la entrega de [remuestreo por usuario](/posts/bootstrap-observaciones-agrupadas-por-usuario) se comparan intervalos para la accuracy **por predicción**: cambiar la unidad que se remuestrea no cambia automáticamente el estimador que calculamos en cada réplica.
+
 ## Error estándar no es desviación de las observaciones
 
 La **standard deviation** describe dispersión entre observaciones. El **standard error** describe variación del estimador al repetir el muestreo bajo un modelo.

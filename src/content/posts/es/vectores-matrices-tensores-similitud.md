@@ -30,16 +30,21 @@ Para una tabla de datos usaremos filas como observaciones y columnas como **feat
 
 Una solución ingenua usa `zip` sin comprobar longitudes. Python dejaría de iterar al terminar la entrada más corta y podría ocultar un error de dimensiones.
 
-Archivo: `mathematics-statistics/foundations.py`, función completa; `math` se importa al inicio del módulo.
+Archivo: `mathematics-statistics/foundations.py`, producto y validación; `math` se importa al inicio del módulo.
 
 ```python
-def dot(a: list[float], b: list[float]) -> float:
+def _validate_vectors(a: list[float], b: list[float]) -> None:
     if not a or len(a) != len(b):
         raise ValueError('dimensiones incompatibles')
+    if any(not math.isfinite(value) for vector in (a, b) for value in vector):
+        raise ValueError('se requieren valores finitos')
+
+def dot(a: list[float], b: list[float]) -> float:
+    _validate_vectors(a, b)
     return math.fsum(x*y for x, y in zip(a, b))
 ```
 
-La validación expresa un contrato sencillo: queremos vectores no vacíos de la misma dimensión. `fsum` mejora la acumulación de sumas de floats, pero no convierte los números aproximados en aritmética exacta.
+La validación expresa un contrato sencillo: queremos vectores finitos, no vacíos y de la misma dimensión. `fsum` mejora la acumulación de sumas de floats, pero no convierte los números aproximados en aritmética exacta.
 
 ## El producto escalar combina magnitud y dirección
 
@@ -71,6 +76,16 @@ En nuestro ejemplo es aproximadamente 1, mientras que la distancia es aproximada
 
 Para un vector cero, la dirección no está definida y esta fórmula divide por cero. El laboratorio rechaza el caso en vez de inventar una similitud. La prueba también verifica vectores perpendiculares, cuyo coseno es cero.
 
+## El coseno también necesita un contrato numérico
+
+La fórmula matemática supone aritmética exacta. Con `float`, multiplicar primero las normas puede dar cero por **underflow** aunque ninguno de los vectores sea cero. Por ejemplo, con `a = b = (10⁻³⁰⁰, 0)`, el denominador directo contiene `10⁻³⁰⁰ × 10⁻³⁰⁰`, demasiado pequeño para un `float` binario habitual. La primera versión del laboratorio rechazaba esa entrada como si no tuviera dirección.
+
+La corrección divide cada vector por el mayor valor absoluto de sus coordenadas antes de calcular el producto y las normas. Dividir cada vector por una constante positiva no cambia su coseno; en este caso ambos pasan a `(1, 0)`. Comprobamos antes que los datos sean finitos y que ninguna escala sea cero. El código completo está en [`cosine`](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py).
+
+La nueva prueba cubre ese par pequeño, dos vectores grandes perpendiculares, escalas opuestas y entradas `NaN` o infinitas. Rechazar `NaN` importa: acotar el resultado al intervalo `[-1, 1]` no convierte un valor inválido en una similitud válida. Esta técnica reduce problemas de escala, pero no garantiza precisión universal. El producto `dot` independiente sigue pudiendo desbordarse o perder precisión.
+
+Las catorce pruebas pasan con Python 3.12.3. La captura histórica conserva su resultado original: el coseno del ejemplo era `0,9999999999999999`; con la implementación actual se obtiene `0,9999999999999998` en ese entorno. La diferencia es compatible con redondeo en coma flotante; la captura y sus gráficas no se han regenerado.
+
 ## La escala de las features también es una decisión
 
 Si una coordenada representa euros y otra milisegundos, una distancia mezcla sus escalas numéricas. Cambiar euros por céntimos puede alterar el ranking sin cambiar el fenómeno que describimos.
@@ -99,7 +114,7 @@ python3 -m unittest discover -s tests -v
 python3 experiments.py
 ```
 
-No necesita instalaciones. Las pruebas comprueban productos, dimensiones y casos límite pequeños. No es un motor de tensores, no usa GPU y no garantiza estabilidad con magnitudes extremas. Para cálculo a escala usaríamos una biblioteca numérica, conservando estos contratos.
+No necesita instalaciones. Las pruebas comprueban productos, dimensiones y casos límite. No es un motor de tensores, no usa GPU y no garantiza precisión para todas las magnitudes ni todas las operaciones. Para cálculo a escala usaríamos una biblioteca numérica, conservando estos contratos.
 
 ## Ejercicio: mismo ángulo, distinto punto
 

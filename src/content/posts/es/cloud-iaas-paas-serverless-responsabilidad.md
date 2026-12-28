@@ -51,6 +51,27 @@ Los diseños son documentos, no despliegues ejecutados. El laboratorio verifica 
 
 Esta separación permite hacer preguntas distintas: ¿el código conserva el contrato?, ¿la red permite arrancarlo?, ¿cuánta capacidad necesita?, ¿qué partidas se facturan? Aprobar una de ellas no responde automáticamente a las demás.
 
+## La misma carga no implica la misma capacidad
+
+Supongamos que, durante un intervalo estable, llegan **100 lecturas por segundo** y cada invocación tarda **200 ms de media**. Si contamos solo el tiempo de ejecución de la función, hay unas `100 × 0,2 = 20` invocaciones simultáneas de media. Es una aplicación de la relación entre tasa, tiempo y trabajo en curso: no describe el pico, no es un percentil y no dimensiona por sí sola el servicio. Si la dependencia tarda más, la concurrencia también crece aunque no aumente la tasa de llegada.
+
+En el diseño de **HTTP API con Lambda Event Functions de ejecución predeterminada**, cada invocación simultánea ocupa un entorno de ejecución; un entorno reutilizado puede atender otra cuando termina la anterior. La concurrencia disponible y la velocidad de escalado tienen límites distintos. Además, una inicialización puede añadir latencia. AWS también ofrece otros tipos de función y opciones de ejecución con reglas diferentes, por lo que esta comparación no debe extenderse a todos los modos de Lambda. Consulta [cómo escala una Lambda Event Function](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html).
+
+En **ECS sobre Fargate**, cada task ejecuta el servidor y puede atender varias peticiones a la vez. No sabemos cuántas caben con una latencia aceptable solo a partir de la CPU o de los 20 trabajos en curso: depende del código, los recursos, la contención y las dependencias. El escalado del servicio ajusta el número deseado de tasks a partir de métricas y políticas; pedir más tasks no equivale a tenerlas listas inmediatamente. La [guía de autoescalado de ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-autoscaling-best-practice.html) explica por qué la métrica elegida debe reflejar la carga.
+
+| Pregunta para la guardia | HTTP API + Lambda | ALB + ECS Fargate |
+| --- | --- | --- |
+| ¿Qué unidad crece? | Entornos de ejecución para invocaciones concurrentes, sujetos a cuotas y ritmo de escalado. | Tasks deseadas según la política; cada task comparte recursos entre peticiones. |
+| ¿Qué observar durante un pico? | Invocaciones, duración, concurrencia, rechazos y latencia de extremo a extremo. | Peticiones por task, latencia, errores, utilización, tasks deseadas frente a sanas y tiempo de arranque. |
+| ¿Qué puede proteger la dependencia? | Acotar la concurrencia de la función y revisar el comportamiento de la integración al alcanzar el límite. | Acotar tasks y concurrencia por task, controlar conexiones y rechazar o limitar trabajo antes de saturar la dependencia. |
+| ¿Qué falta medir? | Distribución de duración, inicializaciones, cuotas reales y efecto de los picos. | Capacidad por task bajo carga, tiempo hasta estar sana y comportamiento al perder capacidad. |
+
+Una concurrencia reservada en Lambda puede ayudar a limitar la presión de una función sobre una dependencia, pero también puede provocar rechazos cuando se alcanza; su efecto observable depende de la integración. En ECS, limitar el número de tasks tampoco basta si cada una abre conexiones sin límite. En ambos casos hay que elegir un presupuesto para la dependencia, probar qué sucede al agotarlo y acordar cómo responde el cliente. Véanse [controles de concurrencia y tratamiento de errores](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/rel-foundations.html) y [reintentos y backpressure](/posts/retries-deadlines-backoff-backpressure).
+
+Por ejemplo, si una base de datos admite un presupuesto de 80 conexiones para esta API, cuatro tasks con un pool máximo de 20 agotan ese presupuesto en el peor caso, antes de contar tareas de mantenimiento u otros consumidores. No significa que las cuatro abran siempre 20 ni que 80 sea una configuración segura: durante un despliegue pueden coexistir versiones, y hay que reservar margen y medir. Para DynamoDB, usado en el diseño del catálogo, el límite relevante no es un pool de conexiones SQL: hay que examinar su capacidad, patrón de partición y rechazos por limitación. Cambiar de base de datos cambia también la pregunta operacional.
+
+El laboratorio no reproduce este cálculo ni genera un pico contra AWS. Para elegir una arquitectura, diseñaría una prueba con carga sostenida y ráfagas, mediría la distribución de latencias y errores de extremo a extremo y registraría cuotas, configuración, duración y capacidad observada. Después repetiría con la dependencia degradada y con una zona indisponible, en un entorno autorizado y con límites de coste. Hasta entonces, los 20 trabajos simultáneos son una hipótesis de partida, no una recomendación de dimensionamiento.
+
 ## El coste operacional incluye trabajo y riesgo
 
 Una máquina virtual exige gestionar su sistema operativo, además del proceso. Fargate elimina la gestión del host, pero conservas la image, sus dependencias, el servicio, la red y su capacidad. Lambda cambia el empaquetado y la ejecución, pero sigues decidiendo timeouts, permisos, concurrencia y tratamiento de errores.
@@ -67,7 +88,7 @@ El [laboratorio AWS foundations](https://github.com/luckys/luisrc-blog-examples/
 git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples
 pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 (cd packages/aws-foundations && node scripts/exercise.mjs)
 (cd packages/aws-foundations && node scripts/verify.mjs)
 ```
@@ -89,3 +110,6 @@ Fuentes oficiales consultadas el 25 de octubre de 2026:
 - [Responsabilidad compartida en AWS](https://aws.amazon.com/compliance/shared-responsibility-model/).
 - [Regiones y zonas de disponibilidad](https://docs.aws.amazon.com/global-infrastructure/latest/regions/aws-regions-availability-zones.html).
 - [Task definitions de ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definitions.html).
+- [Concurrencia y escalado de Lambda Event Functions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html).
+- [Elección de métricas para escalar un servicio ECS](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/capacity-autoscaling-best-practice.html).
+- [Fiabilidad y controles de concurrencia en aplicaciones serverless](https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/rel-foundations.html).

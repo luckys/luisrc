@@ -66,6 +66,26 @@ La prueba compara todos sus coeficientes con una DFT directa independiente y adm
 
 Para la gráfica unilateral normalizamos por $N$ y duplicamos los bins interiores positivos. No duplicamos DC ni Nyquist. Esa convención importa para no interpretar una magnitud arbitrariamente escalada como amplitud física.
 
+## Por qué DC y Nyquist no se duplican
+
+Para una entrada **real** de longitud par, los bins interiores aparecen en parejas conjugadas: el bin $k$ y el bin $N-k$ contienen magnitudes iguales. En una gráfica unilateral se puede sumar la contribución de ambas partes duplicando la magnitud normalizada del bin positivo. DC, $k=0$, y Nyquist, $k=N/2$, no tienen una pareja distinta y no se duplican.
+
+Una prueba construye 64 muestras a 64 Hz con una componente constante de 2, una alternancia de amplitud 3 y un coseno de 5 Hz de amplitud 0,5:
+
+$$
+x_n=2+3(-1)^n+0.5\cos(2\pi 5n/64).
+$$
+
+| Bin | Frecuencia | Magnitud de la DFT | Amplitud unilateral de este ejemplo |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 Hz, DC | 128 | $128/64=2$ |
+| 5 | 5 Hz | 16 | $2\times16/64=0.5$ |
+| 32 | 32 Hz, Nyquist | 192 | $192/64=3$ |
+
+El bin 59 es la pareja conjugada del bin 5. Conservar ambos y duplicarlos contaría dos veces esa contribución. La regla de la tabla depende de esta convención de DFT, de una entrada real y de tonos alineados con bins; no debe aplicarse sin revisar el escalado de una ventana u otra representación. En Nyquist, además, algunas fases de una sinusoide continua pueden producir muestras nulas: el bin observado no recupera cualquier fase original.
+
+La misma prueba contrasta la identidad de Parseval para esta normalización: la suma de cuadrados de las muestras es aproximadamente igual a la suma de magnitudes cuadradas de **todos** los bins dividida por $N$. El laboratorio también compara FFT y DFT directa con una entrada compleja de ocho valores. Pasaron 26 pruebas en Python 3.12.3; estas comprobaciones no son una demostración para toda longitud o escala numérica.
+
 ## Aliasing y resolución no se arreglan dibujando más puntos
 
 Muestreados a 64 Hz, un coseno de 59 Hz y otro de 5 Hz coinciden en los instantes observados. El test lo comprueba. Ese **aliasing** no permite recuperar cuál era la frecuencia original solo con esas muestras.

@@ -56,6 +56,31 @@ Conviene medir cuánto falta, en qué periodos y en qué grupos. Si un centro an
 
 En el fixture introducimos nulos deliberadamente para probar el pipeline. No afirmamos haber identificado un mecanismo real de ausencia. La imputación del siguiente artículo se ajustará solo con train y conservará la misma transformación al predecir.
 
+### Qué perderíamos al descartar los nulos de este fixture
+
+Una auditoría independiente del CSV, implementada con la biblioteca estándar de Python, aplica los cortes temporales ya definidos y cuenta los campos vacíos de distancia y carga:
+
+| Partición | Envíos | Distancia ausente | Carga ausente | Falta al menos una de las dos |
+| --- | ---: | ---: | ---: | ---: |
+| Train | 540 | 10 | 5 | 15 |
+| Validación | 180 | 0 | 0 | 0 |
+| Test | 180 | 0 | 0 | 0 |
+
+En train no coinciden las dos ausencias en una misma fila. Eliminar las filas con alguno de esos dos campos vacíos dejaría **525 envíos**. De los 112 positivos originales quedarían 111: la proporción pasaría de $112/540\approx20.74\%$ a $111/525\approx21.14\%$. La auditoría solo consulta etiquetas en train; los conteos de campos ausentes en las otras particiones son comprobaciones estructurales del fixture, no una selección de modelos basada en test.
+
+En datos reales, un pequeño cambio en la proporción global no demostraría que descartar filas sea inocuo. Las ausencias podrían concentrarse en un centro, un periodo o un grupo donde el sistema falla más. Aquí sabemos que se introdujeron artificialmente en los primeros 500 envíos; el experimento no identifica un mecanismo de ausencia del mundo real.
+
+La auditoría también detecta si dos filas con el mismo ID tienen contenidos distintos. Es una comprobación adicional para este fixture: la función `clean` mostrada arriba conserva la primera fila y **no** rechaza por sí sola esas contradicciones. En el CSV archivado las seis repeticiones son copias exactas. El hash del fichero coincide con el registrado en los resultados históricos.
+
+Desde `packages/machine-learning`, puedes reproducir la auditoría sin instalar NumPy ni pandas:
+
+```bash
+python3 audit_fixture.py
+python3 -m unittest discover -s tests -p test_audit_fixture.py -v
+```
+
+Pasaron dos pruebas: una contrasta los conteos y el hash de este fichero; la otra introduce un duplicado contradictorio en una copia temporal y exige rechazo. No se ha ejecutado de nuevo el pipeline científico, porque su imagen Docker fijada no está disponible en este entorno.
+
 <img src="/assets/visuals/ml-series/P087.svg" alt="El CSV pasa por comprobaciones de identidad y dominio; después se separa por fecha en entrenamiento, validación y test, reservando la exploración de relaciones para entrenamiento." width="618" height="1128" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar el diagrama](/assets/visuals/ml-series/P087.svg).
@@ -93,7 +118,7 @@ El informe de calidad conserva conteos, unidades, tratamiento de duplicados y al
 
 ## Ejercicio: una limpieza que cambia la población
 
-Compara cuántas filas perderías eliminando cualquier nulo frente a mantenerlas para imputar. Identifica si se concentran al principio de la serie temporal. Explica por qué, en datos reales, esa concentración podría afectar a lo que el modelo aprende sobre cambios en el tiempo.
+Amplía la auditoría para contar, solo en train, los nulos de distancia por centro y por periodo. Explica por qué una concentración en un centro o una época podría afectar a lo que el modelo aprende, y qué información adicional necesitarías antes de elegir imputación o exclusión.
 
 Seguimos con [preprocesamiento dentro de pipelines](/posts/preprocesamiento-pipelines-data-leakage).
 

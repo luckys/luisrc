@@ -3135,3 +3135,238 @@ actual.
 Se prueban la igualdad y el exceso del umbral del 1 %, así como muestras
 imposibles. Pasaron ocho tests y typecheck; las 18 fases archivadas se cotejan
 con fuentes históricas, sin repetir despliegue.
+
+## 120. P064: capacidad y reproducibilidad del laboratorio AWS
+
+La comparación explica concurrencia, escalado y protección de dependencias
+en Lambda y ECS con ejemplos ilustrativos, sin atribuirlos al laboratorio ni
+a un despliegue. Se corrige en once artículos el directorio desde el que se
+ejecutan las pruebas: 15 pasan al ejecutarlas desde el paquete; el verificador
+de la captura también pasa offline. El test de precios sigue dependiendo del
+directorio de trabajo; no se modificó la fuente ligada a la captura histórica.
+
+## 121. P065: del plan al servicio observable
+
+El artículo introductorio distingue apply, reconciliación del Deployment, Pods,
+endpoints y petición completa, y contrasta dos fases de la captura Kubernetes:
+Pod sin asignación por CPU y Pod Running sin readiness. Pasaron cuatro pruebas
+Terraform y tres Kubernetes; los verificadores cotejaron las capturas offline.
+No se repitió el despliegue ni se midió disponibilidad.
+
+## 122. P066: Little en ventanas finitas
+
+Se añade una traza interactiva con cuatro peticiones que permite cambiar los
+límites de observación y contrasta ocupación recortada con el producto de tasa
+y duración de completadas. Dos pruebas verifican bordes y entradas inválidas;
+el laboratorio P066 pasó siete pruebas y verificación offline. Es aritmética
+sobre datos ficticios, no una medición de latencia ni de coste real.
+
+## 123. P067: tarea de tablero con teclado
+
+Una prueba Chromium recorre el tablero sin ratón: selecciona una página, excluye
+una fila y pasa a la siguiente. Pasaron esa prueba, la del formulario y la de
+ancho 360 px, además de typecheck. El artículo explica el coste de veinte Tab y
+la posible interrupción por respuesta tardía; no se probó lector de pantalla.
+Se corrigió la guía para usar el lockfile compartido del monorepo.
+
+## 124. P068: observar la espera del bundle
+
+Dos pruebas de Chromium retienen client.js y comprueban SSR visible frente a
+CSR vacío, después liberan el bundle y guardan en ambos modos. La prueba SSR
+cancela expresamente el envío nativo previo para observar la ausencia del PUT
+de React. No mide tiempos ni reproduce una red real. Se documenta el método y
+se corrigen los comandos para utilizar el lockfile compartido.
+
+## 125. P069: resultados y errores fuera de orden
+
+Dos pruebas unitarias fuerzan tres respuestas inversas, errores antiguos y
+vigentes y cancelación con adaptador que ignora la señal. En navegador se
+retiene una respuesta anterior mientras se presenta otra; fetch puede abortarla.
+Pasaron nueve pruebas unitarias, tres de navegador y typecheck. No se comprobó
+la cancelación del trabajo en el servidor ni un desmontaje de componente real.
+
+## 126. P070: interacción de filtro de tabla
+
+Se añade una tabla completa y otra paginada, con 5.000 entradas y el mismo
+filtro. Siete muestras por variante miden del handler al segundo callback de
+animación: medianas 52,0 y 26,6 ms en el entorno capturado. Una prueba Chromium
+compara las dos primeras páginas y el verificador coteja muestras y hashes. No
+es INP, tiempo de presentación, React, scroll ni una medición de campo.
+
+## 127. P071: exclusiones entre páginas
+
+Una prueba Chromium selecciona 50.000 entregas, excluye d1 y d41 en páginas
+diferentes y vuelve a seleccionar la segunda: d41 se repone y d1 sigue
+excluida. Pasaron cinco pruebas seleccionadas de tabla, selección y respuesta
+tardía. El conjunto es fijo y no hay acción masiva en servidor.
+
+## 128. P072: contratos observables de componentes
+
+Una prueba Chromium comprueba tipo de botón, pendiente, deshabilitado, semántica
+de tablas vacía y con datos, y ausencia de peticiones API en esa vista. Pasaron
+cuatro pruebas seleccionadas; el artículo distingue esta evidencia de la lectura
+del código y señala el vacío sin mensaje y el texto pendiente fijo.
+
+## 129. P073: identificar replay y snapshot
+
+Una prueba Chromium instrumenta EventSource: tras el corte recibe dos IDs en
+orden y comprueba que no hay reset. También pasan los casos existentes de
+replay corto y snapshot tras doce eventos, nueve unitarios y typecheck. La
+reconexión crea otra instancia; no prueba reconexión automática ni duplicados
+en un efecto de negocio.
+
+## 130. P074: tres réplicas y pérdida del snapshot compartido
+
+Chromium confirma convergencia de tres pestañas que editan desconectadas y
+reconectan en orden C, A, B. Otro caso fuerza escrituras offline A y B sobre
+la misma clave y cierra ambas: una nueva pestaña recupera solo B. Pasaron tres
+pruebas Yjs; no se simuló fallo de disco ni se evaluaron otros proveedores.
+
+## 131. P075: observar ambos extremos WebRTC
+
+La prueba de dos pestañas comprueba pistas locales activas y pistas remotas
+asociadas en ambos extremos, además de paquetes, ping y cierre. Pasó en una
+copia temporal con Chromium 151 sin sobrescribir la captura histórica. Pasaron
+también cuatro pruebas del loopback de una página. No se midió latencia de voz,
+reproducción perceptible ni conectividad remota.
+
+## 132. P076: coseno y valores flotantes extremos
+
+La prueba reprodujo underflow en dos vectores no nulos pequeños. Se valida que
+los vectores sean finitos y se reescala cada uno antes de calcular el coseno.
+Pasan 14 pruebas, incluidos vectores grandes perpendiculares y NaN/infinito.
+Se conservó la captura anterior y se contrastó el coseno con tolerancia 1e-15;
+`dot` independiente no promete evitar desbordamiento ni pérdida de precisión.
+
+## 133. P077: reconstrucción y traslación en PCA
+
+Dos pruebas contrastan que los puntos opuestos en el eje descartado coinciden
+al proyectarse, la energía residual con los autovalores descartados y la
+invariancia del ejemplo al trasladarlo y volver a centrar. Pasan 16 pruebas del
+laboratorio; no se ha evaluado estabilidad para matrices generales.
+
+## 134. P078: derivada direccional y resolución flotante
+
+Se comprueban dos parciales y una derivada direccional en tres puntos. Otra
+prueba muestra que 1±1e-20 redondea a 1 y la diferencia central devuelve cero
+para sin en 1, aunque su derivada sea distinta de cero. Pasan 18 pruebas del
+laboratorio; no se ha implementado autodiferenciación.
+
+## 135. P079: fronteras del paso y simulador integrado
+
+Se prueba el paso en la frontera de una cuadrática y su versión escalada por
+100; 19 pruebas Python pasan. Un test contrasta seis trayectorias JavaScript con
+Python y el simulador se integra en el artículo. Las pruebas cubren esos casos,
+no entrenan un modelo ni garantizan convergencia para objetivos generales.
+
+## 136. P080: prior y recuentos esperados
+
+Un visor permite variar la proporción inicial manteniendo fijas las tasas del
+filtro. Sus resultados coinciden con Python para seis priors y se comprueba la
+evidencia nula; pasan 20 pruebas Python. Chromium ejercitó el control y los
+valores del 1 % y 20 %. Son expectativas, no observaciones de una población.
+
+## 137. P081: valores extremos y cuantiles finitos
+
+La prueba detectó que el cuantil aceptaba NaN e infinitos; ahora los rechaza.
+Otra compara la muestra archivada con una copia que añade 100.000 ms: cambian
+media, mediana, p95 y p99 según la interpolación declarada. Pasan 22 pruebas;
+no se regeneró la muestra ni se representa un timeout real.
+
+## 138. P082: estimadores con grupos desiguales
+
+El laboratorio calcula accuracy por predicción y media por usuario: para dos
+aciertos en un grupo de dos y cero en otro de ocho obtiene 20 % y 50 %. Pasan
+cinco pruebas, incluidas entradas inválidas; el bootstrap sigue estimando la
+accuracy por predicción y no demuestra cobertura poblacional.
+
+## 139. P083: escala y empates de permutación
+
+Una prueba reveló que una tolerancia absoluta convertía p=0,1 en p=1 al
+reescalar datos por 1e-15. Se usa comparación relativa, se rechazan valores
+no finitos y pasan 23 pruebas. La sección A/B calculada coincide con la captura
+anterior; el JSON se conserva y no se promete precisión universal en floats.
+
+## 140. P084: contratos de distribución y clase objetivo
+
+Se rechazan probabilidades individuales fuera de [0,1] aun cuando la suma
+quede dentro de tolerancia, y se exige un índice entero no booleano para NLL.
+Pasan 24 pruebas; la sección de información coincide con la captura histórica,
+que no se reemplazó. No se garantiza estabilidad para cualquier magnitud.
+
+## 141. P085: normalización y energía de la FFT
+
+Una señal sintética prueba DC, Nyquist y un bin interior con amplitudes
+conocidas, y contrasta Parseval. Otra prueba compara DFT y FFT con entrada
+compleja. Pasan 26 pruebas; no se miden tiempos ni se verifica todo el dominio
+de longitudes o escalas de entrada.
+
+## 142. P086: diez contratos de problemas
+
+Las diez fichas incluyen momento de decisión, ejemplo de información no
+disponible y referencia inicial; el artículo las presenta junto a tarea,
+unidad, target y evaluación. Pasan dos pruebas estructurales independientes.
+El pipeline científico no se ejecutó: falta localmente la imagen fijada.
+
+## 143. P087: auditoría de nulos independiente
+
+Una auditoría de biblioteca estándar contrasta el hash del CSV, duplicados y
+conteos por corte. En train hay 15 filas con distancia o carga ausente; al
+excluirlas quedan 525 y 111 positivos. Pasan dos pruebas, incluida una con
+duplicado contradictorio. No se repitió el pipeline científico: falta su imagen.
+
+## 144. P088: perturbación del conjunto reservado
+
+Una cuenta escalar sin dependencias compara ajuste con train frente a ajuste
+global y coincide con los cuatro valores archivados del caso original. Pasan
+tres pruebas, incluida columna constante. No se ejecutó scikit-learn ni se
+midió el efecto sobre métricas: la imagen científica sigue sin estar disponible.
+
+## 145. P089: regresión y cambio de unidades
+
+Una cuenta escalar independiente reproduce los coeficientes archivados y
+contrasta predicciones en kilómetros y metros. Dos pruebas verifican además
+residuos y entradas inválidas. NumPy y scikit-learn no se volvieron a ejecutar:
+la imagen fijada no está disponible. No se reajustó un modelo regularizado.
+
+## 146. P090: impureza ponderada y tamaño de hoja
+
+Un ejemplo independiente enumera cortes Gini de una feature, comprueba los
+pesos y muestra cómo cambia el corte permitido con mínimo de tres observaciones.
+Pasan tres pruebas. No se reentrenaron los modelos: la imagen científica fijada
+no está disponible; la tabla de AP conserva su procedencia histórica.
+
+## 147. P091: escala y vecindad
+
+Un ejemplo de cuatro puntos muestra cómo cambiar una unidad altera el vecino
+más cercano y cómo la estandarización devuelve las mismas coordenadas en ese
+caso. Pasan tres pruebas con biblioteca estándar. No se repitieron K-means ni
+DBSCAN: falta la imagen científica fijada y se conserva la captura anterior.
+
+## 148. P092: gap por filas y disponibilidad de etiquetas
+
+Una prueba con diez eventos y retrasos variables contrasta excluir siete filas
+con usar la fecha de disponibilidad: el gap conserva dos etiquetas futuras y
+descarta una ya conocida. Pasan cinco pruebas independientes; no se reentrenó
+el pipeline científico porque su imagen fijada no está disponible localmente.
+
+## 149. P093: verificar costes y capacidad por umbral
+
+Dos pruebas contrastan el visor y las matrices de tres umbrales con las
+predicciones de validation archivadas, incluidos empate y cero alertas. El
+artículo compara costes ficticios y un límite de 30 revisiones; no se reentrena
+el modelo ni se afirma que uno de los tres umbrales sea óptimo en general.
+
+## 150. P094: ranking y pérdidas por pares
+
+Una cuenta con biblioteca estándar reproduce AUC, Brier y log loss de los dos
+predictores sintéticos, y el Brier original de validation. Pasan tres pruebas,
+incluidos empates y probabilidad cero. No se volvió a ajustar el calibrador ni
+se hizo una auditoría de equidad; falta la imagen científica fijada.
+
+## 151. P095: reconstrucción offline de métricas finales
+
+Un verificador con biblioteca estándar coteja hashes del dataset y protocolo,
+IDs, etiquetas y modelos, y recalcula matriz, recall, AP y Brier. Pasan tres
+pruebas, incluida una alteración concreta en una copia. No se reentrena ni se
+acredita procedencia del modelo o identidad del código de entrenamiento.

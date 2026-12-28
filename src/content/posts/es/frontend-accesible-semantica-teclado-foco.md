@@ -76,17 +76,27 @@ Reservaría un diálogo para una decisión que realmente interrumpe el flujo. A�
 
 El CSS usa tamaños relativos, un formulario de ancho limitado y navegación que puede saltar de línea. El objetivo del responsive layout es conservar la tarea, no comprimir todos los controles hasta que quepan.
 
+## Un tablero también debe poder recorrerse con teclado
+
+El laboratorio incluye una tabla paginada de entregas. Su `caption` identifica el contenido, los encabezados de columna y fila mantienen las relaciones de la tabla y cada casilla tiene un nombre que incluye el identificador de la entrega. El contenedor desplazable recibe foco para que el teclado pueda acceder a la región cuando la tabla no cabe en la pantalla.
+
+La tarea de prueba es concreta: usar el enlace de salto, llegar al filtro con **Tab**, activar «Seleccionar página» con **Enter**, llegar a la primera casilla y cambiarla con **Espacio**. El contador pasa de 20 a 19. Después se avanza hasta «Siguiente» y se comprueba que la página 2 muestra la siguiente entrega y que el foco llega a su título. La prueba usa el teclado para interactuar, aunque consulta el DOM para comprobar los resultados.
+
+Esta solución presenta un coste: con veinte casillas hay que pulsar Tab veinte veces para alcanzar el botón siguiente desde la primera. Que el recorrido exista no implica que sea cómodo. Podríamos estudiar colocar paginación también antes de la tabla o un enlace al final, manteniendo un orden coherente; cambiar a `role="grid"` exigiría implementar y probar su modelo de navegación, no solo añadir un atributo.
+
+El foco al título se mueve cuando llega la respuesta de la página. Si una respuesta tarda y la persona ya se ha desplazado a otro control, esa decisión puede interrumpirla. El ejemplo no prueba esa carrera; en un producto habría que definir cuándo conservar el foco y ensayar respuestas lentas con personas y tecnologías de asistencia.
+
 ## Probar la tarea, no solo buscar etiquetas
 
-[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/App.tsx). Desde `realtime-frontend/`:
+[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/App.tsx). Desde la raíz del repositorio de ejemplos:
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
-pnpm test:browser --grep "teclado|responsive"
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright install chromium --only-shell
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "teclado|responsive"
 ```
 
-La prueba de teclado usa Tab, Enter y escritura para guardar. La prueba responsive comprueba el ancho a 360 píxeles. Son comprobaciones concretas: no son una auditoría completa ni sustituyen probar con lector de pantalla y usuarios reales.
+Las dos pruebas de teclado recorren el formulario y el tablero. La prueba responsive comprueba que no hay desbordamiento horizontal de la página a 360 píxeles; no verifica por sí sola el contraste ni toda la experiencia de reflow. Las tres pasaron con Playwright 1.56.1 y Chromium Headless Shell 151 en Linux. Son comprobaciones concretas: no son una auditoría completa ni sustituyen probar con lector de pantalla y usuarios reales.
 
 ## Código del artículo
 
@@ -94,7 +104,7 @@ Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites

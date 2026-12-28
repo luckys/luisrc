@@ -82,7 +82,7 @@ El [adaptador Lambda](https://github.com/luckys/luisrc-blog-examples/blob/main/p
 
 ```bash
 pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 (cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 

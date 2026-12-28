@@ -50,6 +50,16 @@ Con $\eta=0.1$, el factor es 0,8. Con 0,8, es -0,6: saltamos de lado, pero nos a
 
 Esa deducción depende de esta función y de su escala. Si multiplicamos la pérdida por cien, el gradiente también cambia. No reutilices el intervalo de learning rates como regla universal.
 
+Por ejemplo, con $L(x)=100x^2$, la actualización es $x_{t+1}=(1-200\eta)x_t$. Partiendo de $x_0=2$, la frontera pasa a ser $\eta=0.01$:
+
+| Learning rate | Factor por paso | Comportamiento en este ejemplo |
+| ---: | ---: | --- |
+| 0,009 | −0,8 | Alterna de lado y reduce la magnitud. |
+| 0,010 | −1 | Oscila entre 2 y −2 sin reducirla. |
+| 0,011 | −1,2 | Alterna de lado y se aleja. |
+
+El caso $\eta=0.01$ queda justo en la frontera, no dentro de la región de contracción. Estas conclusiones suponen el descenso sin ruido sobre esta cuadrática, un paso fijo y un punto inicial distinto de cero; si empezamos en cero, permanecemos ahí incluso con un paso que haría divergir otras posiciones.
+
 Archivo: `mathematics-statistics/foundations.py`, actualización dentro de `descend`.
 
 ```python
@@ -78,13 +88,19 @@ No es una reparación universal de un learning rate inestable ni demuestra mejor
 
 ## Prueba el simulador con teclado
 
-[Consulta el laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py). Desde `mathematics-statistics/`:
+Elige la parábola o el doble pozo, el punto inicial y el paso. La curva muestra pérdida frente a iteración y el eje vertical se adapta; consulta también los valores numéricos. El simulador limita las iteraciones y detiene el cálculo si $|x|$ supera un millón: esa detención es un límite del ejemplo, no una prueba de convergencia.
+
+<iframe src="/assets/interactive/math-series/simulator.html" title="Simulador de descenso de gradiente" loading="lazy" width="100%" height="780" style="border:0;border-radius:12px"></iframe>
+
+[Abrir el simulador](/assets/interactive/math-series/simulator.html).
+
+También puedes ejecutarlo desde el [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py). Desde `mathematics-statistics/`:
 
 ```bash
 python3 -m http.server 4401 --bind 127.0.0.1
 ```
 
-Abre `http://127.0.0.1:4401/simulator.html`. Cambia función, posición inicial y paso. La curva muestra pérdida frente a iteración; el eje vertical se adapta, por lo que conviene leer también los valores numéricos. Detén el servidor con Ctrl+C.
+Abre `http://127.0.0.1:4401/simulator.html` y detén el servidor con Ctrl+C cuando termines. El selector de la demo incluye $x^2$ y el doble pozo; la cuadrática multiplicada por 100 de la tabla anterior se comprueba en las pruebas Python, no con ese selector.
 
 ## Código del artículo
 
@@ -98,6 +114,8 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 ## Garantías y límites
 
 Los tests comprueban contracción, divergencia y el punto estacionario del doble pozo. El simulador comparte esas ecuaciones y limita la trayectoria para evitar valores descontrolados. No entrena un modelo ni implementa optimización multidimensional.
+
+Desde `packages/mathematics-statistics`, `python3 -m unittest discover -s tests -v` ejecutó 19 pruebas. `node --test tests/simulator.test.mjs` comparó seis trayectorias del simulador con el modelo Python, incluyendo oscilación y detención por límite numérico. La comparación cubre esos casos, no todos los valores posibles de los controles.
 
 ## Ejercicio: cambiar la escala de la función
 

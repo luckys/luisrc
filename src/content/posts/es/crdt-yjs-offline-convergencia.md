@@ -66,6 +66,19 @@ Para persistencia offline, Yjs documenta un [proveedor basado en IndexedDB](http
 
 La identidad interna de la réplica no autentica a una persona. Los permisos de lectura y edición deben comprobarse aparte. Un cursor o «está escribiendo» pertenece a **presence**, normalmente efímera, no al contenido persistido. Yjs separa ese papel mediante [awareness](https://docs.yjs.dev/api/about-awareness).
 
+## Una prueba de tres réplicas y otra que pierde datos
+
+El laboratorio ahora comprueba dos recorridos distintos en Chromium:
+
+| Recorrido | Qué se hace | Resultado observado |
+| --- | --- | --- |
+| Tres réplicas vivas | Las pestañas se desconectan del adaptador, insertan `A`, `B` y `C` por separado y reconectan en orden C, A, B. | Las tres muestran la misma permutación de las letras, cada una una vez. |
+| Cierre antes de intercambiar | A y B editan desconectadas, A escribe primero el snapshot compartido y B lo sobrescribe después. Se cierran ambas pestañas y se abre otra. | La nueva pestaña recupera `B`; la edición `A` ya no está en ese snapshot. |
+
+El segundo resultado no contradice la convergencia de Yjs. Las réplicas solo pueden combinar updates que todavía existen y llegan a intercambiarse. El adaptador de la demo guarda el estado completo en una única clave de `localStorage`; no conserva un journal independiente por pestaña ni hace una combinación atómica antes de sobrescribir. Al cerrar ambas copias, el update que solo vivía en A deja de estar disponible para el experimento.
+
+La prueba controla ese orden de escrituras y cierres. No simula un fallo de disco, un cierre inesperado del navegador ni demuestra que todos los proveedores de Yjs pierdan datos. La elección de persistencia necesita sus propias garantías, pruebas de recuperación y política de limpieza. [La entrega sobre IndexedDB](/posts/yjs-indexeddb-recuperar-ediciones-locales) analiza otra estrategia sin convertir el almacenamiento local en una copia remota.
+
 ## Qué cambia con Operational Transformation
 
 **Operational Transformation**, u **OT**, transforma operaciones con respecto a otras concurrentes según un protocolo. No consiste únicamente en ajustar índices: necesita un algoritmo con propiedades definidas.
@@ -76,22 +89,28 @@ OT y CRDT son familias de soluciones, no sinónimos de «servidor central» y «
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p074/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p074/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/collaboration.ts) comprueba inserciones desconectadas, convergencia de dos pestañas y recarga posterior. No incluye borrado, undo compartido, presencia, permisos, sincronización entre equipos ni persistencia resistente a cualquier caída.
 
-Desde `realtime-frontend/`, ejecuta `pnpm test:browser --grep Yjs`. No necesita un servicio externo de colaboración.
+Desde la raíz, tras instalar dependencias y Chromium siguiendo el [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md):
 
-## Ejercicio: añadir una tercera réplica
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "Yjs:"
+```
 
-Abre una tercera pestaña e inserta C desconectada. Al sincronizar, las tres deben compartir una cadena con A, B y C una vez cada una. No fijes `ABC` como única salida correcta para operaciones concurrentes.
+Pasaron tres pruebas en Linux con Playwright 1.56.1 y Chromium Headless Shell 151. No necesitan un servicio externo de colaboración.
+
+## Ejercicio: cambiar el orden de recuperación
+
+Repite la prueba de tres pestañas con otro orden de reconexión y comprueba que las tres muestran las mismas tres inserciones sin fijar una permutación concreta. Después modifica el ejemplo de persistencia para mantener un registro independiente por réplica y define cómo recuperarías y combinarías esos registros antes de eliminarlos.
 
 En la siguiente entrega veremos [cómo intercambiar diferencias con state vectors y qué ocurre con los borrados](/posts/yjs-state-vectors-diferencias-borrados). Después trataremos [audio WebRTC y liberación de recursos al colgar](/posts/webrtc-audio-ice-stun-turn).
 

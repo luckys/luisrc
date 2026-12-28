@@ -76,6 +76,19 @@ En un fixture con exactamente una fila al día y retraso constante, podemos rela
 
 Además, los resultados pueden confirmarse con retrasos distintos: un caso reciente podría estar cerrado mientras otro más antiguo sigue abierto. Por eso el laboratorio utiliza la fecha de disponibilidad de cada etiqueta. La prueba incluye un caso con retrasos desiguales para mostrar esa diferencia.
 
+Una segunda prueba ordena diez registros ficticios y elimina las últimas siete **filas**, como si ese número representara el plazo de siete días. El resultado depende del número de eventos por periodo y de cuándo se confirman las etiquetas:
+
+| Registro | Fecha del evento respecto al corte | Disponibilidad | Gap de siete filas | Filtro por disponibilidad |
+| --- | --- | --- | --- | --- |
+| `old-late` | 20 días antes | Un día después | Lo incluye | Lo excluye |
+| `old-known` | 10 días antes | Un día antes | Lo incluye | Lo incluye |
+| `recent-0` | Dos días antes | Un día después | Lo incluye | Lo excluye |
+| `recent-7` | Dos días antes más siete horas | Una hora antes | Lo excluye | Lo incluye |
+
+Los otros seis registros recientes también quedan fuera en ambos casos. En total, el gap conserva tres filas, dos con etiquetas futuras; el filtro conserva dos, ambas disponibles. Excluir una fila disponible puede ser una decisión conservadora deliberada, pero no sustituye detectar las dos etiquetas que todavía no podían usarse.
+
+Este caso fuerza retrasos variables para ilustrar el mecanismo. No demuestra que un gap fijo sea siempre incorrecto: puede ser apropiado si su diseño cubre una demora conocida y se comprueba la disponibilidad real. Las cinco pruebas del laboratorio pasan con biblioteca estándar; no se ajusta ningún modelo.
+
 El parámetro `gap` de [TimeSeriesSplit](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html) se expresa en **número de muestras**, no en días. Puede ser útil con una estructura regular y un diseño apropiado, pero elegir su valor requiere entender qué representa cada fila. Un gap tampoco sustituye comprobar si las features estaban disponibles al predecir.
 
 ## Repite el corte para cada evaluación

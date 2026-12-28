@@ -91,6 +91,17 @@ return { ...current, excluded }
 
 Con los datos fijos del laboratorio, los identificadores impares representan pendientes y los pares, entregadas; así «Pendientes» encuentra 50.000 filas. Al seleccionar todas y excluir `d1`, el contador muestra 49.999; al pasar de página, las demás siguen seleccionadas. Al cambiar a «Entregadas», la selección se limpia y el contador vuelve a cero. La prueba también selecciona solo las 20 filas de la nueva página.
 
+La nueva prueba recorre también dos exclusiones en páginas distintas y vuelve a seleccionar solo la segunda página:
+
+| Acción | Excepciones conservadas | Contador |
+| --- | --- | --- |
+| Seleccionar todas las pendientes | Ninguna | 50.000 |
+| Desmarcar `d1`, en la primera página | `d1` | 49.999 |
+| Desmarcar `d41`, en la segunda | `d1`, `d41` | 49.998 |
+| Seleccionar de nuevo la segunda página | `d1` | 49.999 |
+
+La acción de seleccionar una página quita de las exclusiones solo los identificadores visibles en esa página. Al regresar a la primera, `d1` sigue desmarcada. Esto conserva la intención expresada entre páginas sin materializar los 50.000 identificadores en el cliente. La prueba usa clics y comprobaciones de estado en Chromium; la ruta de teclado para seleccionar una página y excluir una fila se comprueba por separado en [accesibilidad](/posts/frontend-accesible-semantica-teclado-foco).
+
 El filtro y la página se consultan en el servidor de fixtures, que conserva la colección en memoria. Si una respuesta anterior llega después de cambiar el filtro, la vista la ignora mediante cancelación y una versión de solicitud. El test de navegador fuerza ese orden para comprobar que no aparece el resultado antiguo.
 
 Este comportamiento funciona sobre una colección **fija**. El filtro guardado en el cliente no congela una consulta real ni autoriza acciones: si los registros cambian, hay que definir en el servidor qué conjunto se selecciona y cuándo. El laboratorio muestra selección, pero no ejecuta una acción masiva.
@@ -103,22 +114,29 @@ Al completar una navegación hacia delante, enfocamos el título de la nueva pá
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p071/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p071/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/data.ts) prueba DOM acotado con 100.000 posiciones, páginas de 20 y selección por filtro en Chromium. No implementa cursor persistente, acciones masivas, filtros SQL o una lista virtual apta para cualquier tecnología de asistencia.
 
-Desde `realtime-frontend/`: `pnpm test` y `pnpm test:browser --grep "virtualización|paginación|selección masiva|filtro ignora"`.
+Desde la raíz, tras instalar dependencias y Chromium siguiendo el [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md):
+
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend test
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "virtualización|paginación|selección masiva|filtro ignora"
+```
+
+Las cinco pruebas de navegador seleccionadas pasaron en Linux con Playwright 1.56.1 y Chromium Headless Shell 151. La prueba de reponer una página no simula modificaciones simultáneas de la colección ni una acción masiva en el servidor.
 
 ## Ejercicio: cambiar el filtro sin cambiar la intención
 
-Después de seleccionar todas las entregas pendientes, excluye dos filas de páginas distintas y vuelve a seleccionar la página actual. Comprueba qué exclusiones desaparecen y que la otra se conserva. Explica qué debería cambiar si el servidor permitiera insertar o modificar entregas mientras dura la selección.
+Amplía la prueba para excluir una tercera fila en otra página y volver a seleccionar únicamente esa página. Explica qué debería cambiar si el servidor permitiera insertar o modificar entregas mientras dura la selección, y por qué el contador local ya no bastaría para confirmar una acción.
 
 La siguiente entrega profundiza en [selección masiva, snapshots y permisos](/posts/seleccion-masiva-filtros-snapshot-permisos). Después veremos cómo [extraer componentes sin esconder estos contratos](/posts/componentes-design-system-contratos-estados).
 

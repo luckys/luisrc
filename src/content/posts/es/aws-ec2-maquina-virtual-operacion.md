@@ -86,7 +86,7 @@ Consulta el [adaptador HTTP](https://github.com/luckys/luisrc-blog-examples/blob
 
 ```bash
 pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 node packages/aws-foundations/node_modules/typescript/bin/tsc --noEmit -p packages/aws-foundations/tsconfig.json
 ```
 

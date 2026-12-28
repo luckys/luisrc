@@ -69,7 +69,7 @@ Lambda también necesita un execution role para su código. El nombre parecido n
 Los [tests de contratos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) aceptan el ARN concreto y rechazan un wildcard. Clona el repositorio con `git clone https://github.com/luckys/luisrc-blog-examples.git` e instala las dependencias con `pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile`. Desde su raíz:
 
 ```bash
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 node packages/aws-foundations/node_modules/typescript/bin/tsc --noEmit -p packages/aws-foundations/tsconfig.json
 ```
 

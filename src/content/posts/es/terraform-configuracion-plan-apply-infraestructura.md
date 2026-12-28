@@ -74,6 +74,24 @@ Durante el primer arranque del laboratorio, el nodo alcanzó `Ready` antes de ex
 
 El servidor lee un archivo de ConfigMap y recibe una fixture pública mediante un Secret. No hay catálogo de producción ni credenciales reales. La aplicación informa de que la configuración está presente, sin devolver el valor del Secret.
 
+## Del plan aceptado a una petición atendida hay varios pasos
+
+Para diagnosticar un despliegue no basta con preguntar si «Terraform terminó». Una misma configuración atraviesa varias fronteras y cada una deja una señal diferente. El provider puede incorporar esperas específicas del recurso; el alcance de esas esperas depende de su implementación y configuración. Incluso cuando espera un rollout, no sustituye una petición desde el punto de vista del cliente.
+
+| Etapa | Evidencia que buscaría | Qué no permite concluir por sí sola |
+| --- | --- | --- |
+| Terraform ejecuta el cambio | Resultado de `apply`, dirección del recurso y errores del provider. | Que el servicio responda al usuario o que todos los componentes sigan sanos más tarde. |
+| El controlador procesa el Deployment | `metadata.generation` frente a `status.observedGeneration`, réplicas actualizadas y disponibles, condiciones del Deployment. | Que la red, la ruta de entrada o una consulta de negocio funcionen. |
+| Los Pods arrancan y están preparados | Asignación a nodo, estado del container, condición `Ready`, eventos y reinicios. | Que el Service seleccione esos Pods o que la aplicación devuelva datos correctos. |
+| El Service tiene destinos utilizables | Selector, EndpointSlices y condiciones de sus endpoints. | Que un cliente externo alcance el Ingress o que el puerto de aplicación sea correcto. |
+| La petición completa llega a la API | Respuesta y contenido esperados desde el origen elegido, con Host y ruta correctos. | Disponibilidad continua, capacidad bajo carga o que funcionen otros orígenes y rutas. |
+
+`observedGeneration` identifica la generación de la especificación que el controlador ha observado, no una garantía de que ya se haya completado. `readyReplicas` y `availableReplicas` también responden a preguntas distintas: la disponibilidad tiene en cuenta, entre otras condiciones, el tiempo mínimo configurado de preparación. La [referencia del Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) define cada campo.
+
+El laboratorio hermano de Kubernetes ilustra dos fallos que se confundirían al mirar solo si existe el objeto. En la captura, un Pod con una petición de CPU deliberadamente imposible quedó `Pending`, con `scheduled: false` y motivo `Unschedulable`. En otra fase, un Pod siguió `Running` y con el mismo UID, pero perdió `Ready`: su endpoint figuraba con `ready: false` y la petición al Ingress devolvió `503`. Al recuperar `Ready`, se observó un `200`. Son situaciones locales controladas, no una medición de disponibilidad ni una lista exhaustiva de causas. Puedes seguirlas en [requests y scheduling](/posts/kubernetes-requests-limits-scheduling-oom) y [readiness](/posts/kubernetes-readiness-probe-trafico).
+
+Para un incidente real empezaría por la señal que cambió y avanzaría hacia la siguiente frontera, sin borrar recursos para «reiniciar todo». Por ejemplo, `Pending` incluye tanto espera de asignación como preparación de containers; el motivo y los eventos permiten distinguir falta de capacidad de una image que no se descarga. Si los Pods están preparados pero el Service falla, hay que comprobar selector, puertos y EndpointSlices antes de atribuirlo a Terraform. Las guías oficiales de [diagnóstico de Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/) y [Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/) detallan estas comprobaciones.
+
 ## Terraform y Kubernetes tienen ciclos de reconciliación diferentes
 
 Borramos un Pod del servicio y esperamos otro con un UID distinto. Kubernetes lo repone mediante sus controladores. Después, un nuevo plan Terraform sigue sin cambios: el Deployment declarado conserva su estado deseado.
@@ -110,3 +128,5 @@ Fuentes oficiales consultadas el 25 de octubre de 2026:
 - [Terraform apply](https://developer.hashicorp.com/terraform/cli/commands/apply).
 - [Referencias y dependencias](https://developer.hashicorp.com/terraform/language/expressions/references).
 - [Deployment de Kubernetes](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/).
+- [Campos de estado del Deployment](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/).
+- [Diagnóstico de Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/) y [diagnóstico de Services](https://kubernetes.io/docs/tasks/debug/debug-application/debug-service/).

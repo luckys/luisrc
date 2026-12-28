@@ -70,6 +70,25 @@ Archivo: `mathematics-statistics/foundations.py`, núcleo de `bayes_flag` tras v
 
 La función rechaza una condición con probabilidad cero en lugar de devolver una certeza inventada. El test compara el cálculo con el recuento `90/585`.
 
+## Qué cambia al variar la población
+
+Mantengamos fijas la sensibilidad del 90 % y la tasa de falsas alertas del 5 %. El prior cambia el tamaño de los dos grupos antes de aplicar esas tasas:
+
+| Spam antes de la alerta | Spam esperado entre 10.000 | Alertas esperadas de spam | Alertas esperadas legítimas | Spam entre alertas |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 % | 0 | 0 | 500 | 0 % |
+| 1 % | 100 | 90 | 495 | 15,38 % |
+| 20 % | 2.000 | 1.800 | 400 | 81,82 % |
+| 100 % | 10.000 | 9.000 | 0 | 100 % |
+
+Las filas extremas ilustran el cálculo: un prior que asigna probabilidad cero o uno ya excluye una de las posibilidades dentro del modelo. No deberíamos adoptar esa certeza solo porque en una muestra pequeña no hayamos visto una clase.
+
+<iframe src="/assets/interactive/bayes-prior/index.html" title="Cambiar la proporción inicial de spam y observar la posterior" loading="lazy" width="100%" height="760" style="border:0;border-radius:12px"></iframe>
+
+[Abrir el visor](/assets/interactive/bayes-prior/index.html). Los valores son **recuentos esperados** para la población hipotética; con algunos priors pueden ser fraccionarios. Una muestra real de 10.000 correos tendrá recuentos enteros que pueden diferir.
+
+Si una alerta se activara con la misma probabilidad en spam y correo legítimo, no distinguiría las clases: siempre que la alerta tenga probabilidad positiva, la posterior sería igual al prior. La prueba comprueba este caso, los extremos y el prior del 20 %. Mantener las tasas fijas al cambiar de población es un supuesto del ejercicio, no una garantía de que un filtro real conserve su rendimiento.
+
 ## Una simulación permite comprobar el modelo, no demostrar sus supuestos
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py) genera 100.000 correos sintéticos bajo esos parámetros. En la ejecución archivada hubo **5.807 alertas**, de las cuales **853** correspondían a spam: aproximadamente **14,69 %**.
@@ -96,6 +115,8 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 ## Garantías y límites
 
 El ejemplo aplica probabilidades discretas a una población ficticia y conocida. No estima las tasas de un filtro real, no calcula incertidumbre sobre esos parámetros y no valida independencia entre señales. Si las tasas son inciertas, la conclusión también depende de esa incertidumbre.
+
+Desde `packages/mathematics-statistics`, `python3 -m unittest discover -s tests -v` ejecutó 20 pruebas y `node --test tests/prior-viewer.test.mjs` contrastó el visor con Python para seis priors y un caso sin alertas. La simulación archivada conserva sus datos y no se ha repetido para cada posición del control.
 
 ## Ejercicio: mismo filtro, otra población
 

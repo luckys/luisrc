@@ -75,7 +75,7 @@ Los endpoints restringen caminos, pero no sustituyen la autorización. Sus polí
 El [diseño de red](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/designs/ecs.json) y los [tests negativos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/aws-foundations/tests/contracts.test.mjs) están en el monorepo. Tras `git clone https://github.com/luckys/luisrc-blog-examples.git` y `pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile`:
 
 ```bash
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 (cd packages/aws-foundations && node scripts/exercise.mjs)
 ```
 

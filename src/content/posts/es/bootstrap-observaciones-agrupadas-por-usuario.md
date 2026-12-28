@@ -28,6 +28,8 @@ Medimos la **accuracy global por predicción**: número total de aciertos dividi
 
 Como cada persona aporta exactamente diez predicciones, esa accuracy coincide aquí con la media de las accuracies individuales. Si los usuarios aportaran cantidades distintas, la accuracy global daría más peso a quienes tienen más predicciones. La media de accuracies por usuario daría el mismo peso a cada persona. Las dos responden a preguntas distintas.
 
+Para ver la diferencia, considera dos personas: una acierta dos de dos y la otra cero de ocho. La accuracy por predicción es $2/10=20\%$; la media de las accuracies por persona es $(100\%+0\%)/2=50\%$. El laboratorio calcula ambas con `accuracy_summary` y comprueba también que coinciden cuando los grupos tienen igual tamaño. Son dos estimadores de la muestra, no dos intervalos ni una demostración de representatividad.
+
 La unidad para remuestrear depende de cómo se han obtenido los datos y de la población a la que queremos generalizar. Para este ejemplo suponemos que los usuarios son unidades independientes entre sí y que cada uno aporta su conjunto de predicciones. Es una suposición del ejercicio, no algo que podamos confirmar con los 20 registros.
 
 ## Remuestrear filas y remuestrear usuarios
@@ -74,7 +76,7 @@ python3 bootstrap.py
 python3 -m unittest -v
 ```
 
-Las pruebas comprueban reproducibilidad, interpolación y un caso extremo en el que cada persona acierta siempre o falla siempre. No certifican que el intervalo tenga una cobertura determinada en una aplicación real.
+Las cinco pruebas comprueban reproducibilidad, interpolación, estimadores con grupos desiguales y un caso extremo en el que cada persona acierta siempre o falla siempre. No certifican que el intervalo tenga una cobertura determinada en una aplicación real.
 
 ## Qué no resuelve este intervalo
 

@@ -50,6 +50,22 @@ La prueba unitaria controla cuándo termina cada promesa. Hace llegar primero la
 
 [Ampliar el diagrama](/assets/visuals/frontend-series/P069.svg).
 
+## Distinguir una respuesta antigua de un fallo actual
+
+En una prueba determinista arrancamos tres búsquedas sin resolverlas. Los adaptadores simulados ignoran la señal de cancelación para aislar la segunda defensa: las promesas se resuelven en orden inverso y solo se publica la tercera.
+
+| Momento | Generación vigente | Resultado |
+| --- | --- | --- |
+| Comienzan las búsquedas A, B y C | C | A y B han quedado invalidadas. |
+| Termina C | C | Se publica C. |
+| Terminan B y A | C | Sus resultados se descartan, aunque el adaptador haya ignorado el aborto. |
+
+Otro test comprueba que un fallo de la petición vigente se propaga al componente, mientras que uno de una generación antigua se ignora. Después invalida una petición pendiente y verifica que su resolución tardía no publica. Esto evita el extremo contrario: esconder todos los errores solo porque hay cancelaciones.
+
+La prueba de navegador cubre otra frontera. Retiene la respuesta de una búsqueda antigua hasta que se ha solicitado y completado una nueva; después libera la antigua y comprueba que la lista conserva el resultado vigente. En ese recorrido `fetch` recibe una señal real de aborto y la respuesta retenida puede no llegar al componente. Por eso el navegador y el test unitario aportan evidencias distintas: el primero ejercita el flujo React y el segundo comprueba expresamente un adaptador que ignora `AbortSignal`.
+
+No se ha simulado aquí que un servidor cancele trabajo ya iniciado ni que un desmontaje impida todos los efectos secundarios de un adaptador externo. La garantía de `LatestRequest` se refiere a qué resultado entrega a su callback en este proceso. Para operaciones que cambian datos, cancelar la espera tampoco demuestra que el servidor haya deshecho el cambio.
+
 ## Optimistic update significa mostrar una hipótesis
 
 Al guardar un nombre, podemos mostrarlo inmediatamente mientras esperamos confirmación. Esa es una **optimistic update**. Si el servidor rechaza la operación, la pantalla necesita explicar el rechazo y recuperar una representación coherente.
@@ -91,22 +107,29 @@ Para una aplicación real evaluaría una biblioteca de query caching antes de am
 
 ## Código del artículo
 
-Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p069/README.md). Clona el repositorio y ejecuta los comandos del artículo desde este paquete:
+Consulta los [archivos y pruebas de este post](https://github.com/luckys/luisrc-blog-examples/blob/main/posts/es/p069/README.md). Clona el repositorio y ejecuta los comandos del artículo desde la raíz:
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/realtime-frontend
+cd luisrc-blog-examples
 ```
 
 ## Garantías y límites
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/src/state.ts) prueba selección de la respuesta vigente, rollback, confirmación y conservación de una revisión más reciente. El servidor vive en memoria: reiniciarlo elimina los pedidos modificados. No implementa autenticación, caché multiusuario ni recuperación duradera tras timeout.
 
-Desde `realtime-frontend/`, ejecuta `pnpm test` y `pnpm test:browser --grep "optimismo|búsqueda"`.
+Desde la raíz, tras instalar dependencias y Chromium siguiendo el [README del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/realtime-frontend/README.md), ejecuta:
+
+```bash
+pnpm --filter @luisrc-examples/realtime-frontend test
+pnpm --filter @luisrc-examples/realtime-frontend exec playwright test --grep "optimismo|búsqueda"
+```
+
+Pasaron nueve pruebas unitarias y tres de navegador con Playwright 1.56.1 y Chromium Headless Shell 151 en Linux; también pasó la comprobación de TypeScript.
 
 ## Ejercicio: una respuesta que llega demasiado tarde
 
-Amplía el test de búsqueda con tres peticiones que terminan en orden inverso. Solo la tercera debe publicar resultados. Después desmonta el componente antes de resolverlas: ninguna debería volver a escribir en su vista.
+Amplía la prueba de navegador para desmontar la vista mientras hay una petición pendiente y comprueba que la respuesta tardía no altera la siguiente vista. Después crea un adaptador que ignore el aborto y verifica por separado que `cancel()` impide llamar al callback de la generación anterior.
 
 En la siguiente entrega veremos [qué ocurre cuando hay varias actualizaciones optimistas pendientes](/posts/actualizaciones-optimistas-concurrentes-respuestas). Después podremos [medir qué parte de la interacción sigue siendo lenta](/posts/rendimiento-frontend-medir-antes-optimizar).
 

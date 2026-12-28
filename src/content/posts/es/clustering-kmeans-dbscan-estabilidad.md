@@ -34,6 +34,30 @@ El objetivo favorece grupos compactos alrededor de centros. Dos medias lunas ent
 
 Scaling importa: medir una columna en metros en lugar de kilómetros puede hacer que domine la distancia. Estandarizar tampoco es neutral; da una escala comparable, pero la relevancia de cada variable sigue siendo una decisión del problema.
 
+## Una unidad puede cambiar quién es el vecino más cercano
+
+Consideremos cuatro puntos ficticios: A=(0,0), B=(1,0), C=(0,2) y D=(5,1). Queremos encontrar el vecino euclídeo más cercano de A. Con las coordenadas originales, B está a distancia 1 y C a distancia 2, por lo que gana B.
+
+Ahora multipliquemos únicamente la primera coordenada por 100. B pasa a estar a distancia 100 de A; C permanece a distancia 2 y se convierte en el vecino más cercano. No ha cambiado el significado de los puntos, pero sí la geometría numérica utilizada para compararlos.
+
+| Representación | Vecino más cercano de A | Distancia |
+| --- | --- | ---: |
+| Coordenadas originales | B | 1 |
+| Primera coordenada multiplicada por 100 | C | 2 |
+| Originales, después de estandarizar ambas columnas | B | Aproximadamente 0,4851 |
+| Escaladas, después de estandarizar ambas columnas | B | Aproximadamente 0,4851 |
+
+Para esta última comparación calculamos la media y la desviación poblacional de **los mismos cuatro puntos** en cada representación. Como el cambio de unidades es una multiplicación positiva, media y desviación de esa columna cambian en el mismo factor y sus coordenadas estandarizadas coinciden. En una aplicación predictiva, las estadísticas deben aprenderse en train y aplicarse después a datos nuevos; no debemos reajustarlas con el conjunto de evaluación.
+
+Esto no demuestra que estandarizar sea siempre la mejor decisión. Cambia el peso relativo de las features y puede amplificar ruido o dar importancia a una variación que no interesa al problema. El [ejemplo independiente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/neighbor_walkthrough.py) calcula estas distancias y tiene tres pruebas; no ejecuta K-means o DBSCAN ni reproduce las medias lunas del laboratorio principal.
+
+```bash
+python3 neighbor_walkthrough.py
+python3 -m unittest discover -s tests -p test_neighbor_walkthrough.py -v
+```
+
+Los comandos se ejecutan desde `packages/machine-learning` y solo necesitan la biblioteca estándar. Para un empate exacto, el ejemplo usa el ID como desempate explícito; esa regla es del ejercicio, no una propiedad general de clustering.
+
 ## DBSCAN busca densidad y permite dejar puntos sin grupo
 
 **DBSCAN** conecta regiones densas según un radio `eps` y un mínimo de vecinos `min_samples`. Puede capturar grupos no convexos y asigna `-1` a puntos tratados como ruido.
@@ -103,6 +127,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 Los números describen una geometría sintética conocida. No justifican asignar categorías de personas, riesgo o rendimiento operativo. Ni las etiquetas de clustering ni el valor `-1` explican por qué existe una observación.
+
+Las tres pruebas del ejemplo de vecinos se ejecutaron en esta revisión. Las cifras de K-means, DBSCAN y clustering jerárquico proceden de la captura científica anterior: no se volvieron a ejecutar porque la imagen fijada del laboratorio no está disponible localmente.
 
 ## Ejercicio: la escala cambia los vecinos
 

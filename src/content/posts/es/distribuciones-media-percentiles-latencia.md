@@ -74,6 +74,23 @@ Archivo: `mathematics-statistics/foundations.py`, interpolación de `quantile` t
 
 Usamos interpolación lineal sobre $(n-1)p$. La prueba fija esa decisión con cuatro valores conocidos. No se debe comparar sin aclaración con el nearest-rank usado en otras mediciones del blog.
 
+## Qué cambia al añadir una observación extrema
+
+Tomamos una copia de las 1.000 latencias archivadas y añadimos una observación ficticia de **100.000 ms**. La muestra original no se modifica. Con la misma convención de cuantiles, el resultado es:
+
+| Resumen | 1.000 valores originales | Con el valor extremo: 1.001 valores |
+| --- | ---: | ---: |
+| Media | 84,83 ms | 184,65 ms |
+| Mediana | 51,54 ms | 51,67 ms |
+| p95 | 264,66 ms | 268,00 ms |
+| p99 | 479,04 ms | 514,06 ms |
+
+La media incorpora la magnitud de cada valor y sube casi 100 ms. La mediana y los percentiles se determinan por posiciones ordenadas e interpolación: también pueden cambiar al añadir una observación, aunque el valor añadido quede en el extremo. Aquí el p99 se desplaza más que el p95. No es una regla universal sobre cuánto cambiarán; depende de la muestra y del método.
+
+La prueba reproduce estas cifras a partir del JSON archivado. No estamos afirmando que haya ocurrido un timeout real ni que 100.000 ms sea una observación correcta de producción. Si apareciera un valor así en un sistema real, habría que investigar su procedencia y el contrato de medición antes de excluirlo o tratarlo como un error de instrumentación.
+
+El calculador ahora rechaza observaciones `NaN` o infinitas: no son latencias numéricas finitas que puedan ordenarse y resumirse con este contrato. Eso no decide cómo representar un timeout. Si solo sabemos que la petición superó una deadline, sustituirla automáticamente por esa deadline o descartarla cambia la pregunta; hay que declarar la política y conservar los conteos de errores.
+
 ## Resumir también requiere elegir el denominador
 
 Si eliminamos timeouts del dataset, el percentil describe solo las respuestas completadas. Si mezclamos endpoints muy diferentes, una mejora del agregado puede venir de cambiar su proporción, no de acelerar ninguno.
@@ -95,9 +112,11 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 
 Puedes ejecutar `python3 experiments.py` sin instalar paquetes. La biblioteca estándar `statistics` cubre los descriptivos básicos; una herramienta científica aporta otras estimaciones, pero no elige por ti una población adecuada.
 
+Con `python3 -m unittest discover -s tests -v` pasaron 22 pruebas del laboratorio, incluidas la comparación anterior y el rechazo de observaciones no finitas. La muestra archivada y la gráfica original no se regeneraron.
+
 ## Ejercicio: un outlier cambia unas cifras más que otras
 
-Añade una latencia de 100.000 ms a una copia de la muestra. Compara media, mediana y p95 antes y después. La media debe subir; explica por qué los otros resúmenes responden de otra manera y por qué no deberías borrar ese valor solo para mejorar el panel.
+Añade dos valores extremos distintos a una copia de la muestra y compara media, mediana, p95 y p99 con la tabla. Explica qué parte del cambio depende de la magnitud añadida y cuál depende de su posición, el tamaño de muestra y la convención de interpolación.
 
 En la siguiente entrega veremos [por qué no se pueden promediar p95 locales para obtener el global](/posts/percentiles-locales-globales-histogramas). Después abordaremos [la incertidumbre al generalizar desde una muestra](/posts/inferencia-bootstrap-intervalos-confianza).
 

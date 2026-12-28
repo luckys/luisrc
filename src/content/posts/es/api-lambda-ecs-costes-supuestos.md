@@ -130,7 +130,7 @@ Consulta [fuentes y comandos](https://github.com/luckys/luisrc-blog-examples/blo
 
 ```bash
 pnpm --dir packages/aws-foundations install --ignore-workspace --ignore-scripts --frozen-lockfile
-node --test packages/aws-foundations/tests/*.test.mjs
+(cd packages/aws-foundations && node --test tests/*.test.mjs)
 (cd packages/aws-foundations && node scripts/exercise.mjs)
 (cd packages/aws-foundations && node scripts/verify.mjs)
 ```

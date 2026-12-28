@@ -58,6 +58,8 @@ El fixture supone que el resultado del envío anterior ya se conoce antes de la 
 
 Entonces necesitamos un **gap** o una separación definida por disponibilidad de resultados, no solo por fecha de la fila. También puede haber grupos que atraviesan periodos: un cliente repetido, un lote o una máquina. Hay que decidir si el despliegue recibirá nuevos casos de grupos conocidos o grupos completamente nuevos.
 
+Un gap expresado en filas no equivale necesariamente a un plazo en días. En una nueva prueba con diez registros irregulares, quitar las siete filas más recientes deja tres para train: dos tienen etiquetas que llegan después del corte. Al mismo tiempo descarta una fila reciente cuya etiqueta ya estaba disponible. Filtrar por fecha de evento y disponibilidad deja únicamente las dos filas elegibles. La [explicación y el caso completo](/posts/validacion-temporal-etiquetas-retrasadas) distinguen ambos errores; no se ha entrenado un modelo para medir su efecto.
+
 Cuando la información se comparte entre registros, aumentar el número de folds no corrige la fuga. Primero se define la unidad y después cómo separarla.
 
 ## Interpolar fechas y extrapolar al futuro no son la misma tarea
@@ -88,6 +90,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 Los tests comprueban orden temporal, tamaños y ausencia de IDs compartidos. No pueden decidir si los datos futuros representan el despliegue real. Una única ventana de test tampoco describe toda la variación entre estaciones o cambios operativos.
+
+La prueba independiente de etiquetas tardías pasó con Python y biblioteca estándar. La comparación de modelos y los folds de scikit-learn proceden de la captura anterior: no se volvieron a ejecutar porque la imagen científica fijada no está disponible localmente.
 
 ## Ejercicio: etiquetas con siete días de retraso
 

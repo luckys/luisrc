@@ -64,6 +64,31 @@ Al reconstruir las seis observaciones, el error cuadrático total es **0,5**. Co
 
 El signo de un componente puede invertirse sin cambiar la proyección como subespacio. Por eso no comprobaría un eigensolver exigiendo un signo arbitrario; comprobaría sus propiedades y la reconstrucción.
 
+## Qué significa el error de reconstrucción
+
+Llamemos $r_i$ a la diferencia entre el punto original y su reconstrucción. En el ejemplo, las primeras cuatro observaciones se reconstruyen en el plano conservado. Las dos restantes se proyectan al mismo punto y se reconstruyen en $(0,0,0)$:
+
+| Punto original | Reconstrucción | Residuo | Error cuadrático |
+| --- | --- | --- | ---: |
+| $(0,0,0.5)$ | $(0,0,0)$ | $(0,0,0.5)$ | $0.25$ |
+| $(0,0,-0.5)$ | $(0,0,0)$ | $(0,0,-0.5)$ | $0.25$ |
+
+La suma de los errores es $0.5$. Con datos centrados y componentes ortonormales de PCA, la suma de cuadrados de los residuos se relaciona con los autovalores descartados:
+
+$$
+\sum_{i=1}^{n}\lVert r_i\rVert^2 = (n-1)\sum_{j=k+1}^{d}\lambda_j.
+$$
+
+La razón es que cada autovalor de la covarianza muestral representa la suma de cuadrados en su dirección dividida por $n-1$. Al reconstruir con los $k$ primeros componentes, el residuo queda en las direcciones descartadas. En nuestro caso, $(6-1)\times 0.1=0.5$. La prueba compara ambas cuentas y comprueba que cada residuo es perpendicular a los componentes retenidos, con tolerancia numérica.
+
+La cifra resume distancia cuadrática, no importancia para el negocio. Si el signo de $z$ identifica una condición que necesitamos detectar, los dos puntos tienen etiquetas distintas pero la misma representación 2D. Ningún clasificador que reciba únicamente esas dos coordenadas puede distinguir esos dos casos concretos.
+
+## Centrar elimina un desplazamiento, no un cambio de unidades
+
+Otra prueba suma $(10,-5,20)$ a **todos** los puntos y vuelve a ajustar PCA. La media se desplaza en esa cantidad; al centrar, las diferencias entre puntos son las mismas. En este ejemplo se conservan autovalores, error y distancias proyectadas, y la reconstrucción se traslada junto con los datos.
+
+Esto no equivale a multiplicar una feature por otro factor: cambiar la escala altera la covarianza y puede girar los componentes. Tampoco propone reajustar PCA por separado sobre cada conjunto de evaluación. En una aplicación predictiva se aprende la media y las direcciones con entrenamiento y se aplican esos parámetros al resto; ajustar con datos de test puede filtrar información.
+
 ## SVD permite obtener la misma estructura sin formar la covarianza
 
 Una **singular value decomposition** expresa $X_c=U\Sigma V^T$. Las columnas de $V$ describen direcciones principales y los cuadrados de los valores singulares, divididos por $n-1$, corresponden a varianzas.
@@ -84,6 +109,8 @@ cd luisrc-blog-examples/packages/mathematics-statistics
 ## Garantías y límites
 
 [El laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mathematics-statistics/foundations.py) ejecuta una reducción real 3D→2D con reconstrucción. No implementa SVD, whitening o selección de componentes por validación predictiva.
+
+Desde `packages/mathematics-statistics`, `python3 -m unittest discover -s tests -v` ejecutó 16 pruebas con Python 3.12.3, incluidas las comprobaciones de residuos y traslación. Son propiedades de este conjunto y de la implementación didáctica, no una prueba de estabilidad para cualquier matriz.
 
 PCA puede ayudar a explorar, comprimir o eliminar redundancia lineal. No demuestra que dos puntos próximos tengan la misma clase, ni preserva todas las relaciones de una estructura no lineal. Ajusta el centrado y los componentes solo con datos de entrenamiento para no filtrar información de evaluación.
 

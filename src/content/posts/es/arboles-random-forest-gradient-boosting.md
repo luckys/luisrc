@@ -30,6 +30,28 @@ La búsqueda suele ser **greedy**: escoge un corte localmente conveniente, no ex
 
 **Max depth**, tamaño mínimo de hoja y pruning limitan complejidad. Un árbol de profundidad uno, un **stump**, puede quedarse corto; uno muy profundo puede capturar ruido. Este equilibrio se suele describir como **bias–variance trade-off**: limitar capacidad puede aumentar error sistemático, pero reducir sensibilidad a la muestra.
 
+## Calcular un corte muestra por qué se ponderan las hojas
+
+Tomemos una feature ficticia ordenada de 1 a 8 y las etiquetas binarias `[0, 0, 1, 0, 1, 1, 1, 0]`. Hay cuatro ejemplos de cada clase, por lo que la impureza Gini del nodo original es $1-(4/8)^2-(4/8)^2=0.5$.
+
+Si cortamos en `x <= 2`, la hoja izquierda contiene dos ceros y tiene impureza cero. La derecha contiene dos ceros y cuatro unos, con impureza $4/9$. No basta con promediar ambas impurezas sin tener en cuenta el tamaño de las hojas:
+
+$$
+I_{hijos}=\frac{2}{8}\times0+\frac{6}{8}\times\frac{4}{9}=\frac{1}{3},
+\qquad\Delta I=0.5-\frac{1}{3}=\frac{1}{6}.
+$$
+
+Entre los siete cortes de esta muestra, ese corte consigue la mayor reducción. Pero si exigimos al menos **tres ejemplos por hoja**, deja de estar permitido: su hoja izquierda solo tiene dos. Entre los cortes restantes gana `x <= 4`, con impureza ponderada 0,375 y reducción 0,125.
+
+El [ejemplo independiente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/gini_walkthrough.py) enumera cortes de una sola feature con biblioteca estándar. Sus tres pruebas comprueban los cálculos, el mínimo de hoja y que valores idénticos no se separen en hijos distintos. No entrena un árbol completo, no implementa todas las opciones de CART y no usa el dataset de 900 envíos.
+
+```bash
+python3 gini_walkthrough.py
+python3 -m unittest discover -s tests -p test_gini_walkthrough.py -v
+```
+
+Ejecuta los comandos desde `packages/machine-learning`. Esta cuenta no sustituye la comparación de modelos posterior: explica una decisión local del algoritmo, no cómo generalizará un árbol construido con muchos cortes.
+
 ## Random Forest reduce dependencia entre árboles
 
 **Bagging** entrena estimadores sobre muestras bootstrap del conjunto de entrenamiento y combina sus salidas. Cada muestra contiene repeticiones; no son nuevos datos independientes.
@@ -91,6 +113,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 Todas las referencias usan las mismas columnas y particiones. No se han medido latencia, memoria, rendimiento de entrenamiento ni robustez ante cambios reales. Las probabilidades de árboles y ensembles tampoco están calibradas por definición.
+
+Las tres pruebas del ejemplo Gini se ejecutaron en esta revisión. La tabla y la gráfica de modelos proceden de la captura científica anterior: no se volvieron a entrenar porque la imagen fijada del laboratorio no está disponible localmente.
 
 ## Ejercicio: cambiar una condición a la vez
 

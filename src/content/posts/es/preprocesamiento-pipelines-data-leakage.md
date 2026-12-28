@@ -39,6 +39,26 @@ La media correcta de train es **2**. Al incorporar el valor reservado pasa a **2
 
 Esto demuestra contaminación de estadísticas, no una mejora garantizada de accuracy. Dependiendo del modelo y la transformación, el efecto sobre una métrica puede ser pequeño, grande o incluso desfavorable. El problema es que la evaluación deja de representar el procedimiento declarado.
 
+## Una prueba de perturbación revela qué ha aprendido el scaler
+
+Conservemos `train = [1, 2, 3]`, pero cambiemos el único valor reservado de 100 a 200. Si ajustamos solo con train, la media sigue siendo 2 y la desviación poblacional es $\sqrt{2/3}$. El valor transformado cambia porque estamos transformando otro dato, pero las estadísticas aprendidas permanecen iguales.
+
+| Valor reservado | Media ajustada solo en train | Valor transformado con train | Media ajustada incluyendo el reservado | Valor transformado con ajuste global |
+| ---: | ---: | ---: | ---: | ---: |
+| 100 | 2 | 120,025 | 26,5 | 1,732 |
+| 200 | 2 | 242,499 | 51,5 | 1,732 |
+
+En este ejemplo el ajuste global adapta tanto su media como su escala al valor que queríamos reservar. Que el resultado transformado quede cerca de 1,732 no significa que la segunda evaluación sea más fiable. Es una consecuencia de incluir ese mismo dato en el ajuste.
+
+El laboratorio añade [`leakage_walkthrough.py`](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/leakage_walkthrough.py), una cuenta escalar con biblioteca estándar. Tres pruebas verifican la perturbación, el caso de columna constante y entradas inválidas; para el valor 100 comparan las cuatro cifras con la captura previa de `StandardScaler` con tolerancia numérica. No hemos ejecutado de nuevo scikit-learn ni probado que una métrica de clasificación mejore o empeore.
+
+```bash
+python3 leakage_walkthrough.py
+python3 -m unittest discover -s tests -p test_leakage_walkthrough.py -v
+```
+
+Ejecuta estos comandos desde `packages/machine-learning`. El script es una ilustración de una sola columna, no un sustituto de `Pipeline`: no implementa datos ausentes, categorías, selección de variables ni validación cruzada.
+
 ## Un ColumnTransformer prepara columnas distintas de formas distintas
 
 En el [laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/machine-learning/models.py), las columnas numéricas usan **median imputation** y scaling. La categoría `hub` utiliza **one-hot encoding**: una columna indicadora por categoría conocida durante el ajuste.
@@ -83,6 +103,8 @@ cd luisrc-blog-examples/packages/machine-learning
 ## Garantías y límites
 
 Los tests verifican que el scaler contiene la media de train tras imputar y que admite nulos y categorías nuevas al predecir. No certifican ausencia de leakage en una consulta SQL, ventanas temporales mal definidas o etiquetas revisadas después con información adicional.
+
+La comparación escalar y sus tres pruebas se ejecutaron en esta revisión; las pruebas del pipeline científico son evidencia previa del laboratorio. No se repitieron porque la imagen Docker fijada no está disponible localmente.
 
 ## Ejercicio: localizar tres tipos de fuga
 

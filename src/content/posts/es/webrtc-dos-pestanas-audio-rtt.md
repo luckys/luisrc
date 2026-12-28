@@ -79,13 +79,13 @@ El [código y la prueba](https://github.com/luckys/luisrc-blog-examples/tree/mai
 
 ```bash
 git clone https://github.com/luckys/luisrc-blog-examples.git
-cd luisrc-blog-examples/packages/webrtc-two-tabs
-pnpm install --ignore-workspace --ignore-scripts --frozen-lockfile
-pnpm --ignore-workspace exec playwright install chromium --only-shell
-node --test lab.test.mjs
+cd luisrc-blog-examples
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm --filter webrtc-two-tabs-lab exec playwright install chromium --only-shell
+pnpm --filter webrtc-two-tabs-lab exec node --test lab.test.mjs
 ```
 
-La prueba espera la conexión, comprueba paquetes de audio en ambos sentidos, mide el ping y cierra las dos conexiones. También verifica que las dos pistas locales quedan en estado `ended`. Guarda solo cifras y versión del navegador en `results.json`, sin SDP, direcciones IP ni audio.
+El último comando sobrescribe `results.json`; conserva una copia si necesitas comparar una ejecución anterior. La prueba espera la conexión, comprueba paquetes de audio en ambos sentidos, mide el ping y cierra las dos conexiones. Antes de colgar, verifica que las dos pistas locales están `live` y que cada elemento de audio tiene asociada una pista remota. Después comprueba que las pistas locales quedan en estado `ended`. Guarda solo cifras y versión del navegador en `results.json`, sin SDP, direcciones IP ni audio. Una ejecución adicional de estas aserciones pasó el 27 de diciembre de 2026 con Chromium Headless Shell 151 en una copia temporal; no sustituyó la captura histórica citada arriba. La asociación de una pista no demuestra que se haya reproducido ni escuchado audio.
 
 La instalación automática de Chromium quedó detenida durante la extracción en la máquina de esta ejecución; se utilizó el archivo descargado y verificado en un directorio temporal. El README explica cómo indicar un ejecutable local compatible mediante `LAB_CHROMIUM` si es necesario.
 
