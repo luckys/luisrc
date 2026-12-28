@@ -55,6 +55,18 @@ El bias b1 se comparte entre filas, así que `db1 = dZ1.sum(axis=0)`, de shape `
 
 Estas fórmulas se pueden deducir componente a componente. Hacer que los tamaños encajen es una comprobación útil, pero no reemplaza esa deducción.
 
+## Dividir un batch exige ponderar sus gradientes medios
+
+La posición del promedio también importa cuando dividimos un batch para ahorrar memoria. En este laboratorio, la loss es la media de pérdidas independientes por muestra y los pesos permanecen fijos mientras calculamos las contribuciones. Para un batch dividido en grupos de tamaños `n1` y `n2`, sus gradientes medios `g1` y `g2` se combinan así:
+
+`g_total = (n1 × g1 + n2 × g2) / (n1 + n2)`
+
+Por ejemplo, para un parámetro con gradientes medios 2 y 6 en grupos de una y tres muestras, el resultado es `(1 × 2 + 3 × 6) / 4 = 5`. Promediar los dos números sin ponderar daría 4: trataría ambos grupos como si tuvieran la misma cantidad de muestras.
+
+Si duplicamos todas las muestras de este batch, su gradiente medio tampoco cambia: tanto la suma de contribuciones como el número de ejemplos se duplican. Las [pruebas complementarias](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/autodiff-foundations/tests/test_gradient_invariants.py) comprueban estas propiedades para los diecisiete parámetros y verifican que el promedio sin ponderar falla en el ejemplo usado.
+
+Estas igualdades dependen del cálculo concreto. Si una operación depende de las estadísticas del batch, si cambia el estado aleatorio o si actualizamos pesos entre microbatches, dividirlo puede cambiar el forward. Una regularización añadida por separado también necesita contabilizarse correctamente, en lugar de sumarse inadvertidamente una vez por cada grupo.
+
 ## El código conserva los valores intermedios para inspeccionarlos
 
 La función completa de `packages/autodiff-foundations/manual.py` es:

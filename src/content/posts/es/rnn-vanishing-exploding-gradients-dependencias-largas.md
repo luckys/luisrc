@@ -89,6 +89,16 @@ Es una traza concreta, no una media de población ni un ranking universal. Deriv
 
 Un ID es discreto. Cambiar de símbolo significa saltar a otra fila del embedding, mientras que esta derivada describe perturbaciones infinitesimales alrededor del vector actual. Que el gradiente local sea pequeño no impide distinguir dos entradas que producen trayectorias diferentes.
 
+### Un ejemplo con dos estados distinguibles
+
+Para aislar esa diferencia, considera la recurrencia escalar `hₜ = tanh(2hₜ₋₁)` con dos estados iniciales posibles, −1 y +1. Tras 48 pasos, sus salidas son aproximadamente **−0,957504** y **+0,957504**. Una regla que mire el signo todavía distingue ambos estados.
+
+Sin embargo, la derivada local `∂h₄₈/∂h₀` vale aproximadamente `3,37 × 10⁻³⁸` en cualquiera de los dos puntos. La regla de la cadena multiplica, en cada paso, `2 × (1 − hₜ²)`. Cerca de estas dos trayectorias, los factores son menores que uno y el producto se contrae.
+
+Una sustitución de −1 por +1 es un salto de tamaño 2; la derivada describe el efecto de cambios infinitesimales cerca de uno de esos extremos. No hay contradicción entre conservar el signo en el primer caso y perder sensibilidad local en el segundo. Esta recurrencia se ha elegido a mano: no demuestra cómo aprendió la RNN del experimento ni que la pérdida de sensibilidad sea inocua durante el entrenamiento.
+
+El [ejemplo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/recurrent-sequences/sensitivity_walkthrough.py) calcula estado y derivada con la biblioteca estándar de Python. Una prueba contrasta la derivada con diferencias centrales a cinco pasos, donde la diferencia aún se puede observar numéricamente; no usa esa comprobación finita como prueba de precisión de la cifra diminuta a 48 pasos.
+
 También importa cuándo se aprende: mantener una distinción ya adquirida durante un forward largo no exige necesariamente el mismo gradiente que descubrir esa distinción entrenando desde cero con una supervisión muy lejana.
 
 ## Clipping limita expansión; no reconstruye información perdida

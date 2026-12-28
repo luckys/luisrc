@@ -68,6 +68,10 @@ En seed 19, se detiene en 170 y restaura 70, con validation 0,272863. El control
 
 La política no está rota: ejecuta el contrato fijado y su prefijo coincide exactamente con el del control continuo. Su paciencia era insuficiente para atravesar esa meseta. Este resultado contradice una expectativa inicial de mejora en las tres seeds, que se documenta como hipótesis rechazada sin cambiar los hiperparámetros.
 
+Podemos reconstruir esa decisión sin volver a entrenar: el [script de replay](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/generalization-stability/replay_stopping.py) recorre las pérdidas archivadas, aplica la mejora estricta y cuenta observaciones consecutivas sin mejora. Con seed 19 identifica la mejor observación en la epoch 70 y la décima comprobación sin mejora en la 170. Después contrasta estos puntos con la ejecución que se detuvo y comprueba que su historial coincide con el prefijo del control continuo.
+
+Desde `packages/generalization-stability`, ejecuta `python3 replay_stopping.py`. El resultado confirma la coherencia de los registros y las predicciones archivadas; no vuelve a restaurar el checkpoint ni prueba que el entrenamiento se haya ejecutado en ese momento. Cambiar la paciencia sobre una curva ya observada es un análisis retrospectivo, no una evaluación independiente de una política nueva.
+
 ## El mejor checkpoint visto al final es una comparación retrospectiva
 
 Podemos inspeccionar toda la baseline continua y elegir su mínimo monitorizado. Esa información no estaba disponible cuando una política se detuvo antes. Confundir ambas decisiones haría parecer que early stopping siempre encuentra el mejor instante de una curva que todavía no ha observado.

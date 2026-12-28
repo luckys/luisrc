@@ -77,6 +77,16 @@ Si mantenemos TF dos y cambiamos la longitud de diez a ciento sesenta, el score 
 
 La longitud depende del analyzer. Al pasar de palabras a trigramas cambian tanto las longitudes como DF y TF. Por eso no tiene sentido comparar los scores brutos de ambas variantes como si midieran confianza en la misma escala.
 
+## Añadir un documento puede cambiar el orden de otros dos
+
+Imagina dos notas de un token: A contiene `alfa` y B contiene `beta`. Para la consulta `alfa beta`, ambos términos aparecen en uno de dos documentos. A y B empatan con score 0,693147; nuestro desempate por ID coloca A primero.
+
+Ahora añadimos C con el texto `alfa tema adicional`, sin editar A ni B. El corpus pasa a tres documentos: DF de `alfa` es 2 y DF de `beta` sigue en 1. La longitud media cambia de 1 a 5/3. Al reconstruir el índice, B obtiene aproximadamente **1,172731** y A **0,561961**, de modo que B pasa delante de A.
+
+Aquí A y B tienen la misma longitud y frecuencia, así que reciben el mismo factor de longitud. Su cambio de orden se debe a las IDF distintas en el corpus ampliado. C también entra como candidato y queda por detrás en este ejemplo; no estamos afirmando que añadir documentos altere siempre el orden.
+
+El [ejemplo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/lexical-search/corpus-drift.mjs) muestra las frecuencias documentales, las contribuciones y ambos rankings. Esta dependencia del corpus importa al comparar índices o actualizar contenidos: una regresión de orden puede aparecer sin cambios en la consulta, el analyzer o los documentos que se están comparando. Para diagnosticarla hay que conservar también la versión de la colección y sus estadísticas.
+
 ## Una suma concreta permite revisar el ranking
 
 En Q01, «indice b tree», D01 recibe aproximadamente 1,980730 por `indice`, 3,451974 por `b` y 3,451974 por `tree`: en total, 8,884678 con fold. D02 solo comparte `indice` y obtiene aproximadamente 2,266315.

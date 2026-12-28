@@ -3370,3 +3370,178 @@ Un verificador con biblioteca estándar coteja hashes del dataset y protocolo,
 IDs, etiquetas y modelos, y recalcula matriz, recall, AP y Brier. Pasan tres
 pruebas, incluida una alteración concreta en una copia. No se reentrena ni se
 acredita procedencia del modelo o identidad del código de entrenamiento.
+
+## 152. P096: representación XOR y capas
+
+El artículo desarrolla la construcción manual de XOR en dos capas, las
+dimensiones, el efecto de quitar ReLU y los límites de la aproximación
+universal. Dos pruebas complementarias comprueban las cuentas y el contrato de
+entradas; pasan también seis pruebas originales NumPy y tres de inferencia JS.
+Las pruebas Python se ejecutaron con Python 3.12.3 y NumPy 1.26.4, no con el
+runtime fijado de los informes; estos no se regeneraron ni se verificó aquí la
+reproducción del experimento completo.
+
+## 153. P097: acumulación y gradientes medios
+
+El grafo escalar se contrasta con su derivada expandida. La entrega matricial
+explica por qué hay que ponderar los gradientes de microbatches desiguales y
+cuándo las hipótesis dejan de aplicarse. Tres pruebas NumPy comprueban esas
+propiedades sobre los diecisiete parámetros y casos escalares. La imagen de
+PyTorch fijada no está disponible localmente; no se repitió ese contraste ni
+se regeneraron los informes archivados.
+
+## 154. P098: estado del optimizador y decay acumulado
+
+Las entregas de momentum y AdamW añaden ejemplos escalares de reanudación y
+contracción acumulada bajo un schedule. Dos pruebas NumPy los contrastan con
+la implementación didáctica. No sustituyen los contrastes con PyTorch del
+runtime fijado ni regeneran las curvas de entrenamiento archivadas.
+
+## 155. P099: coherencia de trayectorias archivadas
+
+Un verificador offline coteja las dos copias, hashes de fuentes, órdenes,
+contadores y tasas de tres runs, además de recalcular los errores de cuatro
+continuaciones. Tres pruebas incluyen alteraciones de orden y error. Se trata
+de coherencia interna: no se repitió PyTorch ni se reconstruyeron checkpoints.
+
+## 156. P100: reconstrucción de early stopping
+
+Un replay independiente aplica paciencia y mejora estricta a las curvas
+archivadas y coteja prefijos, puntos seleccionados y predicciones. Tres pruebas
+incluyen empates, datos inválidos y una alteración. El replay no vuelve a
+entrenar ni restaura checkpoints; no se ha repetido el experimento PyTorch.
+
+## 157. P101: alcance y posiciones realmente conectadas
+
+La entrega de campos receptivos distingue el intervalo de alcance de las
+posiciones conectadas cuando hay dilation. Un recorrido independiente enumera
+el soporte estructural, recorta el padding por capa y comprueba centro, bordes,
+huecos y entradas inválidas en tres pruebas. No recalcula mapas ni reentrena CNN.
+
+## 158. P102: estados distinguibles y sensibilidad local
+
+Una recurrencia escalar elegida a mano conserva dos estados de signo distinto
+mientras contrae su derivada local. Tres pruebas comprueban simetría, contraste
+con diferencias finitas a cinco pasos y entradas inválidas. No se reentrenan
+las RNN ni se atribuye el mecanismo a sus pesos aprendidos.
+
+## 159. P103: máscara finita y exclusión
+
+La entrega de máscaras incorpora un contraejemplo numérico donde un sesgo
+aditivo finito deja dominar una key que se pretendía excluir. Tres pruebas
+contrastan exclusión, sesgo finito y contratos de entrada con Python estándar.
+No sustituyen el contraste con PyTorch ni recalculan sus observaciones.
+
+## 160. P104: errores emparejados de adaptación
+
+La entrega de pretraining compara por posición las predicciones archivadas de
+scratch y full, incluida una seed con accuracy igual y errores diferentes. Tres
+pruebas comprueban conteos y rechazan etiquetas o accuracies incoherentes. Es un
+análisis retrospectivo del mismo test, bajo el orden común declarado; no se
+reentrenan modelos ni se acredita la identidad de cada fila solo con etiquetas.
+
+## 161. P105: dispersión de los tiempos archivados
+
+La entrega de batching incorpora mínimos, medianas y máximos de los cinco
+bloques CUDA FP32 y explica el solapamiento entre batches 128 y 512. Tres
+pruebas comprueban el resumen y las entradas inválidas; el verificador y cuatro
+pruebas del visor también pasan. La imagen CUDA fijada falta localmente: no se
+ha vuelto a medir ni se infiere un intervalo de confianza de cinco bloques.
+
+## 162. P106: cambios del corpus y ranking BM25
+
+Un ejemplo añade un tercer documento y comprueba que dos documentos sin editar
+invierten su orden al cambiar las frecuencias del corpus. La explicación separa
+IDF, longitud media y desempate; es una demostración didáctica, no un benchmark
+de relevancia ni una medición de deriva en producción.
+
+## 163. P107: normalización y offsets
+
+La entrega de anotación incorpora un ejemplo de NFC que cambia la longitud en
+puntos de código y deja obsoleto un span. Una prueba verifica el rechazo y la
+reconstrucción BIO del caso corregido. El ejemplo no pretende implementar un
+conversor general de offsets entre textos normalizados.
+
+## 164. P108: agregar NLL y perplexity
+
+La entrega de loss desarrolla un ejemplo con documentos de distinta longitud:
+distingue media por token, media por documento y media de perplexities. Tres
+pruebas comprueban las cuentas, longitudes iguales y datos inválidos. El ejemplo
+es independiente y no vuelve a entrenar el Transformer ni cambia su captura.
+
+## 165. P109: orden de temperature y top-p
+
+Un ejemplo numérico muestra que invertir el orden cambia el soporte con los
+mismos logits, T y p. Dos pruebas verifican ese contraejemplo y la coincidencia
+con T igual a uno. El ejemplo no genera texto ni mide calidad del modelo.
+
+## 166. P110: ambigüedad de citas literales
+
+La entrega de evidencia muestra una cita que coincide dentro de otra palabra y
+en una segunda posición. Un helper enumera coincidencias solapadas en puntos de
+código; tres pruebas cubren ambigüedad, Unicode y entradas inválidas. No cambia
+el contrato Pydantic ni vuelve a validar o generar las capturas históricas.
+
+## 167. P111: empates en recall de vecinos
+
+Un control independiente distingue coincidencia de IDs y equivalencia en la
+frontera, sin permitir que empates sustituyan vecinos estrictamente más cercanos.
+Tres pruebas cubren empates, resultados incompletos y tolerancia. Las métricas
+ANN archivadas conservan su definición original y no se vuelve a medir latencia.
+
+## 168. P112: evidencia distribuida entre fragmentos
+
+Un diagnóstico distingue la completitud de la unión de chunks de la de cada
+chunk individual. Tres pruebas cubren la unión de dos mitades, la separación de
+versiones y preguntas sin respuesta. El control es didáctico: no recalcula ni
+modifica las métricas archivadas de recuperación.
+
+## 169. P113: señales repetidas en RRF
+
+Un control con dos rankings opuestos muestra cómo duplicar una lista rompe un
+empate y aumenta la influencia de esa señal. La prueba compara contribuciones
+con tolerancia de coma flotante. No añade una búsqueda ni cambia los resultados
+archivados del ensayo híbrido.
+
+## 170. P114: orden y selección voraz de contexto
+
+Un control con presupuesto de caracteres muestra que ordenar primero un chunk
+grande o dos pequeños produce conjuntos distintos con el mismo límite. Una
+prueba usa el selector real; el control no cuenta tokens del modelo ni atribuye
+mayor calidad a la selección con más fragmentos.
+
+## 171. P115: misses concurrentes en caché
+
+Un control local muestra que dos misses simultáneos sobre la misma clave inician
+dos cargas y que una solicitud posterior encuentra un hit. Se explica una
+alternativa de agrupación sin presentarla como implementada ni como prueba de
+rendimiento, PostgreSQL concurrente o caché distribuida.
+
+## 172. P116: reintentos y denominadores de coste
+
+Se corrigen afirmaciones sobre latencia de reintentos, consumo de CPU y
+extrapolación de un límite de tokens no medido. Un control de máximo dos intentos
+separa trabajo por solicitud, tasa de éxito y trabajo por éxito, bajo hipótesis
+explícitas. No se repiten ni reparan las generaciones A/B archivadas.
+
+## 173. P117: votos humanos asociados a juicios inconsistentes
+
+Un análisis adicional desglosa los 554 votos excluidos del acuerdo condicionado:
+177 por el primer sistema canónico, 165 por el segundo y 212 empates. Tres
+pruebas comprueban inversión de posiciones, ausencias y discrepancias de
+contenido. Son votos publicados, no nuevas evaluaciones humanas o de modelo.
+
+## 174. P118: historial de reintentos de lectura
+
+Una variante del helper conserva el resultado de cada intento sin copiar datos
+de la factura al historial. Cuatro pruebas cubren fallo seguido de timeout,
+éxito, cancelación externa y errores inesperados. Es una lectura simulada sin
+deadline global, backoff, persistencia o efectos externos.
+
+## 175. P119: interpretar el resultado de una tool
+
+Se implementa el ejercicio de `get_invoice`: el intérprete distingue factura
+abierta, ausencia y fallo; valida forma, tamaño e identidad para el servidor
+ficticio. Dos pruebas incluyen un cliente MCP real por stdio y controles de
+respuestas malformadas. No es un parser MCP general ni rechaza claves JSON
+duplicadas con `JSON.parse`.

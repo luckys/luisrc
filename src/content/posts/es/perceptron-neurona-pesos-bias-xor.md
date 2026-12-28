@@ -82,6 +82,27 @@ def xor_features(bits: Array) -> Array:
 
 Ahora la salida es lineal respecto a las features ocultas, pero esas features son funciones no lineales de las entradas. Ese cambio de representación permite una decisión que una sola frontera sobre `x1, x2` no podía expresar.
 
+### La misma construcción como dos capas
+
+Con las muestras en filas, podemos escribir la primera capa como `H = ReLU(X @ W1 + b1)` y el score como `H @ W2`, con estos parámetros elegidos a mano:
+
+```text
+W1 = [[1, 1],    b1 = [0, -1]    W2 = [[ 1],
+      [1, 1]]                           [-2]]
+```
+
+Para un batch de cuatro puntos, `X` tiene forma `(4, 2)`, `W1` forma `(2, 2)` y `H` forma `(4, 2)`. La salida tiene forma `(4, 1)`. La primera columna de `H` es `h1` y la segunda es `h2`. Con `(1, 1)`, por ejemplo, el resultado intermedio es `[2, 1]`, y el score final vale `2 − 2 × 1 = 0`.
+
+¿Qué ocurre si quitamos ReLU y dejamos todo lo demás igual? Los scores pasan a ser `[2, 1, 1, 0]`: con umbral 0,5 clasificamos `(0, 0)` como positivo. Más aún, **cualesquiera** dos capas afines consecutivas se pueden componer en una sola: `(X @ W1 + b1) @ W2 + b2 = X @ (W1 @ W2) + (b1 @ W2 + b2)`. Por eso, sumar capas exclusivamente afines no elimina la imposibilidad que acabamos de demostrar para XOR.
+
+La fórmula también puede evaluarse fuera de los cuatro puntos binarios. Si `s = x1 + x2` está entre 0 y 2, el score sube como `s` hasta `s = 1` y después baja como `2 − s`. Por ejemplo, `(0,25, 0,75)` produce 1. Eso describe la extensión matemática de esta representación; no asigna automáticamente una etiqueta XOR a entradas continuas. La función `xor_features` del laboratorio rechaza esas entradas porque su contrato es binario.
+
+### Qué garantiza, y qué no, la aproximación universal
+
+Para funciones continuas en un dominio compacto, ciertos teoremas de aproximación establecen que existe una red con una capa oculta suficientemente ancha y una activación adecuada que puede aproximar la función con error tan pequeño como se quiera. Las hipótesis dependen de la versión del teorema: no es una propiedad de cualquier activación ni de cualquier arquitectura fija. El [capítulo sobre redes feedforward](https://www.deeplearningbook.org/contents/mlp.html) explica tanto el resultado como sus condiciones.
+
+El resultado es de **existencia**. No indica cuántas neuronas bastan para un caso práctico, no garantiza que el entrenamiento encuentre esos pesos ni que un modelo generalice con datos limitados. La construcción de XOR de arriba es una demostración finita sobre cuatro entradas; no es una prueba de ese teorema.
+
 ## Representar una solución no es aprenderla de datos
 
 Hemos escogido las fórmulas y coeficientes conociendo XOR. Una **MLP**, multilayer perceptron, puede ajustar parámetros de una representación mediante una loss y un algoritmo de entrenamiento.
@@ -93,6 +114,14 @@ En la cuarta entrega entrenaremos una MLP sobre puntos continuos alrededor de cu
 ## Código completo y pruebas
 
 El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples.git) contiene el [modelo NumPy](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/neural-foundations/neural.py), los [tests](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/neural-foundations/tests/test_neural.py) y el [protocolo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/neural-foundations/protocol.json). Las fuentes y el runtime están fijados para reproducir las observaciones.
+
+Las [pruebas complementarias](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/neural-foundations/tests/test_xor_representation.py) comprueban las dimensiones, los scores con y sin ReLU y el rechazo de entradas no binarias. Pueden ejecutarse con Python y NumPy instalados desde `packages/neural-foundations`:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_xor_representation.py' -v
+```
+
+Este comando comprueba la construcción manual en el entorno local; no reproduce por sí solo el entrenamiento ni los informes archivados.
 
 Desde la raíz del monorepo, con Docker y la image de `runtime.json` disponible:
 

@@ -47,6 +47,8 @@ El producto q=w×x transmite a w una derivada local x y a x una derivada local w
 
 Cada número combina una sensibilidad que llega desde la salida con una derivada local. No hemos tenido que expandir toda la expresión antes de derivar cada paso.
 
+Como comprobación independiente para este ejemplo, podemos expandir `L = (2wx)² = 4w²x²`. Al derivar directamente obtenemos `dL/dw = 8wx²` y `dL/dx = 8xw²`: para w=2 y x=3 dan 144 y 96. La expansión sirve para verificar este grafo pequeño; en una red grande no suele ser una forma cómoda de inspeccionar cada camino.
+
 ## Los caminos se suman; no se elige el último que llegue
 
 Si al procesar el segundo uso de q sobrescribimos su contribución anterior, q conserva 24 en lugar de 48. El gradiente de w sale 72 en lugar de 144.

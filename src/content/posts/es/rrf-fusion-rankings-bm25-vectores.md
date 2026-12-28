@@ -65,6 +65,14 @@ Unimos por **ID de chunk versionado**. Dos filas de diferentes retrievers que ap
 
 Dentro de una misma lista, un ID repetido es un error. Contarlo dos veces daría a ese retriever una influencia que el protocolo no ha autorizado.
 
+### Repetir una lista también cambia su influencia
+
+Imagina dos listas completas sobre A y B: la léxica ordena `[B, A]` y la densa `[A, B]`. Con C=60, ambos candidatos suman `1/61 + 1/62`. Hay empate y nuestra regla de ID coloca A primero.
+
+Si añadimos una tercera lista idéntica a la léxica, B suma `2/61 + 1/62`, aproximadamente **0,048916**, y A suma `2/62 + 1/61`, aproximadamente **0,048652**. B pasa primero. No se repitió ningún ID *dentro* de una lista; se contó dos veces la misma señal entre listas.
+
+El [control ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/retrieval-strategies/duplicate-signal.mjs) muestra las contribuciones. En multi-query, distintas formulaciones pueden producir rankings muy correlacionados: añadir más listas puede cambiar el peso efectivo de una familia de señales, aunque cada una cumpla el contrato por separado. Esto no implica que debamos eliminar automáticamente listas parecidas; hay que declarar la política y evaluar su efecto sobre consultas reservadas.
+
 El núcleo de la función conserva rango y procedencia de cada aporte:
 
 ```javascript

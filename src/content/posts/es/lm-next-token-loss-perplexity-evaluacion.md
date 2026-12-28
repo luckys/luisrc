@@ -55,6 +55,25 @@ Como aquí las frases tienen igual longitud, promediar sus medias daría el mism
 
 No utilizamos padding en estos batches porque todas las entradas tienen siete posiciones. Tener PAD en el vocabulario no implica que haya posiciones padded en la loss. Si las hubiera, tendríamos que enmascararlas con una política explícita y ajustar el denominador.
 
+### Tres formas de agregar que no responden a la misma pregunta
+
+Imagina dos documentos: el primero tiene dos targets supervisados y el modelo asigna 0,5 a cada uno; el segundo tiene un target con probabilidad 0,125. Las NLL individuales son `ln 2`, `ln 2` y `ln 8`.
+
+<div role="region" aria-label="Ejemplo de agregación de NLL y perplexity" tabindex="0" style="overflow-x:auto;max-width:100%">
+
+| Cálculo | Resultado |
+| --- | ---: |
+| NLL media por token: `(ln 2 + ln 2 + ln 8) / 3` | 1,155245 |
+| Perplexity por token: `exp(NLL media por token)` | 3,174802 |
+| `exp(media de las dos NLL medias por documento)` | 4 |
+| Media aritmética de las perplexities por documento: `(2 + 8) / 2` | 5 |
+
+</div>
+
+La primera perplexity da el mismo peso a cada target; la segunda da el mismo peso a cada documento antes de exponenciar. La tercera promedia valores ya exponenciados. No podemos intercambiarlas ni llamar a las tres «perplexity por token».
+
+El [cálculo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/language-models/aggregation-walkthrough.mjs) reproduce las tres operaciones y comprueba también el caso de documentos con igual número de targets. Es un ejemplo separado; no modifica ni reentrena el modelo de la serie.
+
 ## Perplexity es la exponencial de la NLL media
 
 Calculamos **PPL = exp(NLL media)**. La seed 7 obtiene NLL test 1,407849 y perplexity aproximadamente 4,087155. Esto no significa que siempre dude entre cuatro palabras ni que falle cuatro veces por frase.

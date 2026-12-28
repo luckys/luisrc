@@ -55,6 +55,10 @@ El helper del laboratorio recibe una función asíncrona `read`, un máximo de i
 
 Si los intentos fallan por motivos distintos, la etiqueta final describe **el último intento**, no todo el historial. En una aplicación real convendría registrar cada intento con su motivo y tiempo, sin incluir datos sensibles innecesarios.
 
+El laboratorio incluye una [variante con historial](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/agent-workflows/read_retry_trace.py). Para un fallo transitorio seguido de timeout devuelve `status: "timeout"`, `attempts: 2` e `history: ["unavailable", "timeout"]`. Si el segundo intento tiene éxito, el historial termina en `"ok"`; el valor de la factura se devuelve aparte y no se copia en esa lista.
+
+La variante sigue tratando del mismo modo un timeout lanzado por la lectura y el impuesto por `wait_for`. Si se cancela la tarea exterior, propaga `CancelledError` y no devuelve el historial parcial. Una aplicación que necesite conservarlo durante una cancelación tendría que diseñar un registro externo apropiado; esta lista en memoria no es una auditoría durable.
+
 El ejemplo **no comprueba** que `read` sea realmente una lectura. Esa es una precondición del llamador. Tampoco limita el tiempo total del bucle: tres intentos de un segundo pueden consumir más de un segundo en conjunto, además del tiempo necesario para cancelar y limpiar recursos.
 
 ## Implementar una lectura con intentos acotados
@@ -122,7 +126,7 @@ Si el agente recibe `timeout`, debe comunicar que no pudo obtener un resultado, 
 
 ## Ejercicio: conserva el motivo de cada intento
 
-Amplía el helper para devolver una lista con el resultado de cada intento, sin registrar argumentos ni valores de la factura. Prueba una secuencia de dos intentos: el primero lanza `TransientReadError` y el segundo agota el timeout. El resultado debe informar dos intentos, estado final `timeout` y ambos motivos en el orden en que ocurrieron.
+Ejecuta las pruebas de la variante `read_retry_trace.py` y sigue una secuencia de dos intentos: el primero lanza `TransientReadError` y el segundo agota el timeout. Comprueba que devuelve dos intentos, estado final `timeout` y ambos motivos en orden, sin copiar el valor de la factura al historial.
 
 Después explica qué ocurre si el usuario cancela durante el segundo intento. No captures `CancelledError` para convertirlo silenciosamente en un éxito. La siguiente entrega abordará cómo presentar una propuesta de cambio y qué debe comprobarse antes de ejecutar una acción aprobada.
 

@@ -80,6 +80,14 @@ No sirve convertir una máscara booleana a números 0 y 1 y asumir que ahora exc
 
 Usar un valor negativo finito como sustituto de infinito también requiere revisar dtype y escala. En este laboratorio se usa infinito negativo y se detecta antes el caso sin ninguna key disponible.
 
+### Una penalización fija puede dejar dominar a la key que queríamos excluir
+
+Considera una query con scores `[0, 150]`: la primera key está permitida y la segunda debería estar excluida. Si **sumamos** una máscara aditiva `[0, −100]`, los scores resultantes son `[0, 50]`. Softmax asigna aproximadamente `1,93 × 10⁻²²` a la primera y un peso que redondea a 1 a la segunda. La penalización era negativa, pero no suficiente frente a ese score.
+
+Con exclusión exacta, la única distribución sobre las keys permitidas es `[1, 0]`. El [ejemplo independiente](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/attention-transformer/mask_walkthrough.py) calcula ambas rutas con softmax estable; se puede ejecutar con `python3 mask_walkthrough.py` desde `packages/attention-transformer`.
+
+Este contraejemplo trata de **sumar** un sesgo finito al score. Reemplazar el score por un valor finito es otra operación y también necesita examinar su escala y su representación numérica. En ambos casos conviene comprobar el contrato de la API y el comportamiento en el dtype utilizado, especialmente si una fila puede quedar sin keys.
+
 ## Una fila totalmente excluida debe tener una política explícita
 
 Si no hay ninguna key permitida, no podemos repartir entre ellas una masa total de uno. Nuestro helper rechaza esa fila antes de normalizar.

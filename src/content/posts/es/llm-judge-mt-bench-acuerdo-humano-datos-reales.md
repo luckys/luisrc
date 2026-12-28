@@ -79,6 +79,21 @@ Para facilitar el recuento, llamamos **primer** y **segundo** sistema a los nomb
 
 La diagonal suma `956 + 867 + 185 = 2.008`. Por ejemplo, hay 206 votos donde la persona eligió empate y el modelo eligió el segundo sistema. Esta tabla identifica diferencias de etiqueta; no explica por qué ocurrieron ni cuál de los dos juicios es correcto.
 
+## Qué eligieron las personas cuando el juicio publicado fue inconsistente
+
+Los 554 votos excluidos del acuerdo condicionado no tienen por qué ser empates humanos. Si aplicamos el mismo emparejamiento por pregunta, pareja y contenido, sus votos se distribuyen así:
+
+| Voto humano asociado a `tie (inconsistent)` | Votos |
+| --- | ---: |
+| Primer sistema por nombre canónico | 177 |
+| Segundo sistema por nombre canónico | 165 |
+| Empate | 212 |
+| **Total** | **554** |
+
+Como antes, primero y segundo se refieren al orden alfabético de los nombres, no a la posición que vio la persona. Las tres categorías describen los votos asociados a una salida inconsistente del juez; no convierten esa salida en una predicción de empate ni identifican la causa de la inconsistencia. Siguen siendo votos, con posibles repeticiones de preguntas o parejas.
+
+El [análisis adicional](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/llm-evaluation/inconsistent_votes.py) reproduce estos conteos desde la proyección guardada y comprueba contenido y orden de la pareja. No descarga datos ni ejecuta un juez nuevo.
+
 ## Reproducir el análisis con los datos conservados
 
 El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/llm-evaluation) incluye una [proyección de los votos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/llm-evaluation/mtbench-votes.v1.json): identificadores, etiquetas y hashes de conversaciones, sin sus textos. El dataset original está publicado con licencia **CC BY 4.0** y se atribuye a Zheng y colaboradores; consulta la tarjeta y la licencia antes de reutilizarlo.
@@ -102,9 +117,9 @@ Para evaluar un juez propio haría falta fijar modelo, prompt, parámetros y dat
 
 ## Ejercicio: cambia la política de inconsistencias
 
-Modifica una copia de `mtbench.py` para contar, sin mezclarlos con los empates explícitos, cuántos de los 554 votos humanos asociados a un juicio inconsistente eligieron cada categoría. Añade una prueba pequeña con un voto de cada tipo.
+Ejecuta `python3 packages/llm-evaluation/inconsistent_votes.py` y comprueba el desglose de los 554 votos. Después compara la proporción de empates humanos en ese grupo con la de los 2.801 votos comparables, sin mezclarlos con los empates del juez.
 
-El ejercicio está completo cuando los tres conteos suman 554 y el informe mantiene separados los 2.801 votos comparables. Explica por qué esa distribución ayuda a decidir qué revisar, pero no identifica por sí sola la causa de la inconsistencia del juez.
+Explica por qué esa comparación descriptiva puede ayudar a decidir qué revisar, pero no identifica por sí sola la causa de la inconsistencia ni proporciona una estimación con votos independientes.
 
 ## Referencias
 

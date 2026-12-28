@@ -17,7 +17,7 @@ tags: ["rag", "latency", "cost", "benchmark", "evaluation"]
 
 En nuestra [comparación A/B](/posts/rag-comparacion-ab-modelos-protocolo), el modelo B (`Qwen2.5-1.5B-Instruct`) tardó una mediana de 61,8 segundos por consulta y consumió 3.840 tokens de salida en veinte preguntas. El modelo A (`Qwen2.5-0.5B-Instruct`) tardó 29,0 segundos de mediana y generó 3.384 tokens en diecinueve preguntas. Ninguno produjo una sola respuesta JSON válida.
 
-Ese dato resume por qué medir latencia y coste junto con la validez técnica no es un adorno de operaciones. Cuando un modelo falla el contrato, el tiempo de CPU, la memoria residente y los tokens facturados se consumen igual que si la respuesta hubiera servido. Un sistema con 50 % de fallos de formato y reintentos silenciosos no cuesta lo que indica una petición aislada; cuesta el doble de latencia y tokens por cada respuesta útil.
+Ese dato muestra por qué medir latencia y coste junto con la validez técnica importa. Una respuesta que falla el contrato también consume tiempo de ejecución y recursos. Los reintentos pueden aumentar el trabajo por respuesta útil, pero su efecto depende de la política, la duración y la probabilidad de éxito de cada intento.
 
 Para que las cifras de rendimiento sirvan para decidir, primero hay que declarar exactamente qué reloj se usó, qué fases entran dentro del cronómetro y qué cosas **no** se midieron en el experimento.
 
@@ -63,9 +63,9 @@ Las mediciones siguientes proceden de las 19 generaciones guardadas de A en `v1`
 | Velocidad mediana (`tokens / s`) | 6,6 tok/s | 3,1 tok/s |
 | RSS máximo tras generar (`rssAfterBytes`) | ~2,21 GB (`A-Q001`) | ~4,84 GB (`B-Q001`) |
 
-El desglose por fases deja una primera conclusión muy clara: `prepareInputMs` ronda los 4 a 5 ms, `decodeMs` entre 0,8 y 7,4 ms y `validateMs` apenas 0,1 a 0,3 ms. Más del 99,9 % del tiempo por consulta se va dentro de `generateMs`. Optimizar el parser JSON o la serialización del prompt no movería el reloj ni un 0,1 %.
+El desglose por fases muestra que `prepareInputMs` ronda los 4 a 5 ms, `decodeMs` entre 0,8 y 7,4 ms y `validateMs` apenas 0,1 a 0,3 ms. La llamada de generación domina el tiempo observado. Optimizar esas fases pequeñas tendría un efecto limitado sobre el total medido; no hemos cronometrado una implementación optimizada.
 
-La segunda conclusión es el coste de pasar de 0,5B a 1,5B en este entorno: la carga en frío se multiplica por ~2,5 a 2,9x, la memoria RSS muestreada pasa de ~2,2 GB a ~4,8 GB y la latencia mediana por consulta sube un 2,13x (de 29,0 s a 61,8 s) porque la tasa de generación cae de 6,6 a 3,1 tokens por segundo.
+En esta captura, la carga en frío de B fue aproximadamente 2,5 a 2,9 veces la de las dos sesiones de A; la RSS muestreada pasó de unos 2,2 GB a 4,8 GB y la mediana de `generateMs` fue unas 2,13 veces mayor. La tasa mediana observada también bajó de 6,6 a 3,1 tokens por segundo. Los casos guardados, las sesiones y las longitudes no son idénticos, así que esas relaciones describen la captura y no aíslan una causa única.
 
 ## El tope de `max_new_tokens` censura la distribución de latencia
 
@@ -91,7 +91,7 @@ En [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main
     },
 ```
 
-Si presentáramos sólo `p50 = 61,8 s` sin avisar de que el 100 % de los casos chocaron con el tope de 192 tokens, ocultaríamos que una respuesta con parada temprana habría tardado mucho menos, y que levantar el límite a 512 tokens habría multiplicado el tiempo por más de dos.
+Si presentáramos sólo `p50 = 61,8 s` sin avisar de que todos los casos alcanzaron el tope, ocultaríamos que medimos generaciones limitadas a 192 tokens. No sabemos cuántos tokens adicionales habrían producido ni cuánto habrían tardado con un límite de 512: para responderlo hace falta otro ensayo.
 
 También hay que vigilar el tamaño de la muestra al leer `p95`: con `n = 19` o `n = 20`, el percentil 95 coincide prácticamente con el máximo (la posición 19 de 19 en A y la posición 19 de 20 en B). Con veinte consultas no estás estimando una cola de producción; sólo estás resumiendo los veinte casos observados.
 
@@ -101,10 +101,10 @@ Este experimento corrió en local con pesos descargados en disco. **No existe un
 
 Lo que sí podemos hacer es separar dos capas limpias:
 
-1. **Consumo físico observado (dato real):** tokens de entrada (`6.971` en A, `7.339` en B), tokens de salida (`3.384` en A, `3.840` en B), tiempo total de CPU y memoria residente muestreada.
+1. **Consumo observado:** tokens de entrada (`6.971` en A, `7.339` en B), tokens de salida (`3.384` en A, `3.840` en B), tiempo transcurrido registrado y memoria residente muestreada. El reloj no mide tiempo de CPU consumido.
 2. **Proyección tarifaria hipotética (fórmula explícita):** si quisiéramos estimar cuánto costarían esos mismos volúmenes de tokens bajo una tarifa por millón de tokens de una API externa, aplicamos una función etiquetada expresamente como proyección hipotética.
 
-En [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs), el estimador exige declarar ambas tarifas por separado porque los tokens de salida suelen costar entre 3x y 5x más que los de entrada:
+En [ab-analysis.v1.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/ab-analysis.v1.mjs), el estimador exige declarar ambas tarifas por separado, porque pueden ser diferentes:
 
 ```javascript
 export function estimateHypotheticalTokenCost({
@@ -130,9 +130,17 @@ Con una tarifa **ilustrativa e hipotética** de 0,15 USD por millón de tokens d
 
 En un RAG real, los costes que olvidan las hojas de cálculo simplistas suelen pesar más que el precio nominal por token:
 
-- **Coste por respuesta válida:** si sólo el 50 % de las salidas pasan el contrato y activas un reintento, el coste efectivo por respuesta útil se duplica. Con 0 respuestas válidas en nuestra captura, el coste por respuesta válida es **indefinido** (división entre cero), no cero.
+- **Coste por respuesta válida:** depende del número de intentos y de sus costes. Con 0 respuestas válidas en nuestra captura, el coste observado por respuesta válida es **indefinido** (división entre cero), no cero.
 - **Caché de prefijo y contexto repetido:** el bloque de instrucciones del sistema se envía en cada consulta. Algunos proveedores descuentan prefijos cacheados; en local sin caché compartida entre procesos, ese prefill se paga en cada llamada.
 - **Infraestructura fija frente a pago por token:** en despliegue propio sobre GPU o CPU reservada, el coste depende de la utilización y la concurrencia por segundo, no de una tarifa lineal por token.
+
+### Un reintento no duplica automáticamente la latencia media
+
+Como control matemático, supongamos que cada intento tiene un 50 % de probabilidad de éxito, independientemente de los anteriores, y el mismo coste. Permitimos un intento inicial y **como máximo un reintento** si falla el primero.
+
+La mitad de las solicitudes necesita un intento; la otra mitad, dos. El promedio es **1,5 intentos por solicitud**. La probabilidad de obtener una respuesta válida es `0,5 + 0,5 × 0,5 = 0,75`; el 25 % restante falla ambos intentos. El trabajo total esperado dividido entre respuestas válidas es `1,5 / 0,75 = 2` intentos por éxito, incluyendo el trabajo gastado en solicitudes que fallan. Entre las solicitudes que sí terminan con éxito, el promedio es `4/3` intentos.
+
+Si cada intento durara exactamente lo mismo y no hubiera esperas adicionales, la latencia media por solicitud sería 1,5 veces la de un intento, no el doble. En un sistema real, fallos correlacionados, duraciones distintas, límites y esperas pueden cambiar estas cifras. El [control ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-evaluation/retry-expectation.mjs) calcula el caso bajo las hipótesis declaradas; no aplica esos supuestos a las 39 generaciones observadas, que no incluyeron esta política de reintentos.
 
 ## Qué no demuestra esta medición local
 

@@ -68,6 +68,24 @@ Entre batch 32 y 512, el tiempo FP32 apenas cambia en esta captura y el throughp
 
 Es una observación de este MLP. No significa que aumentar batch dieciséis veces conserve siempre el tiempo. Otra arquitectura, secuencias más largas o matrices mayores pueden responder de otra manera.
 
+### Mira las muestras antes de interpretar una diferencia pequeña
+
+La tabla anterior resume cinco bloques por configuración. Si dividimos cada bloque entre sus diez updates y mostramos su mínimo y máximo, obtenemos:
+
+<div role="region" aria-label="Rangos observados de tiempo por bloque de updates CUDA FP32" tabindex="0" style="overflow-x:auto;max-width:100%">
+
+| Batch | Mínimo observado, ms/update | Mediana, ms/update | Máximo observado, ms/update |
+| --- | ---: | ---: | ---: |
+| 32 | 1,982615 | 1,988277 | 2,005007 |
+| 128 | 1,981659 | 2,018505 | 2,032182 |
+| 512 | 2,022701 | 2,040094 | 2,070326 |
+
+</div>
+
+Los rangos de 128 y 512 se solapan: algunas medias de bloque del batch mayor fueron menores que algunas del menor, aunque sus medianas estén ordenadas al revés. Cinco muestras no bastan para convertir esa observación en una conclusión estadística general sobre una diferencia pequeña.
+
+Cada cifra resume un bloque de diez updates sincronizados; no es la latencia observada de un update individual ni un intervalo de confianza. El [script de rangos](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/gpu-training/sample-ranges.mjs) recalcula la tabla desde las muestras originales. Para decidir si una diferencia es repetible habría que planificar más capturas, controlar el entorno y definir la variabilidad relevante para la aplicación.
+
 ## Igualar updates no iguala el trabajo estadístico
 
 Todas las configuraciones hacen ocho iteraciones de warmup y cincuenta medidas. Un batch de 512 procesa dieciséis veces más filas por iteración que uno de 32.

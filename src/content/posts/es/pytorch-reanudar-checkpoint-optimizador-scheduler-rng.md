@@ -86,6 +86,12 @@ La variante que carga solo el modelo termina con validation BCE 0,005949, frente
 
 Por eso el test exige igualdad con el continuo para la rama completa y una desviación observable para los controles incompletos. Una prueba que solo exigiera «la loss baja después de cargar» dejaría pasar esos fallos.
 
+### Qué podemos revisar sin volver a entrenar
+
+La captura conserva los parámetros finales y el historial de cada ejecución. El [verificador offline](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/pytorch-training/verify_archive.py), que solo usa la biblioteca estándar de Python, recalcula las diferencias máximas de parámetros de las cuatro continuaciones. También comprueba los contadores, las permutaciones de las 256 muestras, las tasas registradas y los hashes de las fuentes declaradas.
+
+Desde `packages/pytorch-training` se puede ejecutar `python3 verify_archive.py`. Esa revisión detecta incoherencias entre los datos guardados y el protocolo, pero no demuestra por sí sola que se haya ejecutado PyTorch o que el entrenamiento sea reproducible: para comprobarlo hay que volver a ejecutar el experimento en el runtime fijado. Tampoco reconstruye los archivos `.pt`, que el laboratorio elimina tras probarlos.
+
 ## La igualdad observada tiene un entorno concreto
 
 El experimento usa CPU, float64, un thread, cero workers, datos sintéticos fijos y algoritmos deterministas habilitados. Se fijan las versiones y la image del runtime. La reproducción vuelve a ejecutar entrenamiento y archivos, no se limita a comparar hashes.

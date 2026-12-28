@@ -57,6 +57,14 @@ También rechazamos duplicados por la pareja `(type, text)`. La tarea pide un no
 
 No usamos únicamente `text` como identidad porque la tarea distingue tipos. El control de duplicados permite que el mismo string aparezca con tipos distintos; eso no demuestra que ambas clasificaciones sean correctas. La exactitud de tipo se evalúa después frente a las anotaciones esperadas.
 
+## Una inclusión no identifica una aparición concreta
+
+En la fuente `Marte y Mar.`, la cadena `Mar` aparece dos veces: dentro de `Marte`, en `[0, 3)`, y como palabra independiente, en `[8, 11)`. Si una respuesta propone `text:"Mar"` y `quote:"Mar"`, las dos comprobaciones de inclusión del contrato se cumplen. No sabemos cuál de las apariciones pretendía señalar, ni demuestra la inclusión que `Mar` tenga el tipo propuesto.
+
+El [ejemplo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/structured-extraction/locate_evidence.py) enumera ambas coincidencias, incluso cuando hay solapamientos, usando offsets de puntos de código de Python. Es una herramienta de inspección independiente: no cambia el validador del experimento ni decide automáticamente cuál de las coincidencias respalda la extracción.
+
+Si una aplicación necesita señalar una mención concreta, puede exigir un intervalo `[inicio, fin)` sobre una versión identificada del documento y comprobar que el fragmento coincide con la cita. Tendrá que definir la unidad de los offsets y qué ocurre si se normaliza o edita el texto. Eso resolvería parte de la ambigüedad de ubicación, pero seguiría sin demostrar que el tipo o la interpretación sean correctos.
+
 Cuando hay errores, rechazamos la respuesta completa. No conservamos silenciosamente las entidades que sí pasaron. Sería posible diseñar aceptación parcial, pero necesitaría otro contrato: indicar qué se descartó, cómo se representa la extracción incompleta y cómo se calculan sus métricas.
 
 ## Las citas inventadas se pueden detectar sin interpretar el documento

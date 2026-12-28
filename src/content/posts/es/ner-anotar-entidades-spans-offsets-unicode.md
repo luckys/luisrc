@@ -76,6 +76,14 @@ La expresión regular devuelve índices UTF-16. El mapa `offsets` los convierte 
 
 No convertimos a minúsculas ni quitamos tildes antes de guardar posiciones. En la [serie de búsqueda](/posts/normalizacion-texto-unicode-tildes-nfc-busqueda), normalizar nos permitía definir coincidencias; aquí modificar el texto puede alterar las coordenadas. Un modelo puede usar features normalizadas, pero la evidencia debe seguir apuntando al original.
 
+### Normalizar después de anotar puede mover el final del span
+
+Considera `😀 Jose\u0301 trabaja`: la última letra del nombre está representada por `e` seguida de una marca combinante. En puntos de código, el nombre ocupa `[2, 7)`. Si aplicamos NFC al texto completo, se convierte en `😀 José trabaja` y el nombre pasa a ocupar `[2, 6)`.
+
+Reutilizar `[2, 7)` sobre la cadena normalizada selecciona `"José "`, incluido el espacio. Aunque ambas grafías del nombre sean canónicamente equivalentes, sus posiciones no son intercambiables. La [documentación de normalización de MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize) describe estas representaciones.
+
+El [ejemplo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/entity-recognition/normalization-offsets.mjs) valida el span original, muestra el corte obsoleto y valida el span corregido para este caso. Podemos conservar el texto original y normalizar únicamente las features, o anotar una versión normalizada estable; si necesitamos pasar anotaciones entre versiones, hace falta una correspondencia de offsets comprobada. Restar uno al final no es una conversión general: la transformación puede afectar a otras posiciones y a varias secuencias.
+
 ## Validar datos también implica rechazar anotaciones imposibles
 
 `validateRecord` comprueba límites enteros dentro del texto, tipos PER/ORG, igualdad del fragmento y ausencia de solapamientos. Exige spans ordenados y que sus extremos coincidan con límites del tokenizer. «Mar» dentro de un token «María» falla, aunque ambos offsets sean números válidos.

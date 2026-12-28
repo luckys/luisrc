@@ -62,6 +62,16 @@ En `geometry.py` se conserva el orden de las actualizaciones:
 
 Este helper está limitado a la cadena sin dilation que acabamos de describir. Para incorporarla habría que usar el kernel efectivo. En redes con varias ramas también hay que comprobar cómo se alinean los caminos antes de combinarlos.
 
+## Un alcance más grande puede contener huecos
+
+Supongamos una entrada de longitud 7 y una única ventana de kernel 3, stride 1, dilation 2 y sin padding. La primera salida consulta las posiciones **0, 2 y 4**. Su alcance efectivo es `2 × (3 − 1) + 1 = 5`, pero las posiciones 1 y 3 no participan en esa ventana. La última salida consulta 2, 4 y 6.
+
+El número cinco describe el intervalo que contiene el soporte, no necesariamente cinco conexiones. En una cadena de capas, otras ventanas pueden rellenar algunos huecos al reunir caminos; no hay que suponer que eso ocurra sin comprobar la arquitectura.
+
+El [recorrido complementario](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/convolutional-networks/support_walkthrough.py) enumera posiciones posibles en un eje, propagando las ventanas hacia atrás y descartando el padding en cada capa. Con nuestra cadena devuelve 9…16 para la salida 6 y 0…4 para la salida 0. Se ejecuta con `python3 support_walkthrough.py` desde `packages/convolutional-networks`, sin PyTorch.
+
+Es una comprobación estructural para una cadena de operadores locales con padding cero simétrico: supone que cada posición de una ventana podría contribuir. No calcula los valores del modelo ni el gradiente de una entrada concreta, y no resuelve automáticamente ramas residuales o capas globales.
+
 <img src="/assets/visuals/convolutional-networks/DL-RECEPTIVE-FIELD.svg" alt="Desde una coordenada profunda se siguen el kernel y el salto hasta el soporte en la entrada, que se contrasta con el gradiente local." width="402" height="676" loading="lazy" style="width:100%;max-width:380px;height:auto" />
 
 ## La salida (6, 6) consulta filas y columnas 9 a 16

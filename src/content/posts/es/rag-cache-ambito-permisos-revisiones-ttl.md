@@ -123,6 +123,14 @@ Hubo ocho hits, trece misses y una caducidad. Se ejecutaron catorce operaciones 
 
 La carga es pequeña, secuencial y escrita antes del ensayo. Sus conteos no predicen el hit ratio de un producto. Tampoco prueban comportamiento distribuido, concurrencia o protección frente a una **cache stampede**, cuando varias solicitudes intentan recalcular a la vez una entrada ausente.
 
+### Dos misses simultáneos pueden iniciar dos lecturas
+
+La caché solo guarda una entrada cuando termina `load()`. Si dos solicitudes consultan la misma clave mientras la primera carga sigue pendiente, ambas observan un miss y cada una inicia su propia carga. Cuando terminan, una solicitud posterior puede obtener un hit.
+
+El [control unitario](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/rag-architecture/cache-concurrency.mjs) mantiene ambas cargas en espera hasta comprobar que se han iniciado dos. Después las libera y observa el hit posterior. No conecta con PostgreSQL ni mide cuántas solicitudes concurrentes soportaría el sistema.
+
+Una posible mejora es agrupar solicitudes pendientes por la **misma clave completa** y compartir el resultado de una sola carga. Esa política necesita definir qué ocurre ante errores, cancelaciones y cambios de revisión, además de conservar el aislamiento entre ámbitos de autorización. La [Amazon Builders’ Library](https://aws.amazon.com/builders-library/caching-challenges-and-strategies/) describe la agrupación de solicitudes como una opción ante el efecto de manada. No está implementada ni evaluada en esta caché didáctica.
+
 El almacén en memoria tiene un máximo de 128 entradas y expulsa por orden de inserción, **FIFO**. Un hit no cambia ese orden; no es **LRU**. La expulsión se comprueba unitariamente y la carga nativa no llega a ese límite. Una cuota de entradas tampoco equivale a una cuota de bytes.
 
 ## Compara dos solicitudes que parecen iguales

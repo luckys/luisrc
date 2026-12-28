@@ -63,6 +63,10 @@ Recrear el optimizador dentro del loop borraría esa memoria y convertiría este
 
 Al reanudar entrenamiento también hay que conservar el estado del optimizador si se pretende continuar la trayectoria. Restaurar solo los pesos plantea otro experimento. El guardado y la restauración completos se desarrollarán en el bloque de entrenamiento PyTorch.
 
+Podemos verlo sin entrenar una red. Con `θ=2`, `η=0,1`, `μ=0,9` y un primer gradiente 4, el buffer pasa a 4 y el parámetro a 1,6. Si el siguiente gradiente es cero, conservar el buffer produce `b₂=0,9 × 4=3,6` y `θ₂=1,24`. Si restauramos el mismo 1,6 con un optimizador nuevo, el buffer empieza en cero y el parámetro permanece en 1,6. La [prueba del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/training-dynamics/tests/test_optimizer_state_invariants.py) comprueba ambas trayectorias.
+
+Este ejemplo conserva solo el estado necesario para ilustrar momentum. Una reanudación reproducible de un entrenamiento completo también puede necesitar el estado del scheduler, el orden de los datos y los generadores aleatorios, según el loop empleado.
+
 ## Qué cambió en nuestras tres inicializaciones
 
 Tras 640 updates, momentum con μ=0,9 y η=0,1 termina con validation BCE 0,004123, 0,002098 y 0,003829 para seeds 7, 19 y 31. SGD con η=0,1 obtiene 0,054380, 0,072151 y 0,053232.

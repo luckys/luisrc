@@ -71,6 +71,19 @@ Tampoco fusionamos fragmentos vecinos ni eliminamos texto repetido por significa
 
 En una pregunta con varios hechos, la selección puede conservar uno y perder otro. Que cada chunk aceptado tenga buen score no demuestra que el conjunto cubra todo lo requerido. Las etiquetas por hechos y alternativas permiten comprobarlo sin confundir relevancia de un fragmento con suficiencia de la respuesta.
 
+### El orden puede cambiar la combinación que cabe
+
+En un control deliberadamente pequeño usamos **caracteres, no tokens de modelo**, como unidad de presupuesto. Con el mismo renderizado de alias y separadores, A ocupa 16 caracteres; B y C juntos también ocupan 16. Fijamos el presupuesto en 16 y permitimos hasta tres chunks.
+
+| Orden de candidatos | Selección voraz | Motivo de los descartes |
+| --- | --- | --- |
+| A, B, C | A | Añadir B o C superaría 16 |
+| B, C, A | B y C | Añadir A superaría 16 |
+
+El [control ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/reranking-grounding/greedy-order.mjs) usa la misma función de selección y conserva el texto renderizado. Muestra la dependencia del orden, no que dos chunks sean necesariamente mejores que uno: esa decisión requiere saber qué hechos contienen y qué necesita la pregunta.
+
+En el experimento real el contador utiliza el tokenizer fijado y los textos versionados. El ejemplo de caracteres no sustituye esas mediciones ni permite predecir cuántos tokens ocuparía otro contexto.
+
 ## Tres presupuestos muestran qué texto entra realmente
 
 Comparamos 96, 160 y 256 tokens de contexto renderizado en los mismos ochenta escenarios. Cada escenario combina una pregunta, una primera etapa y la presencia o ausencia de reranking.

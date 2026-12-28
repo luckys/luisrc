@@ -82,6 +82,22 @@ Usamos el checkpoint del último update fijado. Registramos validation, pero no 
 
 El control scratch iguala full en la seed 7 y lo supera en 19 y 31. El head congelado tampoco mejora siempre al baseline lineal. Mantener estas observaciones es parte del experimento: cambiar el dataset después de verlas para conseguir una victoria de pretraining invalidaría la comparación que habíamos planteado.
 
+### La misma accuracy puede ocultar errores diferentes
+
+El experimento registra las predicciones sobre el mismo test y en el mismo orden declarado. Al compararlas por posición, la seed 7 muestra que scratch y full aciertan ambos 248 filas y fallan ambos seis. En las dos restantes, cada modelo acierta una que el otro falla. Por eso empatan en accuracy sin tener exactamente los mismos aciertos.
+
+<div role="region" aria-label="Comparación por fila de scratch y full" tabindex="0" style="overflow-x:auto;max-width:100%">
+
+| Seed | Aciertan ambos | Solo scratch | Solo full | Fallan ambos |
+| --- | ---: | ---: | ---: | ---: |
+| 7 | 248 | 1 | 1 | 6 |
+| 19 | 247 | 2 | 0 | 7 |
+| 31 | 245 | 3 | 0 | 8 |
+
+</div>
+
+El [script de comparación](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/model-adaptation/compare_predictions.py) reconstruye estos conteos y las accuracies a partir de las listas archivadas. Asume el orden común del protocolo y coteja las etiquetas; la igualdad de etiquetas por sí sola no demuestra la identidad de cada fila ni la procedencia de los modelos. Este análisis es retrospectivo sobre el mismo test, no una evaluación independiente ni evidencia suficiente para generalizar una diferencia pequeña.
+
 No demuestran que pretraining sea inútil. En una tarea de frontera lineal y ocho features, aprender antes a reconstruir nuisances puede aportar poco. Tampoco prueban que el control lineal haya alcanzado su mejor rendimiento posible: cada modo recibe un presupuesto fijo y ninguna búsqueda de hyperparameters propia.
 
 La **mayoría de train** elige la clase 1. En test acierta 46,48%, no 50% exacto. Es esperable que un conjunto finito no esté perfectamente equilibrado; el baseline se calcula con la clase elegida en train, sin elegir retrospectivamente la más frecuente de test.
@@ -94,7 +110,7 @@ Después compararía con un baseline adecuado, mantendría un test reservado y d
 
 ## Garantías y límites
 
-Los hashes prueban ausencia de filas exactamente repetidas y fijan fuentes/configuración. No prueban ausencia de toda dependencia estadística. El presupuesto iguala updates downstream, no tiempo, cómputo total ni exploración óptima por método. La [guía de transfer learning de PyTorch](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) ofrece otro contexto, con un modelo de visión; los resultados de nuestro MLP no se extrapolan a él.
+La auditoría compara hashes de cada fila para detectar duplicados exactos en la representación generada y conserva hashes de fuentes y configuración. Esa comprobación depende de la representación y de la resistencia a colisiones; no descarta otras dependencias estadísticas. El presupuesto iguala updates downstream, no tiempo, cómputo total ni exploración óptima por método. La [guía de transfer learning de PyTorch](https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html) ofrece otro contexto, con un modelo de visión; los resultados de nuestro MLP no se extrapolan a él.
 
 ## Ejercicio: decidir qué significa una mejora
 

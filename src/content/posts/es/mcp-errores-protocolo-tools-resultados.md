@@ -85,6 +85,14 @@ La comprobación de forma es limitada: solo comprueba que `content` sea un array
 
 El helper conserva `content` tanto en `ok` como en `tool_error`. En una integración real ese contenido puede contener datos privados, errores internos o instrucciones no confiables. Antes de mostrarlo al usuario o enviarlo a un modelo, aplica las reglas de acceso, filtrado y tamaño que correspondan; no asumas que todo texto devuelto por una tool es seguro.
 
+## Interpretar el contrato de la factura requiere otra comprobación
+
+El laboratorio incluye [readInvoiceStatus](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mcp-foundations/invoice-result.mjs), específico para el servidor ficticio por stdio. Primero llama a `callToolSafely`. Solo si recibe `ok` examina el contenido: exige un bloque de texto, limita su tamaño, intenta parsear JSON y reconoce las dos formas que devuelve ese servidor.
+
+`{"status":"not_found"}` se convierte en `not_found`. Para devolver `open`, exige además que `invoice_id` coincida con el identificador solicitado. Un error de tool, una excepción, JSON malformado, un campo extra o una factura distinta producen `unavailable`, no una factura abierta. El resultado público no copia el texto de error de la herramienta.
+
+Es un contrato educativo para dos estados, no un parser MCP general ni una implementación de autorización. Usa `JSON.parse`, que no detecta claves duplicadas una vez parseadas; una integración que deba rechazarlas necesitará un parser adecuado. También debe definir límites, esquemas y tratamiento de contenido según su servidor real.
+
 ## Ejecutar las pruebas del cliente
 
 Desde la raíz del [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples), con Node 24.19 o posterior:
@@ -106,7 +114,7 @@ Define la política en función del contrato de cada operación y conserva los i
 
 ## Ejercicio: separa el estado de negocio
 
-Amplía el cliente para interpretar la respuesta de `get_invoice` solo cuando `callToolSafely` devuelve `ok`. Si el contenido JSON indica `not_found`, muestra «factura no disponible»; si indica `open`, muestra «factura abierta». Añade pruebas para ambos casos y para un contenido que no sea JSON válido.
+Ejecuta [las pruebas del intérprete](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/mcp-foundations/tests/invoice-result.test.mjs). Comprueba que `get_invoice` devuelve `not_found` para `F-99`, `open` para `F-01` y `unavailable` para contenido inválido o para una llamada que falla.
 
 El ejercicio termina cuando ningún `tool_error`, `call_failed` o `invalid_result` se presenta como una factura abierta. No envíes el texto de error sin revisar a otro componente solo porque llegó dentro de una respuesta MCP.
 

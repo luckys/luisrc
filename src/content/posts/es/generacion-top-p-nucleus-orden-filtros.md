@@ -72,6 +72,16 @@ Esta es una diferencia respecto a top-k: si los scores no empatan, su conjunto d
 
 En nuestro pipeline aplicamos temperature primero. Si una librería filtrara top-p antes de modificar T, podría retener otro conjunto. Los mismos números en una configuración no bastan para asegurar el mismo procedimiento.
 
+### Un ejemplo donde invertir el orden cambia los candidatos
+
+Partimos de probabilidades `[0,5; 0,3; 0,2]`, usamos **T = 0,5** y **p = 0,6**. Para aplicar temperature a esta distribución podemos usar como logits los logaritmos de esas probabilidades.
+
+Si aplicamos temperature primero, elevamos las probabilidades al cuadrado y renormalizamos: obtenemos aproximadamente `[0,657895; 0,236842; 0,105263]`. El primer candidato ya supera 0,6, así que top-p conserva solo ese token y su probabilidad de selección pasa a 1.
+
+Si aplicamos top-p primero sobre la distribución original, el primer candidato solo suma 0,5 y necesitamos también el segundo: retenemos masa 0,8. Después de aplicar T a esos dos logits y renormalizar, sus probabilidades son aproximadamente `[0,735294; 0,264706]`. El tercero permanece excluido.
+
+El [ejemplo ejecutable](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/text-generation/filter-order.mjs) calcula ambas rutas con los mismos valores. Es una distribución de control, no una nueva frase generada ni una comparación de calidad entre bibliotecas.
+
 ## Combinar K y p exige conservar el estado de cada etapa
 
 El orden declarado es temperature, top-k, renormalización, top-p y otra renormalización. Top-p trabaja sobre la distribución ya restringida por K, no sobre la masa original del modelo.

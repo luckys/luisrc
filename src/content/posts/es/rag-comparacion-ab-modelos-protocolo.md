@@ -15,7 +15,7 @@ series: "Evaluación RAG: datos, métricas y regresiones"
 tags: ["rag", "ab-testing", "benchmark", "evaluation"]
 ---
 
-Cambiar de un modelo de 0,5B parámetros a uno de 1,5B dentro de la misma familia suele presentarse como una mejora evidente. En nuestro laboratorio ejecutamos los dos checkpoints fijados sobre exactamente las mismas veinte preguntas y las mismas fuentes recuperadas por BM25. Ninguno de los dos produjo una sola respuesta que cumpliera el contrato JSON exigido.
+Cambiar de un modelo de 0,5B parámetros a uno de 1,5B dentro de la misma familia suele presentarse como una mejora evidente. En nuestro laboratorio planificamos ambos checkpoints para las mismas veinte preguntas y fuentes recuperadas por BM25: A guardó diecinueve generaciones y B veinte. Ninguna cumplió el contrato JSON exigido.
 
 Si hubiéramos limpiado manualmente las cercas Markdown, reintentado las preguntas incómodas o ajustado el prompt después de mirar las salidas de test, podríamos haber fabricado una tabla con porcentajes presentables. También habríamos destruido lo único que convierte una prueba A/B en evidencia: saber qué pasó bajo unas reglas fijadas antes de mirar los resultados.
 
@@ -31,7 +31,7 @@ En el [plan de comparación](https://github.com/luckys/luisrc-blog-examples/blob
 - **Qué permanece fijo:** el corpus de 16 documentos, las 20 preguntas del [gold de la serie](/posts/evaluar-rag-gold-dataset-splits-etiquetas) divididas en 5 de `dev` y 15 de `test`, el perfil BM25 con `k = 3`, el límite de 1536 tokens de entrada, el archivo `comparison-system.v1.txt`, el decodificado determinista (`do_sample: false`, `num_beams: 1`, `max_new_tokens: 192`) y el validador estricto de contrato JSON.
 - **Qué nunca entra en la entrada:** ni los juicios de relevancia ni los hechos requeridos del gold. Como verificamos en [context relevance](/posts/rag-context-relevance-evidencia-seleccionada), los 20 pares del presupuesto 1536 reciben el texto completo e idéntico de las mismas fuentes seleccionadas.
 
-Esta disciplina no garantiza que los modelos vayan a rendir bien. Garantiza que, cuando algo salga mal, podamos atribuir el fallo a un eslabón concreto en lugar de adivinar.
+Esta disciplina facilita localizar las diferencias y los fallos, pero no elimina todas las causas posibles. Los modelos usan sus propios tokenizers y se ejecutaron en sesiones distintas; el caso interrumpido tampoco tiene resultado que comparar.
 
 ## Emparejar por pregunta revela lo que la media global oculta
 

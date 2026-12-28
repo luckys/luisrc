@@ -58,6 +58,12 @@ AdamW mantiene momentos de datos cero y aplica la contracción `2·(1−0,01·0,
 
 Es un tensor de gradiente presente cuyo valor es cero. No es `grad=None`. Nuestra implementación didáctica requiere gradientes densos para todos los parámetros; no modela el comportamiento de parámetros omitidos por el optimizador. Esa distinción importa cuando se congelan capas o no participan en el forward.
 
+### El schedule también cambia la contracción acumulada
+
+Si los momentos empiezan en cero y todos los gradientes de datos son cero, tras varios steps AdamW aplica `θ_T = θ_0 × ∏(1 − η_tλ)`. Con θ₀=2, λ=0,1 y dos tasas de 0,01, el resultado es `2 × 0,999² = 1,996002`. Con tasas distintas se multiplica el factor correspondiente a cada step. La [prueba complementaria](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/training-dynamics/tests/test_optimizer_state_invariants.py) contrasta esta cuenta con tres tasas.
+
+Para interpretar cada factor como contracción sin cambio de signo necesitamos `0 ≤ η_tλ < 1`. Si había momentos no nulos, aunque el gradiente de datos actual sea cero todavía puede haber un paso adaptativo adicional. Por eso el producto aislado no describe, por sí solo, una trayectoria de entrenamiento arbitraria.
+
 ## Qué regularizamos en este laboratorio
 
 Aplicamos decay 0,01 a todos los parámetros de la MLP, incluidos bias, para que la comparación tenga una regla visible. No es una recomendación de aplicar decay a cualquier tensor de cualquier arquitectura.

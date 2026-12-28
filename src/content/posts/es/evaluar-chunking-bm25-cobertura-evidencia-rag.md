@@ -68,6 +68,14 @@ La **completitud** es más estricta: todos los hechos deben tener al menos una a
 
 La métrica es deliberadamente verificable, pero tiene límites. Mide cobertura de los rangos seleccionados, no comprensión del significado. Puede penalizar una paráfrasis válida que no hayamos etiquetado o exigir palabras que un humano no necesite. Por eso conservamos las citas y revisamos casos, además de promedios.
 
+### Una unión completa puede depender de varios fragmentos
+
+Supongamos que un hecho requiere las unidades `[0, 4)` de la representación `v1`. El primer resultado contiene `[0, 2)` y el segundo `[2, 4)`. Cada uno cubre la mitad; juntos cubren el hecho completo. La métrica de esta serie devuelve cobertura **1** y completitud **true** para la unión, aunque ningún chunk por separado contenga todo el rango.
+
+Eso es útil si la aplicación entrega ambos fragmentos y los interpreta juntos. No demuestra que un único fragmento baste ni que un generador vaya a combinar correctamente información repartida. Si una interfaz muestra solo el primer resultado, o elimina uno de ellos para ajustarse al presupuesto de contexto, esa completitud ya no describe la evidencia que recibe el consumidor.
+
+El [diagnóstico complementario](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/document-ingestion/evidence-granularity.mjs) compara la unión con cada chunk individual. Para el ejemplo devuelve cobertura 0,5 por chunk, cobertura 1 para la unión y ningún chunk completo. Su prueba también comprueba que no se mezclen unidades de versiones diferentes. Es un caso didáctico adicional; no altera las métricas de los 80 rankings archivados.
+
 ## Mantenemos BM25 fijo y reconstruimos cada índice
 
 Usamos el analizador `fold` del laboratorio P106 y **BM25 con k1 = 1,2 y b = 0,75**. Indexamos únicamente el cuerpo del chunk: sin títulos añadidos, query expansion ni reranking. El corte de evaluación es **top 3**.

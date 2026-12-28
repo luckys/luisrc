@@ -37,6 +37,14 @@ Q06 ilustra la diferencia. El grafo FAISS M4 pierde D07 y D06 frente al top diez
 
 El recall de vecinos necesita, además, una política de empates. La captura conserva las distancias de frontera entre las posiciones diez y once y el verificador comprueba tolerancias numéricas. No declaramos error de búsqueda únicamente porque dos motores ordenen de forma distinta distancias indistinguibles bajo su precisión.
 
+### Un empate en la frontera cambia la interpretación del recall por ID
+
+Supongamos que pedimos dos vecinos y las distancias exactas son A=0,1, B=0,2 y C=0,2. Una referencia determinista puede devolver `[A, B]`, mientras otra búsqueda devuelve `[A, C]`. El recall de IDs frente a esa referencia concreta es **1/2**, aunque ambos resultados contienen un vecino a 0,1 y otro empatado a 0,2.
+
+El [diagnóstico de frontera](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/vector-retrieval/tie-boundary.mjs) muestra ambas lecturas: exige recuperar los puntos estrictamente más cercanos y permite intercambiar candidatos empatados para los puestos restantes. Así `[A, C]` satisface los dos puestos geométricos, pero `[B, C]` solo satisface uno porque omite A. Si se admiten distancias *casi* iguales, la tolerancia debe declararse antes: una tolerancia demasiado grande puede ocultar diferencias reales.
+
+Es un control didáctico que requiere conocer las distancias de todo el conjunto y no reemplaza el recall por IDs de las tablas de esta captura. Tampoco convierte a los vecinos en documentos relevantes: resuelve únicamente cómo interpretar empates geométricos.
+
 <img src="/assets/visuals/vector-retrieval/VEC-MEASUREMENT.svg" alt="Dos recorridos de medida: FAISS rodea la llamada nativa; pgvector incluye cliente, comunicación local, servidor y lectura del resultado. El encoder queda fuera de ambos. Recall usa la referencia exacta del mismo motor." width="360" height="520" loading="lazy" style="width:100%;height:auto" />
 
 ## El protocolo fija el experimento antes de mirar sus resultados
