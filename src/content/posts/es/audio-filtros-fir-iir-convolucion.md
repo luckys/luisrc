@@ -86,6 +86,33 @@ Si la voz o el sonido que queremos conservar contiene componentes por encima del
 
 Además del espectro, conviene revisar transitorios, fase, amplitud, latencia y los límites entre fragmentos procesados. Si dividimos una señal en bloques, debemos conservar correctamente el estado del filtro entre ellos; reiniciarlo en cada bloque puede introducir discontinuidades. Para evaluar una aplicación de voz hacen falta audios representativos y métricas o revisiones adecuadas a la tarea, no solo este ejemplo de dos tonos.
 
+## Qué ocurre al filtrar por bloques
+
+Un FIR causal de 65 coeficientes necesita, además de la muestra actual, hasta **64 muestras anteriores**. Si procesamos la señal por bloques y sustituimos esas muestras por ceros al empezar cada bloque, el filtro se comporta como si la señal hubiera comenzado de nuevo en cada frontera.
+
+```text
+Una pasada:    ───────────────── señal completa ─────────────────► salida
+
+Con historial: [bloque 1] ── últimas 64 muestras ──► [bloque 2] ──► misma salida
+Reiniciando:   [bloque 1] ── ceros al comenzar ───► [bloque 2] ──► salida distinta
+```
+
+El ejercicio [block_state.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/audio-filters/block_state.py) construye otro FIR de 65 coeficientes con ventana Hamming y corte de diseño de 1.200 Hz. Procesa una señal matemática de 8.000 muestras en bloques de 257, con un último bloque más corto. Compara los primeros 8.000 valores de una convolución causal completa con los resultados por bloques:
+
+| Comparación con la pasada completa | Diferencia absoluta máxima en esta ejecución |
+| --- | ---: |
+| Conservar las 64 muestras previas | 0,0 |
+| Reiniciar el historial en cada bloque | 0,313 aproximadamente |
+
+La igualdad observada corresponde a este cálculo con NumPy; otras implementaciones o precisiones pueden producir diferencias pequeñas de redondeo. La señal de este ejercicio usa las mismas frecuencias y amplitudes que el ejemplo anterior, pero **no incluye sus fundidos** y no genera audio. La diferencia máxima al reiniciar tampoco mide por sí sola el efecto perceptivo.
+
+```bash
+PYTHONPATH=packages/audio-filters python3 packages/audio-filters/block_state.py
+PYTHONPATH=packages/audio-filters python3 -m unittest discover -s packages/audio-filters -p 'test_block_state.py' -v
+```
+
+Las pruebas incluyen bloques más cortos que el filtro, tamaños irregulares y un FIR de un solo coeficiente. Se comparan únicamente las muestras correspondientes a la entrada: la cola adicional de la convolución completa no se emite. Las 64 muestras de historial necesarias no son lo mismo que las **32 muestras de retardo de grupo** del filtro simétrico. En una aplicación real también hay que decidir cómo iniciar, finalizar o reiniciar el flujo y mantener un estado independiente por canal. La API [`lfilter` de SciPy](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html) permite proporcionar condiciones iniciales y recuperar el estado final; ese estado interno no es necesariamente una copia directa de las muestras anteriores.
+
 ## Reproducir el laboratorio
 
 El [código completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audio-filters) crea los tonos y aplica el filtro:

@@ -29,7 +29,7 @@ Solicitud F-01 ───┤                                             ├─�
                   └─ retry_once ─► un reintento de JSON inválido ┘
 ```
 
-El reintento se aplica a ese error de decodificación o de tipo, no a cualquier error posible. Una respuesta que es un objeto JSON pero incumple el resto del protocolo no activa este mecanismo. La llamada repetida usa el mismo historial; no incluye una explicación nueva para corregir al modelo.
+El reintento se aplica a ese error de decodificación o de tipo, no a cualquier error posible. Una respuesta que es un objeto JSON pero incumple el resto del protocolo no activa este mecanismo. La llamada repetida usa el mismo historial; no incluye una explicación nueva para corregir al modelo. En la versión actual, un error del adaptador se registra y se propaga sin reintento, incluso si es un `ValueError`.
 
 ## Modelo, datos y límites del experimento
 
@@ -52,7 +52,7 @@ El agente usa un protocolo didáctico de JSON libre, no una API nativa de herram
 
 Los tokens se contaron a partir de los identificadores del tokenizer de este modelo. El recorrido con reintento consumió el doble de tokens registrados y tardó 18,245 segundos más en esta ejecución. Ambos terminaron sin propuesta completada. Eso no demuestra que el reintento nunca ayude; muestra que aquí no resolvió el problema.
 
-La [captura agregada](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/llmops-foundations/local-agent-experiment.v1.json) conserva duraciones, cantidades, configuración y estados. No conserva el texto del modelo, por lo que no permite inspeccionar la causa exacta de la respuesta inválida. Sabemos que se activó la rama de reintento del adaptador, pero no debemos atribuirle una forma concreta a partir de esta captura.
+La [captura agregada](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/llmops-foundations/local-agent-experiment.v1.json) conserva duraciones, cantidades, configuración y estados. No conserva el texto del modelo, por lo que no permite inspeccionar la causa exacta de la respuesta inválida. Sabemos que se activó la rama de reintento de la versión capturada. Esa versión también capturaba `ValueError` del propio generador; la captura no permite distinguir inequívocamente ese caso de un JSON inválido devuelto por el modelo.
 
 ## Convertir tokens en una hipótesis de coste
 
@@ -67,38 +67,20 @@ Son conversiones hipotéticas, no el coste de ejecutar este modelo en CPU ni el 
 
 ## Instrumentar sin guardar el contenido
 
-La pieza central mide cada llamada al adaptador y guarda solo duración y cantidades. El texto generado se devuelve al parser, pero no se añade al registro de mediciones:
+La implementación actual mide cada intento, incluidos los que terminan con una excepción del adaptador, sin registrar su mensaje. Un resultado `returned` indica que el adaptador devolvió datos y contadores: **no garantiza** que el JSON o el protocolo del agente sean válidos. Un `adapter_error` indica que falló la llamada o la lectura de su resultado; no identifica la causa ni contiene el texto de la excepción.
 
-```python
-from time import perf_counter_ns
-from model_adapter import JsonModel
-
-
-class MeasuredModel:
-    def __init__(self, generate, retry):
-        self.generate = generate
-        self.retry = retry
-        self.calls = []
-
-    def next(self, history):
-        def measured(history):
-            start = perf_counter_ns()
-            record = self.generate(history)
-            duration = perf_counter_ns() - start
-            self.calls.append({'duration_ns': duration, 'input_tokens': record['inputTokens'],
-                               'output_tokens': len(record['generatedIds'])})
-            return record['raw']
-
-        model = JsonModel(measured)
-        try:
-            return model.next(history)
-        except ValueError:
-            if not self.retry:
-                raise
-            return model.next(history)
+```text
+Inicio del intento
+  ├─ falla el adaptador ─► duración + adapter_error + tokens desconocidos ─► termina
+  └─ devuelve respuesta ─► duración + returned + tokens conocidos
+                            └─ JSON inválido ─► reintentar una vez, si está activado
 ```
 
-Si el adaptador falla antes de devolver un registro, este código no guarda una duración individual para esa llamada; el tiempo total sí incluye la espera hasta que el agente termina. Para producción habría que registrar los intentos fallidos con estados controlados, sin volcar mensajes de excepción o contenido sensible, y medir por separado la ejecución de herramientas. La instrumentación local tampoco propaga contexto distribuido ni implementa OpenTelemetry.
+La llamada al generador se realiza **fuera** del bloque que captura el error de análisis JSON. Así, un `ValueError` del generador ya no activa accidentalmente la política de reintento del parser. En un fallo no asumimos que se consumieron cero tokens: se guarda `null` para los contadores desconocidos. Las sumas del resultado incluyen solo las llamadas con datos disponibles y `token_totals_complete` señala si son completas. Un total parcial de cero significa que no conocemos tokens, no que la llamada fallida fuese gratis.
+
+Por ejemplo, si el primer intento devuelve 10 tokens de entrada y dos de salida, pero el reintento termina por timeout antes de devolver contadores, el resultado conserva `10` y `2` como cantidades **conocidas**, y marca `token_totals_complete: false`. Las pruebas ejercitan ese caso y un `ValueError` del generador con un marcador ficticio que no debe aparecer en el resultado. No hay llamada real al modelo en estas pruebas.
+
+La captura histórica de arriba se obtuvo con una versión anterior de la instrumentación y no se ha vuelto a ejecutar ni modificado. El formato nuevo no convierte el laboratorio en telemetría de producción: sigue sin identificar tipos de error, medir herramientas ni propagar contexto distribuido. [OpenTelemetry distingue](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) el estado de cada operación del resultado de una operación más amplia que se recupera mediante reintentos; conviene decidir ambas granularidades y revisar qué información sensible incluyen las excepciones. El laboratorio no implementa OpenTelemetry.
 
 ## Reproducir y ampliar la comparación
 

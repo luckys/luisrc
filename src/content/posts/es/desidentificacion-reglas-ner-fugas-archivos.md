@@ -77,6 +77,26 @@ Las dos últimas filas miden cosas diferentes. La cobertura exige que **un inter
 
 No sumes esas dos cifras como si fueran fallos independientes. La búsqueda de cadenas completas es una comprobación útil para estos marcadores conocidos, no una prueba de ausencia de datos sensibles. Una evaluación real necesita definir qué se considera exposición parcial y revisar identificadores indirectos, metadatos y copias.
 
+## Medir fragmentos visibles sin buscar la cadena completa
+
+La cadena `Luis Inventado` ya no aparece completa si se oculta `Inventado`, pero `Luis` permanece. Para hacer visible esa diferencia, [partial-exposure.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/partial-exposure.mjs) compara cada rango de referencia con la unión de las máscaras previstas. Cuenta cuántos puntos de código que son letras o números quedan fuera de las máscaras y clasifica cada referencia como exposición `none`, `partial` o `all` según ese recuento.
+
+Con las mismas predicciones del experimento, el resultado es:
+
+| Referencia ficticia | Letras y números visibles / anotados | Clasificación del ejercicio |
+| --- | ---: | --- |
+| `Ana Ficticia` | 0 / 11 | `none` |
+| `ana@example.invalid` | 0 / 17 | `none` |
+| `Luis Inventado` | 4 / 13 | `partial` |
+| `luis [arroba] example.invalid` | 24 / 24 | `all` |
+
+```bash
+node --test packages/clinical-records/tests/partial-exposure.test.mjs
+node packages/clinical-records/partial-exposure.mjs
+```
+
+Aquí `none` significa únicamente que no quedan **letras ni números anotados** fuera de las máscaras; no significa que el archivo sea anónimo. Se excluyen espacios, signos y marcas combinantes Unicode: algunos pueden aportar información y un punto de código no siempre equivale a un carácter visual. La medida solo examina los rangos de referencia, de modo que no detecta identificadores que la anotación haya omitido; tampoco mide cuánto texto no sensible se ocultó ni el riesgo de reidentificación. Rangos de referencia solapados podrían contar el mismo punto más de una vez. Una evaluación aplicada debe definir su unidad, incluir otras superficies y estudiar el impacto de los fragmentos restantes. La [investigación sobre comparación de métodos de desidentificación](https://pmc.ncbi.nlm.nih.gov/articles/PMC3540471/) explica por qué una coincidencia parcial de un identificador no garantiza su ocultación completa.
+
 ## Ejecutar y comprobar los archivos
 
 El [código del laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/clinical-records) reentrena el modelo con `seed=7`, 800 épocas y tasa `0,05`, crea un directorio temporal, escribe dos archivos con las salidas y los vuelve a leer para buscar las marcas completas. Al terminar elimina ese directorio. Solo contiene datos inventados.

@@ -84,6 +84,26 @@ El CER bajo es coherente con que casi todo el texto sea correcto. La exactitud p
 
 Esta medición mezcla el resultado de OCR con un extractor de etiquetas concreto. No podemos atribuir todo el fallo al motor ni concluir que otro extractor encontraría el campo de forma segura. La captura permite investigar ambas etapas por separado.
 
+## La misma puntuación puede esconder causas diferentes
+
+En la captura, el extractor no reconoce la etiqueta `1D:` y deja `id` ausente. Imagina ahora una variante creada **a mano**: cambiamos esa etiqueta a `ID:` y añadimos otra línea `ID: B-999`. El extractor encuentra dos valores para la misma etiqueta y marca `id` como ambiguo, sin elegir ninguno.
+
+| Texto evaluado | Estado de `id` | Campos exactos |
+| --- | --- | ---: |
+| Captura OCR original | `missing`: no se encontró la etiqueta esperada | 3/4 |
+| Texto modificado con dos etiquetas | `ambiguous`: se encontraron dos valores | 3/4 |
+
+El segundo texto **no es una nueva salida de OCR**: es un control construido a partir de la captura. La puntuación global es igual porque, en ambos casos, el evaluador original no recibe un valor único para `id`. Sin embargo, para investigar el primer caso hay que revisar el reconocimiento de la etiqueta; para el segundo hay que determinar por qué aparecen dos candidatos y cuál, si alguno, corresponde a la tarea.
+
+El ejercicio [diagnose.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/document-ingestion/field-report/diagnose.mjs) combina los estados del extractor con `fieldAccuracy` y conserva `correct`, `incorrect`, `missing` y `ambiguous`. La exactitud sigue contando sobre los cuatro campos esperados y no trata una ambigüedad como acierto. En este contrato de ejemplo cada etiqueta debe tener un único valor; un documento con listas o campos opcionales necesita otras reglas. La [documentación de evaluación de Document AI](https://docs.cloud.google.com/document-ai/docs/evaluate) también señala que la presencia opcional y los valores múltiples afectan a la interpretación de las métricas por entidad.
+
+```bash
+node packages/document-ingestion/field-report/diagnose.mjs
+node --test packages/document-ingestion/field-report/tests/diagnose.test.mjs
+```
+
+Las pruebas comparan la captura con el control alterado y rechazan estados contradictorios, como presentar el mismo campo simultáneamente como único y ambiguo. El diagnóstico no verifica la imagen ni determina si un valor es correcto en el mundo real; tampoco ejecuta OCR. Para una revisión real convendría mostrar la página y el contexto de cada candidato, además de conservar el texto reconocido y su procedencia.
+
 ## Reproducir sin sobrescribir la observación
 
 El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/document-ingestion/field-report) incluye el script, la referencia, el PDF de imagen, la imagen utilizada y el informe de la primera captura. Desde la raíz del repositorio de ejemplos, con dependencias instaladas mediante pnpm y Poppler disponible:

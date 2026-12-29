@@ -76,6 +76,42 @@ if __name__ == '__main__':
 
 Las coordenadas están fijadas para **esta única imagen** de 1224 × 1584 píxeles a 144 DPI. No detectan nombres ni se adaptan a otras páginas, giros o resoluciones. Aplicarlas a un documento diferente podría tapar el lugar equivocado o dejar texto visible.
 
+## De coordenadas PDF a píxeles: un caso controlado
+
+En el PDF de este laboratorio la página mide 612 × 792 unidades, parte de `(0, 0)`, no está girada y la región visible coincide con la página completa. Para este caso, el rectángulo visual se dibuja en `(x=37, y=690)` con ancho `413` y alto `32`. La imagen resultante usa el origen arriba a la izquierda; el eje vertical aumenta hacia abajo.
+
+```text
+PDF, origen abajo a la izquierda     Imagen, origen arriba a la izquierda
+           y ▲                      (0,0) ─────────────► x
+             │                          │ [rectángulo]
+   rectángulo│                          ▼ y
+       (0,0) └──────► x
+```
+
+Con unidades PDF predeterminadas de `1/72` de pulgada, la escala es `dpi / 72`. Para una caja `(x, y, ancho, alto)` en una página de altura `H`, las coordenadas continuas de imagen son:
+
+```text
+izquierda = x × escala                derecha = (x + ancho) × escala
+arriba    = (H - y - alto) × escala   abajo   = (H - y) × escala
+```
+
+El ejercicio [pdf_coordinates.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/pdf_coordinates.py) redondea los extremos exteriores hacia fuera y devuelve una caja semiabierta `[izquierda, derecha) × [arriba, abajo)`:
+
+| Resolución | Caja en píxeles del rectángulo PDF |
+| --- | --- |
+| 72 DPI | `(37, 70, 450, 102)` |
+| 144 DPI | `(74, 140, 900, 204)` |
+| 288 DPI | `(148, 280, 1800, 408)` |
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/pdf_coordinates.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_pdf_coordinates.py' -v
+```
+
+Esta tabla transforma el **rectángulo visual del PDF**, no calcula la máscara del experimento OCR. La máscara de Pillow mostrada antes es otra caja fija y sus extremos son inclusivos, mientras que aquí usamos intervalos semiabiertos. Por ejemplo, el extremo derecho `900` de esta tabla excluye el píxel 900; en `ImageDraw.rectangle`, el extremo dado se incluye. La [documentación de Pillow](https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html) detalla sus coordenadas.
+
+La fórmula no sirve sin ajustes para páginas rotadas, recortadas, con origen desplazado, `UserUnit` distinto o transformaciones adicionales. La [referencia PDF](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf) distingue el espacio de usuario del espacio de dispositivo y permite que la región visible dependa del `CropBox`. El ejercicio no detecta esas condiciones, no abre PDFs ni verifica que la caja cubra información sensible; no debe utilizarse para ocultar documentos reales.
+
 ## Qué observamos en esta ejecución
 
 El experimento usa `pdf-lib`, `pdftoppm` y `pdftotext`, Pillow y Tesseract.js con un modelo español local. Crea los archivos en un directorio temporal y los elimina al finalizar. La [captura de resultados](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/fixtures/ocr-redaction-run.v1.json) contiene solo valores booleanos.
@@ -108,4 +144,4 @@ La prueba comprueba los seis resultados de la tabla. El OCR depende del motor, e
 
 Una solución real necesita identificar todas las áreas y objetos sensibles, aplicar una transformación adecuada al tipo de archivo y verificar el resultado con más de una técnica. También debe revisar el acceso a originales, temporales, registros y copias, así como los efectos de la transformación sobre el contenido clínico útil.
 
-Como ejercicio, cambia la resolución de rasterización en una copia del laboratorio sin cambiar el rectángulo. Predice por qué las coordenadas dejan de corresponder a la misma zona y observa que la comprobación del tamaño de imagen detiene el ejemplo. Después diseña cómo registrarías la transformación geométrica para una página girada.
+Como ejercicio, cambia la resolución de rasterización en una copia del laboratorio sin cambiar el rectángulo. Predice por qué las coordenadas dejan de corresponder a la misma zona y observa que la comprobación del tamaño de imagen detiene el ejemplo. Compara después la posición predicha por la tabla con la imagen generada y diseña cómo registrarías la transformación geométrica para una página girada.

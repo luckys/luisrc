@@ -87,6 +87,28 @@ El control negativo informó que `Observation.status` tenía `preliminary` cuand
 
 Los tres informes [OperationOutcome](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/clinical-records/fixtures/fhir-validation) se conservaron junto a los fixtures. Contienen rutas locales de aquella ejecución. Las pruebas Python comprueban que la observación es la del bundle, que el control cambia solo el estado y que los informes guardados contienen esos resultados; **no vuelven a ejecutar el validador**.
 
+## Leer una incidencia, no solo contar errores
+
+En FHIR R4, cada entrada `issue` de un [OperationOutcome](https://hl7.org/fhir/R4/operationoutcome.html) incluye gravedad y código; también puede incluir detalles y expresiones que señalan elementos relacionados. La gravedad permite priorizar la lectura, pero el significado concreto requiere revisar el mensaje y el contexto de la ejecución.
+
+En nuestros informes hay dos casos que ilustran esa diferencia:
+
+| Informe | Gravedad y ubicación | Qué indica el mensaje guardado |
+| --- | --- | --- |
+| Observación `preliminary` contra el perfil | `error`, `Observation.status` | El valor no coincide con `final`, fijado por el perfil ficticio. |
+| Bundle base con terminología desactivada | `information`, `DocumentReference.content[0].attachment.contentType` | El validador indica que no pudo validar `text/plain` sin servidor de terminología. |
+
+En el segundo caso, `information` no es evidencia de que se haya validado el código. Es el contenido del mensaje y la configuración `-tx n/a` lo que permite identificar la comprobación omitida. No todas las incidencias informativas significan lo mismo; conviene conservar el informe y la configuración en lugar de decidir solo por la gravedad.
+
+El script [outcome_delta.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/outcome_delta.py) compara los dos informes del perfil agrupando incidencias por gravedad, código y expresiones. El resultado guardado añade un `error` de tipo `value` para `Observation.status` y no elimina incidencias de esos grupos. El recuento conserva duplicados; la comparación **no incluye el texto de los detalles**, por lo que dos mensajes distintos con la misma clave quedarían agrupados.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/outcome_delta.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_outcome_delta.py' -v
+```
+
+Este análisis vuelve a leer capturas existentes: no ejecuta el validador ni demuestra qué ocurriría con otro perfil o paquete. Tampoco es un lector completo de OperationOutcome ni establece por sí solo si un recurso debe aceptarse. Para revisar una incidencia hay que consultar el informe original, sus detalles y las reglas aplicables; los detalles o diagnósticos de sistemas reales pueden contener información sensible.
+
 Un resultado sin errores no equivale a ausencia de advertencias ni verifica que el contenido sea clínicamente cierto. La observación validada por separado incluye referencias relativas; esta ejecución no demuestra que se resuelvan en un servidor real ni que todos los recursos correspondan al mismo episodio.
 
 ## Terminologías, unidades y procedencia

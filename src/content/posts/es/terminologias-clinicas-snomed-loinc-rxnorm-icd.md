@@ -97,10 +97,35 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Las pruebas cubren la ambigüedad, una coincidencia dentro del catálogo ficticio, entradas desconocidas y tipos inesperados. No evalúan la calidad de ningún mapping clínico ni la cobertura de una terminología real.
 
+## La misma consulta puede cambiar al actualizar el catálogo
+
+Para realizar el ejercicio con un tercer candidato, [versioned_candidates.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/versioned_candidates.py) define dos versiones inventadas. En `demo-1`, `glucosa` en `plasma` solo coincide con `DEMO-P-A`; en `demo-2` se añade `DEMO-P-B`, con un método ficticio distinto. Consultar la segunda versión sin especificar método devuelve los dos candidatos y el estado `ambiguous`.
+
+| Consulta | Resultado del catálogo didáctico |
+| --- | --- |
+| `demo-1`, glucosa, plasma, método desconocido | Un candidato: `DEMO-P-A`. |
+| `demo-2`, glucosa, plasma, método desconocido | Dos candidatos: `DEMO-P-A` y `DEMO-P-B`. |
+| `demo-2`, glucosa, plasma, `metodo-a` | Un candidato: `DEMO-P-A`. |
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/versioned_candidates.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_versioned_candidates.py' -v
+```
+
+La función devuelve la versión consultada junto con los candidatos, rechaza una versión desconocida y no inventa el método si falta. Que en `demo-1` solo hubiese un candidato demuestra únicamente que el catálogo de juguete contenía una coincidencia, no que la información de la nota fuese suficiente. En una aplicación real el catálogo podría estar incompleto, tener términos inactivos o requerir otros atributos y reglas. Las etiquetas `metodo-a` y `metodo-b` no representan métodos clínicos ni códigos reales.
+
+```text
+Misma mención + misma muestra
+  ├─ demo-1 ──► un candidato dentro del catálogo
+  └─ demo-2 ──► dos candidatos ──► conservar ambigüedad
+```
+
+En LOINC, el nombre completamente especificado organiza sus atributos principales en componente, propiedad, tiempo, sistema, escala y, cuando corresponde, método. El [manual de LOINC](https://loinc.org/kb/users-guide/major-parts-of-a-loinc-term) explica esos ejes. Este ejercicio usa solo dos atributos inventados y no intenta reproducir el modelo de LOINC. Al actualizar una terminología real, registra la versión anterior y la nueva, revisa los cambios relevantes y vuelve a evaluar enlaces afectados en lugar de suponer que la respuesta anterior sigue siendo apropiada.
+
 ## Versiones, licencias y revisión
 
 Antes de integrar una terminología, comprueba la edición, el país o territorio, la licencia, las fuentes incluidas y los usos permitidos. [LOINC publica su licencia](https://loinc.org/kb/license); [SNOMED International](https://www.snomed.org/get-snomed) describe opciones de licencia según el territorio. Las condiciones de otros recursos y de sus fuentes pueden diferir, por lo que deben revisarse en la distribución concreta que se vaya a utilizar.
 
 Un servicio de terminología real debería permitir consultar conceptos activos, versiones y relaciones pertinentes. Aun así, validar que un código existe no demuestra que sea el apropiado para la mención o para una regla de codificación. Para evaluar el enlace, prepara casos revisados por especialistas, incluye menciones ambiguas y mide tanto aciertos como abstenciones y errores.
 
-Como ejercicio, añade un tercer candidato inventado para `glucosa` en plasma que difiera en un atributo ficticio de método. Comprueba que disponer solo de la muestra vuelve a producir ambigüedad y piensa qué evidencia adicional pedirías antes de elegir. Conserva siempre la mención original para que una persona pueda revisar la decisión.
+Como ejercicio, añade una tercera versión ficticia en la que uno de los candidatos deja de estar disponible. Decide cómo conservarías el enlace anterior y cómo señalarías que necesita revisión, sin reemplazarlo automáticamente por el otro candidato. Conserva siempre la mención original y la versión utilizada.

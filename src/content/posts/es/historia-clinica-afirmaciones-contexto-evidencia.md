@@ -102,6 +102,28 @@ La ejecución muestra cinco anotaciones y `invalid_evidence_ids: []`. Las prueba
 
 Las posiciones usan índices de cadenas de Python y el intervalo `[start, end)`: incluyen `start` y excluyen `end`. No son offsets en bytes ni necesariamente índices UTF-16 usados por otros entornos. Si el texto cambia, incluso por normalización Unicode, las posiciones pueden dejar de apuntar al mismo lugar; conviene versionar el documento y definir una convención compartida.
 
+## Una evidencia correcta puede tener una etiqueta incorrecta
+
+Supongamos que dos conjuntos de anotaciones apuntan exactamente a «La madre tuvo diabetes», pero uno asigna `experiencer: mother` y el otro `experiencer: patient`. Ambos pasan la comprobación literal: los caracteres seleccionados coinciden con la nota. Sin embargo, atribuyen la condición a personas distintas. La coincidencia del texto comprueba el anclaje, no la interpretación.
+
+```text
+Nota ──► «La madre tuvo diabetes»
+              ├─ mismo intervalo ──► evidencia literal válida
+              ├─ experiencer: mother
+              └─ experiencer: patient ──► desacuerdo que revisar
+```
+
+El ejercicio [compare_annotations.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/compare_annotations.py) compara dos listas por identificadores ya alineados y exige que cada evidencia coincida con el texto. Primero separa los identificadores presentes solo en una lista y los intervalos distintos; después compara los atributos de los intervalos idénticos. Así evita contar un desacuerdo de límites como si fuese simplemente un desacuerdo de polaridad o sujeto.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/compare_annotations.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_compare_annotations.py' -v
+```
+
+El ejemplo copia las cinco etiquetas originales y cambia deliberadamente el sujeto de `a4` a `patient`: devuelve cinco intervalos alineados y señala una diferencia en `experiencer`. **No son anotaciones de dos personas** ni una medición de acuerdo humano; el programa tampoco decide cuál es correcta. Las pruebas cubren además intervalos distintos, identificadores ausentes, duplicados y evidencia inválida. El comparador presupone que los identificadores ya indican la misma mención y que los campos existen: no resuelve automáticamente solapamientos ni encuentra menciones omitidas por ambas listas.
+
+En un proyecto de anotación, dos personas pueden etiquetar de forma independiente una muestra con instrucciones acordadas, comparar primero las menciones y después sus atributos, y revisar los desacuerdos con el equipo responsable. Conviene conservar las decisiones anteriores a la revisión: calcular el acuerdo solo después del consenso ocultaría las diferencias iniciales. También hay que declarar qué se cuenta como coincidencia —intervalo exacto o solapamiento, por ejemplo— y sobre qué denominador se calcula cada medida. El estudio de [anotación de negación en español clínico](https://aclanthology.org/W17-1808/) distingue el acuerdo sobre marcadores del acuerdo sobre acontecimientos negados; no son necesariamente la misma tarea.
+
 ## Qué hacer cuando el texto no basta
 
 Una extracción responsable puede registrar un valor como desconocido o marcar una afirmación para revisión. En la última frase no hay nombre ni dosis del medicamento; rellenarlos a partir de lo que «suele» aparecer produciría información inventada. Del mismo modo, el contexto puede contener contradicciones, abreviaturas, errores o referencias a distintos momentos.

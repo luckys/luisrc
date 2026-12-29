@@ -96,6 +96,29 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Esta función reconoce solo dos cadenas exactas de ejemplo y una operación de lectura. No implementa la gramática completa de scopes SMART, búsquedas, comodines ni las políticas del usuario o la organización. Los valores de `Context` se suministran directamente: no hay firma, introspección, comprobación de emisor ni un servidor de autorización. Por eso **no debe usarse como middleware de seguridad**.
 
+## El paciente del recurso no lo decide el cliente
+
+Supongamos que el contexto concedido corresponde a `p1`. El cliente solicita `Observation/o2`, que en el almacén ficticio pertenece a `p2`. Si el servidor comparase el contexto con un parámetro `patient=p1` aportado por el cliente, podría comprobar el dato equivocado: el parámetro no cambia el sujeto del recurso solicitado.
+
+```text
+Contexto supuesto verificado: p1
+Solicitud: Observation/o2
+                 │
+                 ▼
+     almacén ficticio: o2 pertenece a p2
+                 │
+                 ▼
+       comparar p1 con p2 ──► denegar
+```
+
+El ejercicio [smart_read_demo.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/smart_read_demo.py) obtiene el paciente desde el registro local y lo pasa a `can_read_observation`. Con el mismo contexto, `o1` pertenece a `p1` y puede devolverse; `o2` pertenece a `p2` y se deniega. Un identificador inexistente produce el mismo objeto de respuesta `denied` en esta simulación. También se rechazan un scope solo de búsqueda y un contexto caducado.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_smart_read_demo.py' -v
+```
+
+Las pruebas usan un diccionario en memoria y un contexto suministrado manualmente. El resultado idéntico no demuestra que un sistema real oculte la existencia de recursos: tiempos, registros y otros canales también pueden revelar información. El ejemplo no implementa HTTP, FHIR, validación de tokens, control transaccional ni la política completa de un EHR. En una integración real, la pertenencia del recurso debe resolverse mediante datos fiables y la autorización debe aplicarse al recurso y operación reales, junto con las demás restricciones del servidor.
+
 ## Qué debe comprobar una integración real
 
 El servidor de recursos debe validar el token de la forma apropiada para su arquitectura y aplicar los permisos y restricciones del recurso solicitado. El cliente debe utilizar endpoints de confianza, proteger códigos y tokens, comprobar el resultado del flujo y respetar el contexto concedido. La autorización puede depender además del usuario, la organización, el paciente, el tipo de operación y políticas específicas del EHR.

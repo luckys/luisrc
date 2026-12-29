@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
+<title id="title">Mismos histogramas por canal, colores distintos</title>
+<desc id="desc">La imagen A contiene dos píxeles rojos y dos verdes. La imagen B contiene dos amarillos y dos negros. Ambas tienen dos ceros y dos valores 255 en rojo y verde, y cuatro ceros en azul.</desc>
+<rect width="920" height="430" rx="20" fill="#f7f9fc"/>
+<g font-family="system-ui, sans-serif" fill="#172033">
+<text x="38" y="46" font-size="25" font-weight="700">Las distribuciones por canal no cuentan la imagen completa</text>
+<text x="38" y="87" font-size="19" font-weight="700">A: rojo y verde</text>
+<text x="310" y="87" font-size="19" font-weight="700">B: amarillo y negro</text>
+<text x="590" y="87" font-size="19" font-weight="700">Ambas imágenes</text>
+<g stroke="#24304a" stroke-width="2">
+<rect x="38" y="105" width="84" height="84" fill="#ff0000"/><rect x="122" y="105" width="84" height="84" fill="#00ff00"/>
+<rect x="38" y="189" width="84" height="84" fill="#ff0000"/><rect x="122" y="189" width="84" height="84" fill="#00ff00"/>
+<rect x="310" y="105" width="84" height="84" fill="#ffff00"/><rect x="394" y="105" width="84" height="84" fill="#000000"/>
+<rect x="310" y="189" width="84" height="84" fill="#ffff00"/><rect x="394" y="189" width="84" height="84" fill="#000000"/>
+</g>
+<g font-size="18"><text x="590" y="128">Canal</text><text x="720" y="128">Valor 0</text><text x="816" y="128">255</text>
+<text x="590" y="167">Rojo</text><text x="745" y="167">2</text><text x="835" y="167">2</text>
+<text x="590" y="205">Verde</text><text x="745" y="205">2</text><text x="835" y="205">2</text>
+<text x="590" y="243">Azul</text><text x="745" y="243">4</text><text x="835" y="243">0</text></g>
+<text x="38" y="322" font-size="18">Cada histograma por separado pierde qué valores R, G y B comparten píxel.</text>
+<text x="38" y="355" font-size="18">Las combinaciones RGB y la imagen resultante son diferentes.</text>
+</g></svg>

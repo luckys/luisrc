@@ -92,6 +92,26 @@ Para grabaciones largas es habitual dividir el audio en fragmentos o **chunks**.
 
 Las marcas temporales generadas son estimaciones. En esta ejecución el audio dura aproximadamente `1,79 s`, pero algunas salidas contienen límites de `2`, `2,8` o `3 s`, superiores a la duración real. Eso puede estar relacionado con el tratamiento del padding o la decodificación; no hemos aislado su causa. Antes de utilizar esos tiempos para cortar, subtitular o alinear palabras, hay que validarlos contra la duración y comprobar su precisión con referencias apropiadas.
 
+## Comprobar límites sin fingir que hemos alineado el texto
+
+Los dos WAV sintéticos archivados contienen `28.583` muestras a `16.000 Hz`: su duración, calculada a partir del archivo, es `1,7864375 s`. La captura contiene un segmento por combinación de modelo y condición:
+
+| Modelo | Condición | Intervalo devuelto | ¿El final supera el WAV? |
+| --- | --- | --- | --- |
+| Tiny | Limpio | `0–3 s` | Sí |
+| Tiny | Ruido | `0–2 s` | Sí |
+| Base | Limpio | `0–2 s` | Sí |
+| Base | Ruido | `0–2,8 s` | Sí |
+
+El ejercicio [timestamp_audit.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/audio-asr/timestamp_audit.py) lee la duración de cada WAV y clasifica cada intervalo según una regla concreta: `0 ≤ inicio < fin ≤ duración`. Los tiempos ausentes, no finitos o invertidos se marcan como inválidos; los que sobrepasan el audio, como fuera de límites. En estas cuatro salidas, el resultado es `out_of_bounds`.
+
+```bash
+PYTHONPATH=packages/audio-asr python3 packages/audio-asr/timestamp_audit.py
+PYTHONPATH=packages/audio-asr python3 -m unittest discover -s packages/audio-asr -p 'test_timestamp_audit.py' -v
+```
+
+El programa no modifica la captura, no recorta el intervalo y no vuelve a ejecutar Whisper. Una aplicación podría elegir limitar un final para evitar acceder fuera del archivo, pero ese recorte **no demuestra** dónde se pronunciaron las palabras ni corrige una transcripción equivocada. Del mismo modo, un intervalo dentro de los límites puede seguir estando mal alineado. El control tampoco evalúa solapamientos, orden entre segmentos o referencias a nivel de palabra. La [documentación de Transformers.js](https://huggingface.co/docs/transformers.js/v3.8.1/en/api/pipelines) describe los timestamps como inicio y fin del fragmento; su precisión requiere una evaluación adicional.
+
 ## Reproducir y evaluar mejor
 
 El [código de ejemplo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audio-asr) guarda los audios sintéticos, sus hashes, las salidas completas y las métricas. Después de preparar las dependencias con `pnpm` según su README:

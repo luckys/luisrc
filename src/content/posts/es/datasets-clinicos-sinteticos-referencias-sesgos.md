@@ -112,10 +112,37 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Las pruebas cotejan la salida con la referencia guardada y comprueban que se rechazan algunos cambios incompatibles y valores no finitos. La función presupone las claves del ejemplo: un recurso mal formado puede producir otros errores. Para trabajar con datos FHIR diversos hacen falta un parser y un validador adecuados, políticas de manejo de errores y pruebas para los perfiles aplicables. La [especificación de Observation de FHIR R4](https://hl7.org/fhir/R4/observation.html) describe sus campos y reglas.
 
+## Una regla que acierta la plantilla y falla ante variaciones
+
+Para concretar el problema, el archivo [template-evaluation.json](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/fixtures/template-evaluation.json) reúne cinco casos escritos a mano. La tarea del ejemplo consiste en devolver la temperatura registrada y no anulada, o `null` si no hay una medición vigente en esa frase. El extractor de [template_evaluation.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/template_evaluation.py) reconoce únicamente el comienzo «Se registró una temperatura de … °C»; no interpreta el resto de la frase.
+
+| Casos ficticios | Resultado observado |
+| --- | --- |
+| Dos frases con la redacción familiar | Dos valores correctos. |
+| Dos frases que empiezan por «Temperatura medida» | Dos omisiones: la regla no reconoce la paráfrasis. |
+| Una frase familiar que aclara que el registro se anuló | Un valor devuelto indebidamente: la regla ignora la anulación. |
+
+La referencia se guarda aparte de la salida del generador, pero sus cinco etiquetas y la regla se prepararon para este ejercicio; **no** son una evaluación ciega ni una referencia clínica independiente. Los casos son conocidos y fueron elegidos para mostrar estos errores. No son un conjunto de prueba representativo y no permiten estimar rendimiento asistencial.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/template_evaluation.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_template_evaluation.py' -v
+```
+
+Con la convención del ejercicio —una respuesta correcta por caso y comparación literal del valor— hay dos verdaderos positivos, un falso positivo y dos falsos negativos: precisión `2/3` y cobertura o *recall* `2/4`. Devolver un valor distinto del esperado contaría tanto como falso positivo como falso negativo; si una métrica no tiene denominador, el programa devuelve `null`, no cero. Estas cifras solo describen los cinco ejemplos seleccionados. Una evaluación real necesitaría una definición de tarea y referencia revisadas, muestras suficientes y separaciones acordes con el uso previsto.
+
+```text
+Misma plantilla ──► 2/2 aciertos
+Paráfrasis      ──► 0/2 aciertos
+Registro anulado ─► 1/1 extracción indebida
+```
+
+Evitar que una misma persona aparezca en entrenamiento y prueba puede ser importante cuando la pregunta es cómo generaliza el sistema a personas nuevas. Pero ese reparto por sí solo no mide adaptación a hospitales o periodos nuevos: hace falta diseñar esas evaluaciones de forma explícita. Un [estudio de modelos clínicos de lenguaje](https://pmc.ncbi.nlm.nih.gov/articles/PMC11339498/) describe una separación por paciente y reserva validación y prueba durante el preentrenamiento como parte de su protocolo.
+
 ## Del ejemplo de laboratorio a una evaluación útil
 
 Una única plantilla comprueba un camino feliz. Para estudiar extracción, prepara casos con distintas formulaciones, negaciones, unidades y datos ausentes, sin convertir valores desconocidos en diagnósticos. Si se emplean casos reales, primero hay que confirmar que su uso y protección están autorizados.
 
 Versiona datos, generador, esquema y particiones. Describe las características de la muestra, los criterios de exclusión y las limitaciones de las etiquetas. Después evalúa errores por categorías y grupos pertinentes, teniendo en cuenta el tamaño de cada grupo y evitando conclusiones con muestras insuficientes. Una buena puntuación sintética es una señal para seguir investigando, no evidencia suficiente de seguridad o validez para uso asistencial.
 
-Como ejercicio, crea una segunda plantilla ficticia con una redacción distinta y una referencia independiente, y comprueba que un extractor que memoriza la primera frase ya no obtiene la misma cobertura. Anota las decisiones que necesitarían revisión clínica antes de construir un dataset de evaluación real.
+Como ejercicio, añade otra formulación ficticia y un caso sin valor, registra sus respuestas esperadas por separado y explica de antemano qué debe extraerse. Compara los resultados por tipo de caso y anota las decisiones que necesitarían revisión clínica antes de construir un dataset de evaluación real.

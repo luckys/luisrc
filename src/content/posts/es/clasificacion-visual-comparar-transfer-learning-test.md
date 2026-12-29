@@ -75,6 +75,30 @@ En estas condiciones, scratch obtiene más aciertos que frozen en las tres semil
 
 El backbone había aprendido a clasificar la tarea de origen, pero una representación fija no tiene por qué conservar una separación que la nueva head pueda aprender fácilmente. Tampoco aislamos si el resultado se debe principalmente al cambio de apariencia, a la agrupación de etiquetas, al tamaño de la head o al presupuesto de entrenamiento.
 
+## Qué sabemos sobre los aciertos compartidos
+
+Los dos modelos se evaluaron sobre las mismas 128 imágenes, pero el informe guardado contiene solo accuracy y pérdida agregadas, no una predicción por imagen. Por tanto, no sabemos cuáles acertaron ambos ni en qué imágenes solo acertó uno de ellos. Sí podemos calcular **límites posibles** sin inventar esos emparejamientos.
+
+Para la semilla `7`, scratch acierta 124 y frozen 60. Si llamamos `x` al número de imágenes que ambos aciertan, `x` no puede superar 60. Además, scratch solo falla cuatro imágenes: de los 60 aciertos de frozen, al menos 56 tienen que coincidir con aciertos de scratch. Por tanto, `56 ≤ x ≤ 60`.
+
+| Resultado por imagen, seed 7 | Rango compatible con los totales |
+| --- | ---: |
+| Aciertan ambos | 56–60 |
+| Solo acierta scratch | 64–68 |
+| Solo acierta frozen | 0–4 |
+| Fallan ambos | 0–4 |
+
+Estos rangos están relacionados: no se pueden elegir sus extremos de manera independiente. Por ejemplo, si ambos aciertan 56, entonces solo scratch acierta 68, solo frozen 4 y ambos fallan 0. Si ambos aciertan 60, solo scratch acierta 64, solo frozen 0 y ambos fallan 4. Las dos tablas son compatibles con los mismos totales; la captura no permite elegir una.
+
+El ejercicio [paired-bounds.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/convolutional-networks/paired-bounds.mjs) lee el informe guardado y calcula los rangos para las tres semillas. No vuelve a entrenar ni recupera predicciones individuales.
+
+```bash
+node packages/convolutional-networks/paired-bounds.mjs
+node --test packages/convolutional-networks/tests/paired-bounds.test.mjs
+```
+
+Para comparar errores por orientación, construir la tabla emparejada real o aplicar una prueba estadística emparejada, habría que conservar las predicciones asociadas a cada ejemplo y sus etiquetas. Por ejemplo, la [explicación de McNemar para comparadores de clasificadores](https://rasbt.github.io/mlxtend/user_guide/evaluate/mcnemar/) utiliza los casos en que solo uno de los dos acierta; esos recuentos exactos no figuran en nuestra captura. Incluso con ellos, una inferencia dependería de las hipótesis y no resolvería la falta de fotografías reales ni de datasets independientes.
+
 ## Qué hace el código
 
 El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/convolutional-networks/independent_test.py) conserva los modelos hasta que finalizan todos los entrenamientos y después calcula las métricas de test:

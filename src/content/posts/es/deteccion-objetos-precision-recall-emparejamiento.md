@@ -99,6 +99,33 @@ Las pruebas cubren duplicados, imágenes distintas, valores iguales al umbral y 
 node --test packages/visual-datasets/tests/*.test.mjs
 ```
 
+## El orden de puntuación puede cambiar los emparejamientos
+
+La elección de la mejor referencia libre es **voraz**: el evaluador toma una decisión para cada predicción y no vuelve atrás. Considera ahora dos referencias de la misma clase y dos predicciones con estos solapamientos, calculados a partir de cajas sintéticas:
+
+| Predicción | Puntuación inicial | IoU con A | IoU con B |
+| --- | ---: | ---: | ---: |
+| P1 | 0,90 | 0,818 | 0,538 |
+| P2 | 0,80 | 0,700 | 0,214 |
+
+Con umbral `0,50`, P1 puede reclamar A o B y elige A porque tiene mayor IoU. Después, P2 solo alcanza el umbral con A, pero ya está ocupada: obtenemos `TP = 1`, `FP = 1`, `FN = 1`.
+
+Si cambiamos **solo las puntuaciones** para que P2 se evalúe primero, P2 reclama A y P1 encuentra B libre. Con las mismas cajas y umbral, el resultado pasa a `TP = 2`, `FP = 0`, `FN = 0`.
+
+```text
+P1 primero:  P1 ──► A     P2 ──► A ocupada      B queda libre
+P2 primero:  P2 ──► A     P1 ──► B              ambas emparejadas
+```
+
+El ejercicio [greedy-matching-demo.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/visual-datasets/greedy-matching-demo.mjs) usa `boxIoU` y el mismo `evaluateClass` del laboratorio para comprobar ambos recorridos:
+
+```bash
+node packages/visual-datasets/greedy-matching-demo.mjs
+node --test packages/visual-datasets/tests/greedy-matching-demo.test.mjs
+```
+
+Esto no significa que debamos alterar las puntuaciones después de ver las etiquetas de test. Las puntuaciones forman parte de la salida del detector y su orden afecta al protocolo de evaluación. Un algoritmo que busque maximizar globalmente el número de parejas válidas podría dar otro resultado; no sería automáticamente comparable con este evaluador. Para comparar sistemas hay que fijar las reglas de antemano. El ejemplo tampoco reproduce todas las reglas de la [evaluación COCO](https://cocodataset.org/dataset/detection-eval.htm), incluidas las categorías especiales y sus agregaciones de AP.
+
 ## Qué cambia al mover los umbrales
 
 El umbral de **puntuación** decide qué predicciones entran en la evaluación. Si conservamos solo las que tienen puntuación de al menos `0,85`, queda P1: `TP = 1`, `FP = 0`, `FN = 1`, precision `1` y recall `0,5`. Hemos eliminado las falsas alarmas de este ejemplo, pero seguimos sin encontrar B.

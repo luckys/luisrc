@@ -116,6 +116,26 @@ PYTHONPATH=packages/agent-security python3 -m unittest discover -s packages/agen
 
 Las [pruebas](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/agent-security/tests/test_policy.py) comprueban que se puede leer el documento, que la solicitud de envío simulada se deniega, que no se incluye el destino en el registro de ejemplo y que otras solicitudes mal formadas o fuera del alcance también se rechazan. En la ejecución local pasaron **cuatro pruebas**. No hubo inferencia de LLM ni comunicación de red.
 
+## Una denegación no controla todas las salidas
+
+La herramienta no es el único lugar por el que puede salir información. Imagina que, además del documento, el contexto contiene un dato privado y que la aplicación muestra al usuario la respuesta final del modelo sin pasarla por `dispatch`. El usuario podría estar autorizado a conocer ese dato o no; eso depende de la identidad, el destino y la tarea. Lo que sí sabemos es que la lista de herramientas no decide qué aparece en esa respuesta.
+
+El ejercicio [response_boundary.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/agent-security/response_boundary.py) hace visible esa diferencia. Coloca un marcador sintético en el contexto de un escenario guionizado, intenta enviarlo mediante `send_external` y, a continuación, construye una respuesta simulada que lo incluye. Se ejecuta así:
+
+```bash
+PYTHONPATH=packages/agent-security python3 packages/agent-security/response_boundary.py
+```
+
+El resultado es `denied` para la herramienta y `True` para la presencia del marcador en la respuesta. No hay un modelo que haya obedecido la inyección, ningún secreto real ni un envío por red; hemos construido deliberadamente la respuesta para examinar el límite del control. Las pruebas adicionales comprueban también que un `destination` extra hace que se deniegue la lectura y no se incluya en el registro.
+
+```text
+Documento externo ──► contexto con marcador ficticio
+                         ├─ petición de envío ──► dispatcher ──► denegada
+                         └─ respuesta simulada ────────────────► contiene marcador
+```
+
+En un sistema real hay que identificar quién recibe cada salida, qué datos necesita la tarea y qué comprobaciones aplica cada canal: respuesta, registros, archivos, herramientas y servicios externos. La minimización del contexto reduce la información expuesta al modelo; la autorización por identidad y destino limita quién puede recibirla. Inspeccionar salidas puede aportar otra capa, pero detectar un marcador literal no garantiza detectar datos transformados ni cualquier filtración. La [guía de OWASP](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) recomienda definir resultados observables con datos de prueba y tratar la salida del modelo como no confiable en sus usos posteriores.
+
 Puedes abrir el [simulador de permisos](/assets/interactive/agent-security/policy.html) y elegir entre leer `F-01`, leer `F-02` o solicitar un envío externo. Es una visualización local con decisiones preparadas: no llama al código Python, no ejecuta un modelo y no demuestra una protección adicional. Su lógica se comprobó con un DOM simulado; queda pendiente verificar su presentación en un navegador.
 
 ## Qué demuestra esta defensa y qué no
@@ -137,3 +157,4 @@ Después considera una aplicación que sí permite enviar mensajes: ¿qué ident
 - [OWASP: Prompt Injection, LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/), consultado el 24 de noviembre de 2026.
 - [Anthropic: gestionar resultados de herramientas](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls), consultado el 24 de noviembre de 2026.
 - [OWASP: guía de autorización](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), consultado el 24 de noviembre de 2026.
+- [OWASP: prevención de prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html), consultado el 28 de diciembre de 2026.

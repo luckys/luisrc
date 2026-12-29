@@ -66,6 +66,30 @@ En esta muestra el desenfoque aumenta los falsos positivos en los bordes y, en l
 
 El valor de `sigma` describe aquí una transformación matemática sobre imágenes de 32 píxeles de lado. No equivale automáticamente a un nivel universal de desenfoque de una cámara real. El tamaño del kernel, el tratamiento de bordes y la resolución también importan.
 
+## Cero falsas alarmas no significa incertidumbre cero
+
+En la condición original observamos `0` imágenes vacías con falsos positivos de un total de `12`. La tasa observada es `0/12`, pero esa fracción no determina por sí sola cuál sería la tasa en imágenes futuras.
+
+Para entender el tamaño de la muestra, supongamos **solo como modelo estadístico** que cada imagen vacía es un ensayo independiente con la misma probabilidad `p` de generar alguna falsa alarma y que el tamaño de la muestra y la condición se fijaron de antemano. La probabilidad de observar cero falsas alarmas en `n` imágenes sería `(1 − p)ⁿ`. Si buscamos el límite superior unilateral exacto al 95 %, igualamos esa probabilidad a `0,05`:
+
+```text
+(1 − p_superior)ⁿ = 0,05
+p_superior = 1 − 0,05^(1/n)
+
+n = 12 → p_superior ≈ 0,2209  (22,09 %)
+```
+
+Bajo esas hipótesis, el límite ilustra que doce observaciones sin eventos son compatibles con una incertidumbre considerable. No significa que la tasa verdadera tenga una probabilidad del 95 % de estar por debajo de `22,09 %`; la cobertura del procedimiento se refiere a lo que ocurriría al repetir el muestreo bajo el modelo. Si tuviésemos **300** observaciones independientes sin eventos, el mismo cálculo daría aproximadamente `0,99 %`; son datos hipotéticos, no una prueba realizada.
+
+El script [zero_alarm_bound.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/visual-robustness/zero_alarm_bound.py) lee el recuento de la condición original y calcula este caso particular de cero eventos. Las pruebas verifican la ecuación y rechazan muestras vacías o niveles inválidos:
+
+```bash
+PYTHONPATH=packages/visual-robustness python3 packages/visual-robustness/zero_alarm_bound.py
+PYTHONPATH=packages/visual-robustness python3 -m unittest discover -s packages/visual-robustness -p 'test_zero_alarm_bound.py' -v
+```
+
+El cálculo no demuestra que esas hipótesis se cumplan en el experimento ni estima la tasa de una fábrica: las imágenes son sintéticas y las perturbaciones reutilizan las mismas muestras. Tampoco es un intervalo simultáneo para todas las condiciones que hemos examinado. En una evaluación real habría que justificar el muestreo, la independencia o agrupación y el protocolo antes de interpretar el límite. El [manual estadístico del NIST](https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm) explica los intervalos binomiales exactos y por qué las aproximaciones normales pueden ser inadecuadas con pocos eventos.
+
 ## El brillo puede producir errores en sentidos opuestos
 
 En una segunda prueba sumamos una cantidad fija a todos los píxeles y limitamos el resultado al intervalo `[0, 1]`. Esta operación sencilla no reproduce todos los cambios de iluminación: una sombra localizada, un reflejo o una modificación de exposición pueden afectar de otra manera.

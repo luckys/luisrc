@@ -86,6 +86,29 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Las pruebas verifican las cinco etiquetas, los rangos y la abstención ante cuatro entradas distintas. No evalúan generalización: incluso un cambio de puntuación o una frase adicional hace que la tabla devuelva `None`. Un sistema real necesitaría manejar variantes, abreviaturas, múltiples menciones y errores de entrada, además de evaluar cada atributo contra una referencia independiente.
 
+## Una señal de negación no afecta necesariamente a toda la oración
+
+Considera dos frases inventadas con las mismas dos menciones. En el esquema didáctico, la primera niega fiebre y afirma tos; la segunda afirma fiebre y niega tos:
+
+```text
+No presenta [fiebre], pero refiere [tos].
+              negada                 afirmada
+
+Refiere [fiebre]; no presenta [tos].
+          afirmada              negada
+```
+
+Una regla que asigne `negated` a **todas** las menciones de cualquier oración que contenga la palabra «no» acierta una mención en cada frase y se equivoca en la otra. Además, en «No se descarta fiebre, pero niega tos» la misma regla convierte la fiebre posible en negada. En ese último ejemplo acierta la etiqueta de `tos` por coincidencia: la regla solo busca «no», no entiende «niega».
+
+El ejercicio [negation_scope.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/negation_scope.py) compara esa regla deliberadamente deficiente con etiquetas asignadas a mano para seis menciones en tres frases. Los fragmentos ya están identificados: no se evalúa detección de entidades. La ejecución acierta tres de seis etiquetas, una cifra descriptiva de ejemplos seleccionados, no una estimación de rendimiento. La función rechaza una mención ausente o repetida porque no sabe a qué ocurrencia se refiere la etiqueta.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/negation_scope.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_negation_scope.py' -v
+```
+
+En un sistema de reglas más elaborado habría que definir señales, su dirección, posibles límites de alcance y expresiones que parecen negar algo sin hacerlo. Por ejemplo, NegEx distingue señales de negación, expresiones de pseudonegación y términos que pueden terminar el alcance; su [adaptación a varios idiomas](https://pmc.ncbi.nlm.nih.gov/articles/PMC3923890/) también muestra que una traducción literal de las señales no resuelve todas las ambigüedades. El ejemplo de este artículo **no implementa NegEx** y no debe utilizarse para interpretar historias clínicas.
+
 ## Medicamento y dosis: detectar dos entidades no explica su relación
 
 Imagina esta frase puramente didáctica: «En el ejemplo, medicamento A: 5 mg; medicamento B: 10 mg». Detectar dos nombres y dos cantidades no dice por sí solo qué cantidad corresponde a cada uno. Una extracción estructurada necesita también relaciones respaldadas por el texto:
@@ -103,4 +126,4 @@ Para construir una referencia, define qué constituye una entidad, cómo se anot
 
 Mide errores de entidad, contexto y relación por separado. Si una entidad se detecta pero se atribuye al familiar equivocado, una métrica de NER aislada puede contarla como acierto aunque el dato estructurado final sea incorrecto. También conviene evaluar el resultado completo y la proporción de casos enviados a revisión.
 
-Como ejercicio, añade dos frases ficticias que contengan dos menciones en la misma oración y marca manualmente a qué concepto afecta cada negación. Compara tu anotación con la de otra persona antes de decidir qué regla o modelo probarías. No uses este laboratorio para procesar notas reales.
+Como ejercicio, añade dos frases ficticias con dos menciones y marca manualmente a qué concepto afecta cada negación. Incluye una variante con «niega» sin la palabra «no» y explica por qué falla la regla. Compara tu anotación con la de otra persona antes de decidir qué sistema probarías. No uses este laboratorio para procesar notas reales.

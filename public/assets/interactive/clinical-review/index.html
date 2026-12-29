@@ -22,7 +22,7 @@ button {cursor: pointer} mark {background: #f5d67b; color: #111}
   <p>Campo: <strong id="field"></strong></p>
   <p>Propuesta: <strong id="proposed"></strong></p>
   <label for="correction">Valor corregido</label><select id="correction"></select>
-  <div><button id="confirm" type="button">Confirmar propuesta</button><button id="correct" type="button">Guardar corrección</button><button id="abstain" type="button">No decidir</button></div>
+  <div><button id="confirm" type="button">Confirmar propuesta</button><button id="correct" type="button">Guardar corrección</button><button id="add" type="button">Añadir mención omitida</button><button id="abstain" type="button">No decidir</button></div>
   <p id="message" role="status" aria-live="polite"></p>
 </section>
 <h2>Registro de esta sesión</h2>
@@ -37,19 +37,22 @@ function render() {
   element('case-title').textContent = item.title;
   element('source').textContent = item.source;
   element('field').textContent = item.field;
-  element('proposed').textContent = item.proposed;
+  element('proposed').textContent = item.proposed ?? 'Sin propuesta';
+  element('confirm').disabled = item.proposed === null;
+  element('correct').disabled = item.proposed === null;
+  element('add').disabled = item.proposed !== null;
   element('correction').replaceChildren(...item.choices.map(value => new Option(value, value)));
   element('message').textContent = '';
 }
 element('case').addEventListener('change', render);
-for (const action of ['confirm', 'correct', 'abstain']) {
+for (const action of ['confirm', 'correct', 'add', 'abstain']) {
   element(action).addEventListener('click', () => {
     try {
       review.decide(element('case').value, action, element('correction').value);
       element('events').textContent = JSON.stringify(review.events(), null, 2);
       element('message').textContent = 'Decisión registrada en memoria.';
     } catch {
-      element('message').textContent = 'Selecciona un valor diferente para corregir la propuesta.';
+      element('message').textContent = 'Selecciona una acción y un valor válidos para este caso.';
     }
   });
 }

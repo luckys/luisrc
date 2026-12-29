@@ -122,8 +122,27 @@ La salida `selected_link_errors: []` indica que los vínculos que esta función 
 
 La función presupone la estructura del fixture y exige algunas referencias que podrían ser opcionales en FHIR base. No valida `fullUrl`, cardinalidades, valores, terminologías, extensiones, perfiles ni coherencia clínica. Tampoco comprueba que todos los recursos se refieran al mismo paciente. Por tanto, una lista vacía de errores **no demuestra conformidad FHIR**.
 
+## Una referencia resuelta puede apuntar al sujeto equivocado
+
+Para ver la diferencia entre existencia y coherencia, añade un segundo recurso ficticio `Patient/p2` y cambia el `subject` de `Observation/o1` a `Patient/p2`, manteniendo su encuentro `Encounter/e1`. El encuentro sigue apuntando a `Patient/p1`. Todos esos identificadores existen, así que `check_links` no informa de un enlace roto. Pero el caso que diseñamos exige que la observación y el encuentro se refieran al mismo paciente.
+
+```text
+Observation/o1 ── subject ──► Patient/p2
+      │
+      └─ encounter ──► Encounter/e1 ── subject ──► Patient/p1
+```
+
+El segundo comprobador, [fhir_patient_consistency.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/fhir_patient_consistency.py), aplica esa regla **solo al fixture**: primero exige que las referencias seleccionadas se resuelvan y que no haya claves duplicadas; después compara las referencias de sujeto de cada `Condition`, `Observation` y `MedicationStatement` con la del encuentro correspondiente. En el caso alterado identifica `Observation/o1` como discrepante. Las pruebas incluyen también el caso original y rechazan una comparación con enlaces rotos o duplicados.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/fhir_patient_consistency.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_fhir_patient_consistency.py' -v
+```
+
+Esta es una regla acordada para el ejemplo, no una afirmación de que FHIR exija esa igualdad para todos los recursos y situaciones. El comprobador presupone la forma concreta del archivo, no verifica identidades reales ni autorización y no sustituye al validador de la siguiente entrega. Por ejemplo, [FHIR R4 permite](https://hl7.org/fhir/R4/observation.html) que el sujeto de una observación sea, según el caso, un paciente, grupo, dispositivo o ubicación; nuestro ejercicio solo admite referencias relativas a pacientes presentes en el archivo. Las [reglas de referencias FHIR](https://hl7.org/fhir/R4/references.html) también contemplan formas que el laboratorio no resuelve, como referencias absolutas e internas.
+
 ## Qué falta para intercambiar el caso
 
 Antes de llevar un modelo a una integración real hay que elegir la versión, los perfiles y terminologías acordados, validar los recursos con herramientas adecuadas y comprobar cómo se resuelven las referencias en el contexto de intercambio. También hacen falta autenticación, autorización y protección de datos: FHIR describe recursos y mecanismos de intercambio, pero el JSON por sí mismo no concede ni restringe acceso.
 
-Como ejercicio, cambia `Encounter/e1` por `Encounter/inexistente` en una copia del fixture y observa el error del comprobador. Después devuelve la referencia original e identifica una propiedad que esta función no valida. En la siguiente entrega abordaremos bundles, perfiles y validación formal con más detalle.
+Como ejercicio, cambia `Encounter/e1` por `Encounter/inexistente` en una copia del fixture y observa el error del comprobador. Después devuelve la referencia original, añade otro paciente y comprueba la diferencia entre resolución y coherencia. En la siguiente entrega abordaremos bundles, perfiles y validación formal con más detalle.

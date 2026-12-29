@@ -53,6 +53,32 @@ Imaginemos que una persona autorizada solicita un resumen para revisión profesi
 
 Para cada componente identifica qué recibe, quién accede, dónde se almacena, qué se registra, cómo se elimina y qué ocurre ante un fallo. Una petición cancelada puede haber llegado al proveedor; borrar la copia local no demuestra que se hayan eliminado colas, copias de seguridad o registros externos.
 
+## Sigue una petición que termina en timeout
+
+Imagina que la aplicación ha proyectado los campos necesarios y deja una solicitud en una cola. El worker envía el mensaje al proveedor, pero no recibe respuesta antes del límite de tiempo. Desde la aplicación no sabemos si el proveedor no llegó a recibirlo, lo recibió sin terminar o terminó después de que expirase la espera. Reintentar puede generar otra copia y otra ejecución; cancelar la espera local no cancela necesariamente el trabajo remoto.
+
+```text
+proyección ──► cola ──► worker ──► proveedor
+                │          │           │
+                │          └─ timeout  ├─ petición recibida: estado desconocido
+                │                      └─ logs, caché y subencargados posibles
+                └─ reintento ──► nueva petición, si la política lo permite
+```
+
+Antes de poner esa cola en producción, el equipo tendría que resolver al menos estas decisiones. Los plazos y mecanismos de la tabla son **preguntas de diseño**, no una política legal o técnica universal:
+
+| Copia o evento | Decisión | Evidencia que se debe buscar |
+| --- | --- | --- |
+| Mensaje en cola y cola de fallos | Qué campos contiene, quién puede leerlos, cuándo caducan y si la caducidad elimina también réplicas. | Configuración efectiva, política de acceso y prueba con un marcador ficticio. |
+| Reintento | Si se permite, con qué límite y cómo reconocer una petición repetida sin volver a exponer contenido innecesario. | Prueba del timeout y de la operación repetida; contrato del proveedor cuando exista una clave de idempotencia. |
+| Proveedor y subencargados | Qué se recibe, retiene o reutiliza, en qué servicios y ubicaciones, y qué ocurre al cancelar o borrar. | Documentación del producto contratado, acuerdos y confirmación de los controles aplicables. |
+| Registros y errores | Qué metadatos son necesarios para operar y si los mensajes o trazas pueden incluir texto clínico. | Inspección de logs y errores con datos ficticios; permisos y retención configurados. |
+| Copias de seguridad | Cómo se localiza el dato, qué ocurre durante la retención y cómo impedir su reaparición tras restaurar. | Inventario, procedimiento de recuperación y prueba de restauración con datos ficticios. |
+
+Un TTL puede limitar la vida de un mensaje en una cola concreta, pero no demuestra por sí solo el borrado en todas las copias. Tampoco una respuesta `204` de una API de eliminación prueba lo que ocurre en cada sistema dependiente: hay que entender qué significa esa respuesta y qué evidencia ofrece el proveedor. Las [directrices del Comité Europeo de Protección de Datos sobre protección desde el diseño](https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_201904_dataprotection_by_design_and_by_default_v2.0_en.pdf) tratan explícitamente la duración de copias, registros y almacenamientos temporales.
+
+Si se restaura una copia anterior a una eliminación, el sistema puede reintroducir información ya retirada del entorno activo. Una prueba útil es restaurar un conjunto ficticio aislado y comprobar que el procedimiento vuelve a aplicar las decisiones de eliminación o restricción que correspondan antes de habilitar el acceso. La obligación concreta y sus excepciones deben evaluarse para el caso; este ejercicio no determina cuándo debe borrarse una historia ni durante cuánto tiempo puede conservarse una copia.
+
 Si un proveedor trata datos por cuenta de una organización, hay que analizar su papel y los acuerdos que correspondan. En el contexto descrito por la [guía del HHS sobre nube e HIPAA](https://www.hhs.gov/hipaa/for-professionals/special-topics/health-information-technology/cloud-computing/index.html), un proveedor que crea, recibe, mantiene o transmite ePHI por cuenta de una entidad cubierta o asociado puede ser un *business associate* y requerir un acuerdo adecuado. Bajo RGPD hay que analizar, entre otras cuestiones, las funciones de responsable y encargado, las instrucciones, los subencargados y posibles transferencias internacionales. No se puede deducir el cumplimiento solo del nombre de una función o de una región anunciada.
 
 ## Un modelo de amenazas para el flujo
@@ -96,4 +122,4 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Define la finalidad y los datos necesarios, identifica responsables y proveedores, y documenta cómo se conceden y revocan accesos. Aclara el uso permitido de entradas y salidas, los subencargados, las ubicaciones, la retención y los procedimientos de eliminación e incidentes. Revisa también si procede una evaluación de impacto y cómo se atienden los derechos aplicables.
 
-Para practicar, toma el [modelo de amenazas completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/threat-model.md) y añade una cola de reintentos al diagrama. Indica quién puede leerla, cuánto tiempo conserva cada mensaje y cómo comprobarías su eliminación. Luego revisa si esa nueva copia cambia la información que debe figurar en los acuerdos y en la documentación del tratamiento.
+Para practicar, toma el [modelo de amenazas completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/threat-model.md), sigue el escenario de timeout y completa las decisiones que faltan para una aplicación ficticia. Después prueba qué pasaría si se restaura una copia anterior a una solicitud de eliminación y documenta qué evidencia necesitarías antes de afirmar que el flujo está controlado.

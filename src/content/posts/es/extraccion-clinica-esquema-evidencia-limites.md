@@ -118,10 +118,31 @@ PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/cl
 
 Los valores se representan como cadenas para comparar el texto exactamente. En otros contextos, una cifra puede escribirse con coma decimal, un comparador o unidades diferentes. Para soportar esos casos hace falta definir normalización y conservar tanto la forma original como el resultado normalizado; ampliar una expresión regular sin un contrato claro puede introducir errores nuevos.
 
+## Una cita válida puede pertenecer a otra persona
+
+La nota ficticia `Paciente: 36.5 °C. Familiar: 37.2 °C.` contiene dos valores. Si la tarea es revisar el dato del paciente, un candidato que cita `37.2 °C` tiene una coincidencia literal correcta, pero la frase lo atribuye al familiar. Los offsets identifican los caracteres; por sí solos no identifican a la persona.
+
+El ejercicio [review_context.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/review_context.py) prepara un paquete con la nota ficticia completa y el candidato después de comprobar el identificador y la versión **declarados** del documento y de ejecutar la validación literal anterior. Para este ejemplo devuelve `review`, no `accepted`: corresponde a una persona interpretar el contexto y determinar si la cita sirve para la tarea.
+
+```text
+Candidato: 37.2 °C ──► cita coincide ──► review
+                                             │
+Nota completa: Paciente: 36.5 °C. Familiar: 37.2 °C.
+                                             └─► el valor citado pertenece al familiar
+```
+
+```bash
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_review_context.py' -v
+```
+
+Las pruebas muestran también que una versión o un identificador distintos se rechazan aunque los caracteres de la cita sigan coincidiendo. Eso ayuda a detectar una referencia declarada como antigua, pero **comparar dos cadenas no garantiza la integridad ni la procedencia**: el ejercicio confía en los metadatos recibidos y no recupera una versión inmutable de ningún repositorio. La especificación [FHIR R4 sobre Provenance](https://hl7.org/fhir/R4/provenance.html) trata la identificación de versiones y la procedencia de recursos; el objeto del laboratorio no es un recurso FHIR.
+
+El paquete incluye la nota completa para que este ejemplo corto conserve el contexto. Una aplicación real debe decidir qué contexto necesita cada revisor, comprobar sus permisos y evitar exponer información innecesaria en pantalla, registros o servicios externos. La revisión humana necesita criterios y evaluación propios; mostrar el texto tampoco demuestra que se haya interpretado correctamente.
+
 ## Qué hace falta antes de usar la extracción
 
 Una revisión útil debe mostrar la fuente completa o suficiente contexto, la versión del documento y la posición citada. Después hay que evaluar si el dato corresponde al sujeto y momento correctos, si está negado o es incierto y si las relaciones y unidades tienen sentido. No se debe sustituir la revisión por el número de citas que coinciden.
 
 Un porcentaje de confianza generado por un modelo tampoco equivale automáticamente a una probabilidad calibrada de corrección. Para interpretarlo hacen falta datos de evaluación apropiados y mediciones de calibración; pueden cambiar entre centros, poblaciones o tipos de nota.
 
-Como ejercicio, modifica la nota para que contenga dos temperaturas, una atribuida a otra persona. Elige la cita literal de la segunda y comprueba que esta función no distingue el sujeto. Diseña después qué información adicional y qué revisión necesitarías antes de aceptar un campo estructurado.
+Como ejercicio, cambia la versión declarada de la propuesta sin modificar el texto y comprueba el rechazo. Después considera qué ocurriría si alguien modificase el documento conservando la misma etiqueta de versión: diseña qué repositorio, controles de integridad, permisos y revisión necesitarías antes de aceptar un campo estructurado.

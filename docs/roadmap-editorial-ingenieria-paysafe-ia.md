@@ -3545,3 +3545,225 @@ abierta, ausencia y fallo; valida forma, tamaño e identidad para el servidor
 ficticio. Dos pruebas incluyen un cliente MCP real por stdio y controles de
 respuestas malformadas. No es un parser MCP general ni rechaza claves JSON
 duplicadas con `JSON.parse`.
+
+## 176. P120: herramienta denegada y respuesta sin inspección
+
+Un escenario guionizado muestra que denegar una herramienta de envío no impide
+que una respuesta final simulada incluya un marcador ficticio presente en el
+contexto. Dos pruebas verifican esa frontera y el rechazo de un destino extra
+en la lectura. No se ejecuta un LLM, no hay transmisión ni se demuestra una
+filtración real; tampoco se implementa un control de salida.
+
+## 177. P121: intentos fallidos y tokens desconocidos
+
+La instrumentación del agente local registra duración y estado también cuando
+falla el adaptador, sin el mensaje de excepción. Se separa la excepción del
+generador del error de análisis que activa el reintento; los totales parciales
+quedan señalados cuando se desconocen tokens. Dos pruebas controladas cubren
+ambos casos. La captura histórica no se modificó ni se repitió la inferencia.
+
+## 178. P122: anclaje literal y desacuerdo de interpretación
+
+El artículo distingue la validez de los offsets del acuerdo sobre sujeto,
+polaridad y otros atributos. Un comparador didáctico separa identificadores
+ausentes, intervalos distintos y atributos discrepantes para menciones ya
+alineadas. El desacuerdo se construye artificialmente; no es una medición de
+anotadores humanos ni una evaluación clínica.
+
+## 179. P123: plantilla, paráfrasis y anulación
+
+Se implementa el ejercicio de generalización con cinco frases ficticias y
+referencias escritas a mano: la regla acierta dos formulaciones familiares,
+omite dos paráfrasis y devuelve un valor anulado. Las pruebas verifican los
+conteos, un valor equivocado y denominadores vacíos. Es un control elegido a
+propósito, no un test independiente ni una evaluación clínica.
+
+## 180. P124: copias y timeout en una cola
+
+El modelo de amenazas incorpora una cola de reintentos, el estado incierto
+de una petición y la posible reaparición de datos al restaurar copias. La
+entrega distingue decisiones de diseño de evidencia pendiente, sin afirmar
+que el flujo simulado cumpla RGPD o HIPAA ni fijar plazos legales genéricos.
+
+## 181. P125: fragmentos visibles tras ocultación
+
+Una medida adicional cuenta letras y números visibles dentro de las cuatro
+referencias ficticias, distinguiendo exposición total, parcial y ausencia de
+esos puntos de código. Tres pruebas cubren solapamiento, Unicode y rangos
+inválidos. No mide anonimato, signos o identificadores sin anotar.
+
+## 182. P126: alcance de negación por mención
+
+Tres frases ficticias con dos menciones contrastan una regla de negación a
+nivel de oración con etiquetas manuales. El control ilustra atribuciones
+incorrectas y pseudonegación; tres pruebas verifican etiquetas, offsets y
+anclajes ambiguos. No identifica entidades ni es un sistema clínico.
+
+## 183. P127: sujeto y versión declarada de la evidencia
+
+Una nota ficticia con valores de paciente y familiar muestra que una cita
+literal no determina el sujeto. Un paquete de revisión compara identificador
+y versión declarados y conserva el contexto; cuatro pruebas cubren cambios,
+errores y ausencia. No autentica metadatos, no es FHIR ni acepta el dato.
+
+## 184. P128: ambigüedad tras una versión nueva
+
+Dos catálogos inventados muestran que una consulta con una coincidencia en la
+primera versión puede tener dos en la segunda, y que un método conocido filtra
+los candidatos. Las pruebas cubren ambigüedad, datos faltantes y versión no
+reconocida. Los identificadores y métodos no son terminología clínica real.
+
+## 185. P129: referencias resueltas y sujeto del encuentro
+
+Un control negativo añade un segundo paciente y cambia el sujeto de una
+observación: las referencias locales siguen resolviendo, pero una regla
+específica del fixture detecta la discrepancia con el encuentro. Tres pruebas
+incluyen referencias rotas y duplicadas. No es validación FHIR general.
+
+## 186. P130: comparar incidencias del validador
+
+Un comparador agrupa las capturas OperationOutcome por gravedad, código y
+expresión, conservando multiplicidades. El control de perfil añade un error
+en Observation.status; el artículo distingue ese error del mensaje que indica
+una comprobación terminológica omitida. No se repitió la validación oficial ni
+se comparan los textos detallados en la agrupación.
+
+## 187. P131: comprobar el sujeto del recurso solicitado
+
+Una lectura simulada obtiene el paciente de una observación ficticia desde un
+almacén local antes de aplicar la política del contexto. Cuatro pruebas cubren
+otro paciente, recurso ausente, scope de búsqueda, caducidad y copia devuelta.
+No implementa FHIR, tokens ni protección frente a canales laterales.
+
+## 188. P132: coordenadas PDF y resolución de imagen
+
+Un ejercicio geométrico transforma el rectángulo del PDF ficticio a píxeles
+para 72, 144 y 288 DPI, con redondeo hacia fuera y pruebas de límites. Explica
+la diferencia entre intervalos semiabiertos y Pillow inclusivo. No procesa
+PDFs ni cubre giro, recorte, transformaciones o documentos reales.
+
+## 189. P133: fecha de origen y fecha UTC
+
+Dos instantes ficticios cercanos a medianoche muestran fechas de calendario
+distintas según se conserve el desplazamiento o se convierta a UTC. Tres
+pruebas confirman la convención del staging, la procedencia y la abstención
+ante entradas sin hora o zona. No se valida FHIR ni se decide una política
+temporal clínica general.
+
+## 190. P134: registrar una mención omitida
+
+La demo interactiva incorpora un tercer caso sin propuesta, con adición
+explícita de la mención o abstención. La lógica rechaza confirmar o corregir
+una propuesta inexistente y registra la acción en memoria. Las pruebas cubren
+lógica y DOM simulado; no detecta omisiones reales ni es auditoría clínica.
+
+## 191. P135: histogramas marginales y color conjunto
+
+Dos imágenes de cuatro píxeles tienen los mismos histogramas R, G y B pese a
+combinar colores distintos. El laboratorio comprueba los 256 bins y las
+conversiones a grises con OpenCV.js; un SVG muestra las dos cuadrículas y sus
+conteos. Se explica la pérdida de posiciones y correlaciones entre canales.
+
+## 192. P136: error por esquina en una detección capturada
+
+Se comparan las cuatro esquinas automáticas ya publicadas con las manuales
+aproximadas mediante la asignación de menor distancia. El artículo presenta
+distancias individuales, media y peor caso; tres pruebas cubren orden y
+entradas inválidas. No se repite la detección ni se afirma rendimiento general.
+
+## 193. P137: grupos desde relaciones confirmadas
+
+Un ejercicio construye componentes a partir de pares de imágenes que deben
+permanecer juntos al dividir. Las pruebas cubren cadenas, puentes, entradas
+repetidas y enlaces inválidos. No detecta duplicados ni asigna particiones;
+el artículo advierte que un enlace incorrecto puede unir grupos completos.
+
+## 194. P138: límites de aciertos emparejados
+
+Los aciertos agregados del test permiten acotar, pero no reconstruir, los
+aciertos compartidos de scratch y frozen. El ejercicio calcula los intervalos
+compatibles para las tres semillas y cubre casos límite. No repite el modelo,
+no inventa predicciones individuales ni realiza inferencia estadística.
+
+## 195. P139: orden de puntuación y emparejamiento voraz
+
+Dos cajas predichas y dos referencias ilustran cómo cambiar solo el orden
+por puntuación puede pasar de un TP a dos con el evaluador didáctico. Una
+prueba usa las funciones reales de IoU y emparejamiento. No es COCO completo
+ni propone reajustar puntuaciones observando las etiquetas de test.
+
+## 196. P140: agregación por imagen y global
+
+Dos máscaras sintéticas, una grande casi acertada y otra pequeña omitida,
+producen IoU medio 0,45 y global 9/11. El laboratorio también compara Dice y
+contabiliza parejas vacías excluidas; tres pruebas cubren agregación y casos
+inválidos. No es una evaluación de un modelo ni de varias clases.
+
+## 197. P141: escala de puntuación y umbral fijo
+
+Las puntuaciones sintéticas guardadas se multiplican por tres: la ordenación y
+AUROC no cambian, pero un umbral ilustrativo fijo marca seis normales en lugar
+de cero. Tres pruebas cubren la captura, empates y clase ausente. El umbral se
+eligió a posteriori y no es operativo; MVTec AD sigue sin ejecutarse.
+
+## 198. P142: distinguir ausencia de ambigüedad de campo
+
+El diagnóstico conserva los estados ausente y ambiguo que una exactitud
+agregada de 3/4 no diferencia. Se compara la captura OCR con un texto alterado
+deliberadamente y se prueban estados contradictorios. No se repite el OCR ni
+se modifica la captura original.
+
+## 199. P143: anclaje OCR sobre el informe del VLM
+
+Una nueva pasada local de Tesseract sobre el PNG ficticio archivado conserva
+palabras y cajas. La selección explícita de «Fecha» y su valor produce una
+caja candidata, comprobada contra la imagen y con tres pruebas. El VLM no
+produce las coordenadas y la selección no demuestra relación semántica.
+
+## 200. P144: ordenar planos por proyección
+
+Un ejercicio de planos ficticios calcula una normal y ordena posiciones con z
+constante mediante su proyección. Tres pruebas cubren separación regular,
+irregular, duplicados y orientación inválida. El código presupone planos
+compatibles y no lee DICOM ni certifica una reconstrucción clínica.
+
+## 201. P145: cero falsas alarmas y tamaño de muestra
+
+Un cálculo binomial unilateral ilustra la incertidumbre de observar cero
+falsas alarmas en 12 imágenes vacías de la captura sintética. Se explican las
+hipótesis y se contrasta con 300 ensayos hipotéticos. Tres pruebas verifican
+la fórmula; no se estima la tasa de producción ni se afirma independencia.
+
+## 202. P146: filtrar antes de reducir la frecuencia de muestreo
+
+Una comparación numérica de senos de 1 y 7 kHz reduce de 48 a 8 kHz con y sin
+un FIR didáctico. La amplitud del alias de 1 kHz cae de 0,4 a aproximadamente
+0,000084 tras el filtrado. Dos pruebas verifican el filtro y el resultado;
+no se genera audio ni se implementa un conversor de producción.
+
+## 203. P147: zero-padding y separación de frecuencias
+
+Un ejercicio numérico compara dos cosenos próximos con ventanas de 128 y 2048
+muestras y FFT de 128 u 8192 puntos. Distingue rejilla más densa de mayor
+observación temporal; tres pruebas verifican los picos del caso. No genera
+archivos de audio ni establece una regla universal de resolución.
+
+## 204. P148: historial de FIR entre bloques
+
+Un ejercicio NumPy compara una convolución causal con bloques que conservan o
+reinician las 64 muestras previas de un FIR de 65 coeficientes. Cuatro pruebas
+cubren tamaños irregulares, bloques cortos y entradas inválidas. No genera audio
+ni evalúa calidad perceptiva o rendimiento de streaming.
+
+## 205. P149: métricas por clase de la matriz archivada
+
+Un análisis de la matriz ESC-50 conserva soportes, predicciones, precision y
+recall por clase, e identifica ocho clases sin predicciones. Tres pruebas
+verifican totales y denominadores vacíos. No accede a grabaciones ni repite el
+entrenamiento; las cifras corresponden a una sola partición.
+
+## 206. P150: tiempos ASR frente a la duración real
+
+Una auditoría lee las duraciones de los WAV sintéticos y detecta que los cuatro
+segmentos archivados superan sus límites. Tres pruebas cubren bordes y tiempos
+inválidos. No recorta, realinea ni vuelve a ejecutar los modelos.

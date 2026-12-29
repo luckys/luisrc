@@ -98,6 +98,26 @@ El script comprueba las dimensiones de la muestra, imprime el candidato automát
 
 Las pruebas automáticas verifican las funciones con imágenes pequeñas: entre otros casos, la detección de un rectángulo, el rechazo de entradas inválidas y la correspondencia de las cuatro esquinas. La inspección de esta fotografía es una comprobación adicional, no una prueba estadística de rendimiento.
 
+## Medir el error sin esconder la peor esquina
+
+Podemos comparar el candidato registrado con las cuatro posiciones manuales aproximadas. El detector no garantiza el orden de sus vértices, así que el ejercicio [corner-error.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/vision-fundamentals/corner-error.mjs) prueba las 24 asignaciones posibles y elige la que minimiza la suma de distancias euclídeas a los puntos manuales. Las distancias son:
+
+| Posición manual aproximada | Candidato emparejado | Distancia |
+| --- | --- | ---: |
+| `(73, 85)` | `(72, 85)` | 1,00 píxel |
+| `(491, 69)` | `(491, 69)` | 0,00 píxeles |
+| `(512, 516)` | `(520, 521)` | 9,43 píxeles |
+| `(37, 515)` | `(0, 562)` | 59,82 píxeles |
+
+La media es **17,56 píxeles**, pero la peor esquina está casi 60 píxeles alejada. Normalizada por la diagonal de la imagen `√(558² + 563²)`, la media es aproximadamente **2,22 %**. Esta normalización facilita describir el error relativo al tamaño de la imagen, pero el porcentaje medio por sí solo oculta la esquina equivocada. En una evaluación convendría conservar las distancias individuales, los casos sin detección y las imágenes que no producen cuatro puntos.
+
+```bash
+node packages/vision-fundamentals/corner-error.mjs
+node --test packages/vision-fundamentals/tests/corner-error.test.mjs
+```
+
+El script usa los puntos ya escritos en este artículo: **no vuelve a descargar la imagen ni ejecuta OpenCV**. Los puntos manuales son aproximados y no constituyen una referencia independiente validada. Además, elegir la asignación de menor distancia no comprueba el orden necesario para una homografía, la convexidad ni que ambos cuadriláteros delimiten la misma región. Es una forma transparente de examinar este fallo, no una métrica universal ni una estimación de rendimiento sobre fotografías nuevas.
+
 ## Qué haría falta para automatizarlo
 
 Antes de usar este enfoque sin supervisión, reuniría fotografías con diferentes luces, inclinaciones, fondos y documentos, con sus esquinas anotadas. Compararía los puntos detectados con esas referencias y revisaría los casos en los que no aparece ningún candidato o aparece uno equivocado. También permitiría al usuario corregir las esquinas cuando la confianza o la calidad sean insuficientes.

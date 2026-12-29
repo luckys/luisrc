@@ -84,7 +84,32 @@ Los dos primeros archivos tienen señales de signo opuesto, no bytes idénticos.
 
 Cuando se digitaliza una señal física, un **filtro antialiasing** atenúa las componentes que no deben entrar por encima de la banda representable antes del convertidor. Los filtros reales tienen una zona de transición, por lo que el diseño necesita margen entre la banda que se quiere conservar y Nyquist.
 
-Al reducir la frecuencia de muestreo de un archivo digital ocurre una necesidad equivalente: hay que limitar la banda antes de descartar muestras. Simplemente quedarse con una de cada varias muestras puede plegar frecuencias altas dentro de la banda restante. El laboratorio muestrea directamente una fórmula para hacer visible el error; no implementa un conversor de frecuencia de muestreo ni un filtro antialiasing.
+Al reducir la frecuencia de muestreo de un archivo digital ocurre una necesidad equivalente: hay que limitar la banda antes de descartar muestras. Simplemente quedarse con una de cada varias muestras puede plegar frecuencias altas dentro de la banda restante. El primer laboratorio muestrea directamente una fórmula para hacer visible el error; a continuación compararemos la reducción con y sin un filtro didáctico.
+
+## Reducir de 48 kHz a 8 kHz: con y sin filtro
+
+Partimos de dos senos matemáticos separados, ambos de amplitud `0,4` y muestreados inicialmente a `48.000 Hz`: uno de `1.000 Hz` y otro de `7.000 Hz`. Al reducir a `8.000 Hz`, el segundo queda por encima del nuevo límite de Nyquist de `4.000 Hz`.
+
+```text
+48 kHz ── tomar una muestra de cada seis ───────────► 8 kHz
+     └── filtro paso bajo ── tomar una de cada seis ─► 8 kHz
+```
+
+El ejercicio [downsample_demo.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/audio-sampling/downsample_demo.py) compara ambos recorridos. El filtro es un FIR simétrico de 129 coeficientes, construido con una sinc y ventana de Hamming, con corte de diseño de `3.000 Hz` y ganancia unitaria en continua. Para esta comparación medimos la amplitud de la componente de `1.000 Hz` en el interior de la salida, descartando 100 muestras de cada extremo para no incluir los transitorios de borde.
+
+| Seno de entrada | Sin filtro: amplitud medida a 1 kHz | Filtrado antes de reducir |
+| --- | ---: | ---: |
+| 1 kHz | 0,400000 | 0,401112 |
+| 7 kHz | 0,400000 | 0,000084 |
+
+Sin filtro, el seno de 7 kHz aparece como componente de 1 kHz tras la reducción. En este experimento el filtro conserva aproximadamente el seno de 1 kHz y atenúa mucho el alias del de 7 kHz. No lo elimina de forma ideal y también modifica ligeramente la amplitud en banda. Si ambas componentes estuvieran presentes, sus contribuciones plegadas podrían sumarse o cancelarse según sus fases.
+
+```bash
+PYTHONPATH=packages/audio-sampling python3 packages/audio-sampling/downsample_demo.py
+PYTHONPATH=packages/audio-sampling python3 -m unittest discover -s packages/audio-sampling -p 'test_downsample_demo.py' -v
+```
+
+El programa usa NumPy y solo calcula arrays: no genera un archivo de audio. Aplica una convolución centrada **fuera de línea**, con relleno implícito en los bordes; no es una implementación de streaming ni un diseño listo para producción. La banda de transición, la atenuación, el retardo y el comportamiento en los extremos deben elegirse según la aplicación. La documentación de [`scipy.signal.decimate`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.decimate.html) describe una operación de reducción que filtra antes de disminuir las muestras.
 
 ## Reproducir el laboratorio
 

@@ -85,6 +85,25 @@ Una ventana más larga observa más ciclos y, con la misma frecuencia de muestre
 
 La separación `fs / N` describe la **rejilla de bins** de una FFT de longitud `N`; no es una garantía de que dos tonos separados por esa cantidad puedan distinguirse en cualquier situación. La duración y forma de la ventana, las amplitudes, el ruido y otros factores afectan a la resolución efectiva. Añadir ceros para calcular una FFT más larga densifica la rejilla, pero por sí solo no incorpora nuevas observaciones de la señal.
 
+## Una rejilla más fina no siempre separa dos componentes
+
+Para verlo con números, el ejercicio [zero_padding_demo.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/audio-stft/zero_padding_demo.py) suma dos cosenos matemáticos de `1.000` y `1.040 Hz`, sin ruido, muestreados a `8.000 Hz`. Aplica una ventana Hann simétrica y busca máximos locales entre `900` y `1.150 Hz` que superen el 20 % del máximo del espectro. No genera ni reproduce audio.
+
+| Muestras observadas | Duración | Tamaño FFT | Separación entre bins | Picos encontrados bajo esa regla |
+| ---: | ---: | ---: | ---: | --- |
+| 128 | 16 ms | 128 | 62,5 Hz | 1.000 Hz |
+| 128 | 16 ms | 8.192 | 0,977 Hz | 1.019,53 Hz |
+| 2.048 | 256 ms | 8.192 | 0,977 Hz | 1.000 y 1.040,04 Hz |
+
+La segunda fila usa **las mismas 128 muestras** que la primera y añade ceros antes de calcular la FFT. Hay muchos más valores en la rejilla, pero el máximo observado sigue siendo uno, situado entre las dos frecuencias de entrada. En la tercera fila mantenemos el tamaño de FFT, pero observamos más señal: en este caso aparecen dos máximos separados.
+
+```bash
+PYTHONPATH=packages/audio-stft python3 packages/audio-stft/zero_padding_demo.py
+PYTHONPATH=packages/audio-stft python3 -m unittest discover -s packages/audio-stft -p 'test_zero_padding_demo.py' -v
+```
+
+Este resultado depende de la señal, las fases, la ventana y la regla concreta para contar picos. No demuestra que el relleno con ceros nunca ayude a localizar un máximo entre bins: una rejilla más densa puede hacerlo más visible. Tampoco garantiza separar dos componentes en una ventana larga si hay ruido, amplitudes muy distintas u otras condiciones desfavorables. Las magnitudes del ejercicio no se normalizan entre longitudes de ventana y no deben compararse como amplitudes físicas. La [guía de análisis espectral de SciPy](https://docs.scipy.org/doc/scipy/tutorial/signal.html) explica el sobremuestreo de la rejilla y el compromiso entre lóbulo principal y lóbulos secundarios de las ventanas.
+
 <iframe src="/assets/visuals/stft-window-demo/window-demo.html" title="Comparar ventanas y avance de STFT" loading="lazy" width="100%" height="1150" style="border:0;border-radius:12px"></iframe>
 
 [Abre el visor de ventanas](/assets/visuals/stft-window-demo/window-demo.html) para cambiar su longitud manteniendo el hop de 128 muestras. La tabla muestra intervalos con inicio incluido y fin excluido. El dibujo ilustra tres ventanas sin padding; no calcula un espectrograma ni demuestra por sí solo que dos frecuencias puedan distinguirse.

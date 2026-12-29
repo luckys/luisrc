@@ -99,6 +99,26 @@ node --test packages/visual-datasets/tests/*.test.mjs
 
 El primer comando muestra una fuga de grupo para `a` y `b` y una fuga de hash para `a` y `c`; termina con código `1` **de forma intencionada** para que un proceso automático pueda señalar el problema. Las pruebas también comprueban que las repeticiones dentro de una misma partición no se reportan como fugas entre particiones. Eso no significa que siempre deban conservarse: pueden afectar al balance o al peso de las muestras durante el entrenamiento.
 
+## Cuando las relaciones se descubren por pares
+
+Imagina que, tras revisar la procedencia, confirmamos que `a` y `b` deben estar en la misma partición. Una segunda revisión concluye lo mismo para `b` y `c`. Aunque nadie haya comparado directamente `a` con `c`, ambas restricciones solo se satisfacen si las tres imágenes quedan juntas:
+
+```text
+a ── relación confirmada ── b ── relación confirmada ── c       d
+└──────────────── mismo grupo para repartir ────────────────┘   aislada
+```
+
+Podemos tratar las imágenes como nodos y cada restricción confirmada como una conexión. Los conjuntos conectados forman las unidades que no debemos dividir. El ejercicio [confirmed-groups.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/visual-datasets/confirmed-groups.mjs) recibe identificadores y conexiones ya revisadas; para el ejemplo devuelve `[["a", "b", "c"], ["d"]]`. La salida es determinista aunque cambie el orden de entrada. Las pruebas cubren cadenas, conexiones repetidas, grupos aislados e identificadores desconocidos.
+
+```bash
+node packages/visual-datasets/confirmed-groups.mjs
+node --test packages/visual-datasets/tests/confirmed-groups.test.mjs
+```
+
+Estar en el mismo grupo expresa aquí una **restricción de particionado**, no demuestra que todos los archivos sean idénticos o que cada par tenga el mismo significado. La decisión depende de qué relaciones importan para la pregunta de evaluación. Un enlace erróneo que haga de puente puede unir dos grupos completos; una relación que no se ha descubierto puede dejar una fuga. Por eso no conviene convertir automáticamente cada candidato de similitud perceptual en una conexión confirmada.
+
+Este ejercicio construye grupos, pero no asigna `train`, `validation` ni `test` y no busca duplicados. Después de repartir grupos hay que comprobar de nuevo los conflictos y el balance. Si un grupo concentra muchos ejemplos, dividir un porcentaje de grupos puede dar un porcentaje muy distinto de imágenes; además puede ser imposible conservar todas las clases en cada partición. La [documentación de `GroupShuffleSplit`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupShuffleSplit.html) especifica que sus tamaños se refieren a grupos.
+
 ## Corregir la causa y volver a evaluar
 
 La respuesta no tiene por qué ser borrar ciegamente todas las imágenes señaladas. Primero hay que comprobar su procedencia, resolver etiquetas contradictorias y decidir si son copias, capturas relacionadas o ejemplos distintos con apariencia similar. Después se pueden asignar los grupos completos a particiones, documentar los cambios y volver a ejecutar las comprobaciones.

@@ -95,6 +95,28 @@ node packages/visual-anomaly-comparison/run.mjs compare /tmp/anomaly-fixture-new
 
 El generador se niega a sobrescribir una carpeta existente. El contenedor monta los datos y pesos en lectura y ejecuta la comparación sin red. El resultado incluye puntuaciones individuales y metadatos; no guarda ni distribuye imágenes de MVTec.
 
+## La misma AUROC puede producir alertas distintas
+
+El informe sintético conserva seis puntuaciones normales y seis anómalas para el método de características. En esa captura, todas las anómalas están por encima de las normales. Si multiplicamos **todas** las puntuaciones por tres, su orden no cambia y la AUROC sigue siendo `1,0`.
+
+Ahora apliquemos a ambas escalas la regla ilustrativa `score ≥ 10`:
+
+| Puntuaciones de la misma captura | AUROC | Anomalías detectadas | Normales marcadas como anomalía |
+| --- | ---: | ---: | ---: |
+| Originales | 1,0 | 6 de 6 | 0 de 6 |
+| Multiplicadas por 3 | 1,0 | 6 de 6 | 6 de 6 |
+
+La diferencia no implica que el segundo modelo sea peor: no hemos cambiado de modelo ni de ordenación, solo de escala. El problema es reutilizar el número `10` sin transformar el umbral junto con la puntuación. Si también multiplicásemos el umbral por tres, las decisiones serían las mismas. Un resultado de AUROC no determina por sí solo cuántas alertas habrá con un umbral numérico concreto.
+
+El script [score-scale.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/visual-anomaly-comparison/score-scale.mjs) lee las puntuaciones ya guardadas y calcula la AUROC mediante comparaciones entre cada par positivo-negativo, dando medio acierto a los empates. No vuelve a ejecutar los modelos:
+
+```bash
+node packages/visual-anomaly-comparison/score-scale.mjs
+node --test packages/visual-anomaly-comparison/tests/score-scale.test.mjs
+```
+
+El umbral `10` se ha elegido **después de observar esta captura** para ilustrar el efecto; no es un umbral operativo ni una evaluación independiente. Para fijar uno de verdad habría que utilizar datos de validación apropiados, congelar tanto el preprocesado como la escala de la puntuación y evaluar después el conjunto de test reservado. Seis imágenes normales son insuficientes para caracterizar una tasa baja de falsas alarmas en una fábrica. La [documentación de AUROC de scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.roc_auc_score.html) describe la métrica basada en puntuaciones.
+
 ## Qué falta para ejecutar MVTec AD
 
 La [página oficial de MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) solicita un formulario de descarga y declara la licencia **CC BY-NC-SA 4.0**, con uso no comercial. El proyecto [Anomalib indica que sus descargas automáticas de MVTec están temporalmente deshabilitadas](https://github.com/open-edge-platform/anomalib); el enlace directo antiguo que comprobamos respondió 404. Estas condiciones pueden cambiar, así que hay que revisarlas de nuevo antes de descargar o redistribuir materiales.

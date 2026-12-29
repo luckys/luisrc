@@ -63,6 +63,29 @@ Cada fila representa la clase real y cada columna la clase predicha. Los valores
 
 El resultado es una línea de base limitada. Reducimos el sample rate, utilizamos una red pequeña y diez épocas, no aplicamos aumentos de datos y no usamos modelos preentrenados. No hemos medido incertidumbre, calidad en grabaciones largas ni rendimiento por dispositivo. Tampoco hemos realizado las cinco rotaciones completas del benchmark.
 
+## Leer una clase por filas y columnas
+
+La accuracy global no indica con qué frecuencia utiliza el modelo cada etiqueta. En esta matriz, una **fila** suma los ejemplos reales de una clase y una **columna** suma las veces que el modelo la predijo. La diagonal es el número de aciertos de esa clase. Para estas tres clases, los recuentos archivados son:
+
+| Clase | Ejemplos reales | Veces predicha | Aciertos | Precision | Recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `pig` | 8 | 33 | 2 | `2/33 ≈ 6,1 %` | `2/8 = 25 %` |
+| `hen` | 8 | 2 | 1 | `1/2 = 50 %` | `1/8 = 12,5 %` |
+| `hand_saw` | 8 | 6 | 1 | `1/6 ≈ 16,7 %` | `1/8 = 12,5 %` |
+
+Por ejemplo, de las 33 predicciones `pig`, solo dos corresponden a esa clase según las etiquetas de test. Las confusiones `hen → pig` y `hand_saw → pig` citadas antes contribuyen a esa columna. En cambio, que `hen` tenga una precision del 50 % se basa en solo **dos predicciones**: no conviene tratar esa cifra como una estimación estable.
+
+En esta ejecución hay ocho clases que el modelo nunca predijo: `dog`, `cow`, `water_drops`, `toilet_flush`, `laughing`, `brushing_teeth`, `mouse_click` y `washing_machine`. Como sí hay ejemplos reales de cada una en este test, su recall es cero. Su precision, definida como aciertos divididos entre veces predicha, tiene denominador cero y el ejercicio la devuelve como `null`; otras herramientas pueden aplicar una convención distinta.
+
+El script [class_metrics.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/esc50-classifier/class_metrics.py) calcula estas cifras a partir de la matriz guardada, comprueba su orientación declarada y valida su forma. No descarga ni reproduce grabaciones y no vuelve a ejecutar la red:
+
+```bash
+PYTHONPATH=packages/esc50-classifier python3 packages/esc50-classifier/class_metrics.py
+PYTHONPATH=packages/esc50-classifier python3 -m unittest discover -s packages/esc50-classifier -p 'test_class_metrics.py' -v
+```
+
+Las pruebas verifican los 397 ejemplos, los 74 aciertos y los casos sin denominador. Estas cifras siguen describiendo una sola partición y un único entrenamiento. Tampoco explican por qué el modelo prefiere ciertas clases: para estudiar causas hacen falta más controles y ejemplos representativos. La [definición de matriz de confusión de scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html) documenta la convención de filas reales y columnas predichas que usamos aquí.
+
 ## Aumentos, ruido y clases desequilibradas
 
 El **data augmentation** puede crear variaciones de entrenamiento mediante cambios de nivel, recortes o mezcla con ruido. Debe aplicarse solo en entrenamiento y con cuidado: un recorte podría eliminar el evento que justifica la etiqueta, y una mezcla podría añadir otro evento audible. Los niveles, la relación señal-ruido y las etiquetas deben seguir siendo coherentes con la tarea. En este experimento no se aplicó aumento, de modo que no afirmamos que mejore sus resultados.

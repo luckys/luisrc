@@ -122,6 +122,31 @@ def stage(observation, people):
 
 La función conserva la fecha original cuando existe y, para una fecha y hora con zona, toma la fecha expresada localmente en ese valor. Esa es una convención del ejercicio; un proyecto debe definir su política temporal y probar eventos cerca de medianoche y cambios de zona. `effectivePeriod`, fechas parciales y otros tipos necesitan tratamiento explícito, no una conversión improvisada.
 
+## La fecha local y la fecha UTC pueden diferir
+
+Supongamos que la fuente registra un instante con desplazamiento explícito. Extraer la fecha escrita y convertir primero el instante a UTC son operaciones distintas:
+
+| Fecha y hora ficticia en la fuente | Fecha escrita en la fuente | Fecha del mismo instante en UTC |
+| --- | --- | --- |
+| `2026-01-02T00:30:00+02:00` | 2 de enero | 1 de enero |
+| `2026-01-02T23:30:00-05:00` | 2 de enero | 3 de enero |
+
+```text
+2026-01-02 00:30 +02:00 ── restar 2 horas ──► 2026-01-01 22:30 UTC
+        fecha: 2 enero                            fecha: 1 enero
+```
+
+El ejercicio [temporal_policy.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/clinical-records/temporal_policy.py) calcula ambas fechas. Una prueba comprueba que el staging de este artículo utiliza la fecha escrita en el valor original y conserva ese valor en `lineage`; el resultado sigue siendo `needs_review` por los mappings pendientes.
+
+```bash
+PYTHONPATH=packages/clinical-records python3 packages/clinical-records/temporal_policy.py
+PYTHONPATH=packages/clinical-records python3 -m unittest discover -s packages/clinical-records/tests -p 'test_temporal_policy.py' -v
+```
+
+El ejemplo no decide qué fecha corresponde a una carga clínica real. Esa decisión depende del significado del campo de origen, la zona de interés, los requisitos del análisis y las reglas del ETL. Por ejemplo, la [documentación de Measurement en OMOP 5.4](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement) explica cómo elegir entre distintas fechas de origen en el contexto de una medición; no basta con sustituir siempre una fecha ausente por la de carga.
+
+Un desplazamiento como `+02:00` tampoco identifica por sí mismo una zona geográfica ni sus reglas históricas de horario de verano. La [definición de `dateTime` de FHIR R4](https://hl7.org/fhir/R4/datatypes.html#dateTime) admite distintas precisiones y exige zona cuando se especifica la hora. Nuestro comparador utiliza `datetime.fromisoformat` para los dos ejemplos y **no es un validador FHIR**: no cubre toda la gramática ni fechas parciales, segundos intercalares o periodos. Si solo existe una fecha sin hora, convertirla a un instante UTC inventaría información.
+
 Si aparece un comparador como `<`, el ejemplo no lo descarta silenciosamente: marca `comparator_unsupported` y no copia el número como si fuera un valor exacto. Tampoco procesa más de un código de origen como si pudiera elegir sin reglas.
 
 Ejecuta las pruebas desde la raíz del repositorio:
@@ -138,4 +163,4 @@ Aunque un dato llegue a una tabla de destino, pueden perderse detalles si no se 
 
 Para una carga real, fija versiones de FHIR, OMOP y vocabularios; documenta las reglas de mapping, los registros excluidos y los valores no mapeados. Comprueba integridad referencial y calidad con datos autorizados y revisión del dominio. Las [convenciones de la tabla Measurement](https://ohdsi.github.io/CommonDataModel/cdm54.html#measurement) ayudan a determinar qué datos corresponden a ese dominio.
 
-Como ejercicio, añade una fecha ficticia con zona a una copia del fixture y compara la salida con la original. La fecha aparecerá en staging, pero el resultado seguirá pendiente de conceptos estandarizados. Después identifica qué decisión adicional habría que tomar si la observación estuviera expresada como un periodo y no como una fecha puntual.
+Como ejercicio, añade una fecha ficticia con zona a una copia del fixture y compara la salida con la original y con la fecha UTC. La fecha aparecerá en staging, pero el resultado seguirá pendiente de conceptos estandarizados. Después identifica qué decisión adicional habría que tomar si la observación estuviera expresada como un periodo y no como una fecha puntual.

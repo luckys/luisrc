@@ -129,6 +129,33 @@ Hay dos formas comunes de agregar resultados, y no responden exactamente a la mi
 
 También hay que indicar si se calcula por clase, cómo se promedian las clases y si se incluye el fondo. La misma biblioteca puede ofrecer varias opciones; [TorchMetrics](https://lightning.ai/docs/torchmetrics/stable/segmentation/dice) distingue agregación por muestra y global.
 
+### Un objeto grande puede dominar el resultado global
+
+Construyamos dos imágenes ficticias del mismo tamaño. En la primera, la referencia tiene diez píxeles positivos y la predicción encuentra nueve. En la segunda, la referencia tiene un solo píxel positivo y el modelo lo omite. No hay falsos positivos:
+
+| Imagen | TP | FP | FN | IoU | Dice |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Objeto grande | 9 | 0 | 1 | `9/10 = 0,9` | `18/19 ≈ 0,947` |
+| Objeto pequeño | 0 | 0 | 1 | `0` | `0` |
+
+La media por imagen de IoU es `(0,9 + 0) / 2 = 0,45`. Si primero acumulamos los píxeles de ambas imágenes, tenemos `TP = 9`, `FP = 0`, `FN = 2`, así que el IoU global es `9/11 ≈ 0,818`. Con Dice sucede lo mismo: la media por imagen es aproximadamente `0,474`, mientras que el Dice global es `18/20 = 0,9`.
+
+```text
+Por imagen:   cada resultado pesa lo mismo ──► IoU medio 0,450
+Global:       sumar primero TP, FP y FN  ─────► IoU global 0,818
+```
+
+Ninguna de las dos cifras es una errata: responden a agregaciones distintas. La global da más peso a la superficie y a los errores que aportan más píxeles; la media por imagen da el mismo peso a cada imagen incluida. En este ejemplo conviene informar también que se ha perdido **todo** el objeto pequeño.
+
+El ejercicio [mask-aggregation.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/visual-datasets/mask-aggregation.mjs) utiliza `maskMetrics` para calcular ambos resultados. Las pruebas incluyen además una pareja de máscaras vacías: se cuenta como excluida del promedio por imagen, siguiendo la convención `null` de este laboratorio. Si todas las parejas están vacías, las métricas globales y las medias quedan indefinidas.
+
+```bash
+node packages/visual-datasets/mask-aggregation.mjs
+node --test packages/visual-datasets/tests/mask-aggregation.test.mjs
+```
+
+La relación `Dice = 2 × IoU / (1 + IoU)` vale para cada par de máscaras y también para los recuentos globales, pero **no** permite convertir directamente la media de IoU por imagen en la media de Dice: la transformación es no lineal. Aquí transformar `0,45` daría aproximadamente `0,621`, no la media Dice observada de `0,474`. El ejemplo es binario y sintético; no mide una red ni contempla regiones ignoradas o múltiples clases.
+
 Para objetos pequeños, un error de pocos píxeles puede representar una gran parte del objeto. Si una referencia tiene cuatro píxeles y se omite uno, el resultado cambia mucho más proporcionalmente que al omitir uno de mil. Además de los promedios, revisa resultados por tamaño, casos difíciles y ejemplos visuales de bordes u objetos omitidos.
 
 IoU y Dice describen solapamiento, pero no dicen por sí solos cuánto se desplaza un borde ni cuál es el coste de una zona omitida. En la siguiente entrega estudiaremos cómo un modelo encoder-decoder como **U-Net** produce una máscara y por qué conservar información espacial importa para los detalles finos.

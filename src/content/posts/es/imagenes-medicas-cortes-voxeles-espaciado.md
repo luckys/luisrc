@@ -67,6 +67,32 @@ Cuando se dispone de los atributos adecuados, la posición y orientación de una
 
 Tampoco conviene ordenar los cortes por nombre de archivo o asumir que el número de instancia representa siempre una posición espacial fiable. Hay que examinar orientación y posición, comprobar que las imágenes se pueden agrupar y detectar huecos o separaciones irregulares. En una serie con planos paralelos, puede calcularse la posición de cada corte proyectando su posición sobre la normal del plano y ordenar por esa coordenada; si los planos no son compatibles, hace falta tratarlos de otra manera.
 
+### Un ejemplo numérico de ordenación espacial
+
+Supongamos tres planos ficticios paralelos con dos direcciones del plano `fila = (0, 1, 0)` y `columna = (0, 0, 1)`. Su producto vectorial da una dirección normal `(1, 0, 0)`. Si proyectamos cada posición sobre esa normal con un producto escalar, obtenemos una coordenada a lo largo del eje perpendicular a los planos:
+
+```text
+normal = fila × columna = (1, 0, 0)
+proyección = posición · normal
+```
+
+| Plano ficticio | Posición `(x, y, z)` en mm | Proyección en mm |
+| --- | --- | ---: |
+| 3 | `(6, 0, 12)` | 6 |
+| 1 | `(0, 0, 12)` | 0 |
+| 2 | `(3, 0, 12)` | 3 |
+
+Ordenar por la proyección produce `1 → 2 → 3`, con separaciones de `3` y `3` mm. Ordenar por la tercera coordenada no aporta información aquí: en los tres casos `z = 12`. El sentido creciente depende de la normal elegida; no debe interpretarse automáticamente como una dirección anatómica concreta.
+
+El ejercicio [slice_order.py](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/medical-imaging-synthetic/slice_order.py) recibe una orientación compartida y posiciones ficticias, comprueba que las dos direcciones sean aproximadamente unitarias y ortogonales, calcula la normal y ordena las proyecciones. También señala separaciones irregulares o posiciones prácticamente repetidas. Con menos de dos separaciones devuelve `insufficient_gaps`: una sola distancia no basta para comprobar regularidad.
+
+```bash
+PYTHONPATH=packages/medical-imaging-synthetic python3 packages/medical-imaging-synthetic/slice_order.py
+PYTHONPATH=packages/medical-imaging-synthetic python3 -m unittest discover -s packages/medical-imaging-synthetic -p 'test_slice_order.py' -v
+```
+
+La tolerancia numérica del ejemplo es una elección didáctica, no un criterio clínico. El código **no lee DICOM**: presupone que todos los planos comparten orientación y sistema de referencia y no comprueba desplazamientos laterales, adquisición, imágenes multiframe ni compatibilidad entre instancias. Un estado `regular` solo significa que las separaciones proyectadas calculadas coinciden dentro de esa tolerancia; no certifica que sea seguro construir un volumen. La [definición DICOM del plano de imagen](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_C.7.6.2.html) describe los atributos y exige que los vectores de dirección sean ortogonales y unitarios.
+
 El **grosor nominal del corte** (*Slice Thickness*) y la distancia entre centros de cortes son conceptos diferentes. Pueden coincidir, pero no debemos sustituir uno por otro sin comprobarlo. El laboratorio de este artículo ya parte de una rejilla regular conocida: no lee DICOM ni resuelve estos casos.
 
 ## Remuestrear no crea detalle adquirido

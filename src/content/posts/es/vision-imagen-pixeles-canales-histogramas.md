@@ -69,6 +69,23 @@ El histograma no dice dónde están esos píxeles. Si cambiamos su posición sin
 
 La [documentación de OpenCV sobre histogramas](https://docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html) explica la selección de canales, bins y rangos. En el ejercicio usamos 256 bins para el intervalo `[0, 256)`, de modo que `255` queda incluido.
 
+## Los histogramas separados también pierden relaciones entre canales
+
+Hay otra pérdida menos evidente. Considera dos imágenes RGB de cuatro píxeles: la primera tiene dos píxeles rojos y dos verdes; la segunda, dos amarillos y dos negros. Sus colores son distintos, pero si contamos cada canal por separado, los tres histogramas coinciden:
+
+<img src="/assets/visuals/vision-series/histogramas-marginales.svg" alt="Dos cuadrículas de cuatro píxeles: una alterna rojo y verde y otra amarillo y negro. Ambas tienen dos valores 0 y dos valores 255 en rojo y verde, y cuatro valores 0 en azul." width="920" height="430" loading="lazy" style="width:100%;height:auto" />
+
+En la primera imagen, rojo y verde no aparecen juntos en el mismo píxel. En la segunda sí aparecen juntos en los píxeles amarillos y faltan juntos en los negros. Los histogramas **marginales** dicen cuántas veces aparece cada valor en cada canal, pero no cómo se combinan los canales en un píxel. Tampoco conservan las posiciones.
+
+El ejercicio [histogram-correlation.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/vision-fundamentals/histogram-correlation.mjs) pasa ambas imágenes al inspector con OpenCV.js y compara los 256 bins de cada canal. Los histogramas R, G y B coinciden; al convertir a gris, los valores son `[76, 150, 76, 150]` y `[226, 0, 226, 0]`, respectivamente. Esa diferencia concreta depende de la conversión y del redondeo de OpenCV.
+
+```bash
+node --test packages/vision-fundamentals/tests/histogram-correlation.test.mjs
+node packages/vision-fundamentals/histogram-correlation.mjs
+```
+
+Un histograma **conjunto** podría contar combinaciones de canales y distinguir estos colores, aunque seguiría sin conservar su ubicación. El coste crece con las dimensiones y los bins: 256 bins para cada uno de tres canales producen `256³ = 16.777.216` celdas; con cuatro bytes por celda serían 64 MiB solo para los contadores, sin estructuras adicionales. Reducir bins o utilizar una representación dispersa puede ahorrar memoria, a cambio de otras decisiones y posibles pérdidas de detalle. La [documentación de OpenCV](https://docs.opencv.org/4.x/d8/dbc/tutorial_histogram_calculation.html) distingue dimensiones, bins y rangos para histogramas multidimensionales.
+
 ## Laboratorio con OpenCV.js
 
 El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/vision-fundamentals) fija OpenCV.js **4.9.0-release.3**. El siguiente código crea la matriz RGB, genera BGR y grises y calcula un histograma por canal. Copiamos los resultados a arrays de JavaScript antes de liberar los objetos de OpenCV:
