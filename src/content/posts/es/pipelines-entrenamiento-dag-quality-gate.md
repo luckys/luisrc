@@ -73,6 +73,18 @@ En producción, una operación de registro remoto necesitaría sus propias clave
 
 Un artefacto intermedio no debería ser solo un nombre de archivo. Para la siguiente etapa importa conocer su formato, esquema, versión, origen y comprobaciones. Aquí `data.json` registra los índices de las particiones y un hash de los arrays de datos y etiquetas; `evaluation.json` registra la métrica y su denominador; el manifiesto del paquete apunta al hash del modelo y del dataset.
 
+Podemos revisar la coherencia entre esas salidas sin volver a entrenar. En las dos ejecuciones archivadas, la evaluación informa `28/30` y la puerta debe comparar ese valor con el umbral guardado en el checkpoint. La ejecución con `0,99` debe terminar rechazada y carecer de paquete y registro; la de `0,90` debe completar las seis etapas y apuntar desde el registro al mismo identificador de modelo que el manifiesto del paquete.
+
+```bash
+python3 packages/ml-training-pipeline/verify.py
+python3 packages/ml-training-pipeline/audit_contracts.py
+python3 -m unittest discover -s packages/ml-training-pipeline -p test_audit_contracts.py -v
+```
+
+`verify.py` contrasta los hashes archivados y los invariantes generales de la puerta. La auditoría adicional comprueba que la métrica y el umbral coincidan entre archivos, que la decisión corresponda a esa comparación y que el paquete y el registro referencien el mismo modelo. En copias temporales, las pruebas detectan una métrica de puerta distinta, un identificador de modelo incoherente y un paquete presente tras un rechazo. Las dos ejecuciones archivadas superan esta revisión.
+
+Estas comprobaciones son complementarias: la auditoría semántica no recalcula la accuracy, no carga el modelo ni verifica por sí misma sus bytes; la comparación de hashes no demuestra que la métrica o el criterio fueran adecuados. Tampoco simulan la caída de un proceso entre cada par de escrituras ni una publicación remota. La [guía de Airflow](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html) recomienda evitar resultados incompletos y diseñar las tareas pensando en reejecuciones; un sistema real necesita mecanismos acordes con su almacenamiento y su política de recuperación.
+
 El modelo se serializa con **joblib**, basado en pickle. Cargar un archivo de este tipo puede ejecutar código: el laboratorio solo carga el artefacto generado en su propio directorio controlado. Un hash guardado junto al archivo detecta cambios frente a ese checkpoint, pero no autentica un directorio si un atacante puede modificar ambos.
 
 ## Reproducir y probar

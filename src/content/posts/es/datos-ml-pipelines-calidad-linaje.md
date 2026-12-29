@@ -69,7 +69,33 @@ Separamos las filas por momento de decisión: antes del `2 de enero a las 12:00`
 | E3 | 1 / 1.200 | test |
 | E5 | 2 / 1.900 | test |
 
-La tabla tiene **cinco filas**, tres de entrenamiento y dos de test. Es intencionadamente diminuta: no sirve para entrenar ni evaluar un modelo útil. Las dos filas de test tienen el mismo objetivo, por lo que muchas métricas de clasificación serían imposibles o poco informativas. El mismo cliente aparece en ambas particiones: la separación temporal simula decisiones futuras para clientes conocidos, no una prueba de generalización a clientes nuevos.
+La tabla tiene **cinco filas**, tres marcadas como entrenamiento y dos como test. Es intencionadamente diminuta y, como veremos a continuación, esas marcas no forman un backtest temporal válido: las etiquetas de entrenamiento todavía no estaban disponibles cuando comenzaría la prueba. Las dos filas de test tienen el mismo objetivo, por lo que muchas métricas de clasificación serían imposibles o poco informativas. El mismo cliente aparece en ambas particiones; incluso con fechas de entrenamiento válidas, esa separación estudiaría clientes conocidos, no la generalización a clientes nuevos.
+
+### El segundo reloj: cuándo se conocieron las etiquetas de entrenamiento
+
+Ordenar las decisiones por fecha no basta para reconstruir qué habría podido entrenarse en el pasado. Supongamos que ajustamos el modelo al comenzar test, el `2 de enero a las 12:00 UTC`. Las etiquetas de las filas marcadas como entrenamiento se conocieron después:
+
+| Fila | Decisión | Etiqueta disponible |
+| --- | --- | --- |
+| E1 | 1 ene, 10:00 | 9 ene, 00:00 |
+| E2 | 1 ene, 12:00 | 10 ene, 00:00 |
+| E4 | 2 ene, 10:00 | 11 ene, 01:00 |
+
+```text
+decisiones train ──→ ajuste supuesto / inicio test ──→ maduran etiquetas train ──→ extracción
+      1–2 ene                 2 ene, 12:00                    9–11 ene             15 ene
+```
+
+El corte de extracción del 15 de enero permite conocerlas retrospectivamente, pero **no las hace disponibles el día 2**. Entrenar con ellas para predecir E3 y E5 introduciría información futura en el entrenamiento. El pipeline construye una tabla didáctica y asigna particiones por fecha de decisión; no afirma haber reproducido una sesión histórica de entrenamiento válida.
+
+La auditoría siguiente fija el instante de ajuste en el límite de la partición. Exige que las decisiones de entrenamiento sean anteriores, que sus etiquetas estén disponibles como máximo en ese instante y que las decisiones de test no sean anteriores. Con la convención del ejercicio, una etiqueta que llega exactamente a la hora del ajuste se considera disponible; un sistema real necesita ordenar la instantánea, la ingesta y el inicio efectivo del entrenamiento.
+
+```bash
+python3 packages/ml-data-pipeline/audit_backtest.py
+python3 -m unittest discover -s packages/ml-data-pipeline -p test_audit_backtest.py -v
+```
+
+La auditoría identifica E1, E2 y E4 como etiquetas aún no disponibles y deja **cero filas elegibles** para ese ajuste. La solución no es ocultar el fallo: harían falta datos anteriores con etiquetas maduras y un periodo posterior independiente para probar el modelo. Si se ajusta después de que lleguen las etiquetas, los eventos de test también tienen que ocurrir después del nuevo ajuste. Esta comprobación solo cubre los relojes indicados: no verifica revisiones de la fuente, correcciones, selección de hiperparámetros ni ausencia de otras fugas. La [investigación sobre datos revisados y evaluación temporal](https://www.mdpi.com/2078-2489/17/12/1295) explica por qué importa reconstruir la información disponible en cada instante histórico.
 
 Si después ajustamos una media, un imputador o un escalador, esos parámetros deben aprenderse del entrenamiento y aplicarse sin reajustarlos sobre test. La [guía de scikit-learn sobre data leakage](https://scikit-learn.org/stable/common_pitfalls.html) muestra por qué incluso el preprocesado puede filtrar información.
 

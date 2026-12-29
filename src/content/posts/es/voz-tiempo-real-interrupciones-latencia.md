@@ -92,6 +92,23 @@ node packages/realtime-voice-demo/browser-test.mjs
 
 Se necesita Chromium compatible con Playwright; `CHROMIUM_PATH` permite indicar un ejecutable existente. Esta prueba observa los eventos y estados de la página en un navegador sin interfaz. No mide el sonido físico, el comportamiento en todos los dispositivos ni una cancelación real de servidor.
 
+### Una carrera que conviene provocar a voluntad
+
+También puede llegar una respuesta asíncrona después de que su turno ya haya sido cancelado. Para comprobar esa secuencia sin depender del momento exacto del navegador, el laboratorio ejecuta el mismo `demo.mjs` con relojes y elementos de audio simulados:
+
+```text
+turno 1: iniciar → solicitar play ──→ interrumpir ─────────→ play se resuelve tarde
+turno 2:                              iniciar → play resuelto → sigue reproduciendo
+```
+
+La prueba controla cuándo se resuelve cada promesa. Verifica que el turno 1 no registre `play resuelto`, que la resolución tardía no pause el audio del turno 2 y que el estado de la interfaz siga siendo `Reproduciendo`. La ejecución deja constancia de dos solicitudes de pausa al elemento antiguo: una al interrumpir y otra al comprobar que la operación ya estaba obsoleta. Cada turno conserva su propio elemento para que esa segunda pausa no afecte al nuevo.
+
+```bash
+node --test packages/realtime-voice-demo/turn-race.test.mjs
+```
+
+Esta prueba fuerza una ordenación posible de resultados asíncronos mediante sustitutos: no demuestra cómo se comportará `play()` en todos los navegadores ni si un servidor deja de consumir recursos. El identificador de turno protege el estado local incluso cuando una operación finaliza tarde; una integración real debe aplicar la misma regla a sus fragmentos y gestionar la cancelación en cada frontera. En particular, recibir una confirmación local de interrupción no equivale a haber detenido la generación remota.
+
 ## Para seguir aprendiendo
 
 - [MDN: AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal), sobre cancelación de operaciones que aceptan una señal.

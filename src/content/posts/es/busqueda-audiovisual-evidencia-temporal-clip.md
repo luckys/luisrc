@@ -100,6 +100,28 @@ Supongamos, solo para ilustrar estas métricas, que una consulta tiene dos inter
 
 La ventana temporal cambia el significado de «coincidir». Una frase puede abarcar un cambio de plano o una detección puede durar menos que el intervalo de voz. El ejemplo usa una única imagen por escena y una coincidencia temporal positiva; en un vídeo real podría perder un objeto que aparece entre fotogramas muestreados o atribuirlo a toda una escena aunque solo aparezca un instante.
 
+### Acertar la escena no garantiza acertar el intervalo
+
+Para examinar los límites podemos comparar el intervalo predicho con el de referencia mediante **IoU temporal**: duración de la intersección dividida entre duración de la unión. También podemos calcular qué proporción de la predicción cae dentro de la referencia y qué proporción de la referencia queda cubierta. Son medidas temporales, no las mismas precision y recall por escena de la sección anterior.
+
+```text
+referencia:       0,400 ├───────────────┤ 1,16525 s
+desplazado:             0,800 ├───────────────┤ 1,56525 s
+                              └───────┘
+                            intersección
+```
+
+En el resultado archivado, el intervalo devuelto coincide exactamente con `[0,400; 1,16525)` segundos y su IoU temporal es `1`. Esto ocurre **por construcción**: la regla utiliza los tiempos conocidos del clip de voz también empleados como referencia. No es una medición independiente de ASR ni de precisión palabra a palabra.
+
+Para explorar la sensibilidad, desplazamos artificialmente ambos extremos `0,4 s`: el intervalo pasa a `[0,800; 1,56525)` segundos. Sigue perteneciendo a la misma escena, de modo que la evaluación por escena aún contaría un acierto. Sin embargo, la intersección es `0,36525 s`, la unión `1,16525 s` y el IoU temporal resulta aproximadamente `0,313`. La cobertura y la precisión temporales son ambas aproximadamente `0,477` porque los dos intervalos tienen la misma duración. En un criterio hipotético que exigiera IoU de al menos `0,5`, este intervalo desplazado no se aceptaría.
+
+```bash
+node packages/audiovisual-search/audit-temporal.mjs
+node --test packages/audiovisual-search/temporal-metrics.test.mjs
+```
+
+El ejercicio trabaja con microsegundos enteros y usa intervalos semiabiertos; dos intervalos que solo se tocan tienen intersección cero. Es una comparación de **un par de intervalos**, no una evaluación de ranking, mAP o de un detector real. En búsquedas con múltiples resultados se necesitan además reglas de correspondencia entre predicciones y referencias para no contar varias veces el mismo acierto. [ActivityNet](https://activity-net.org/challenges/2020/tasks/anet_localization.html), por ejemplo, usa umbrales de IoU temporal dentro de un protocolo más amplio de evaluación de localización.
+
 ## Reproducir la búsqueda
 
 El [laboratorio completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audiovisual-search) genera el vídeo, guarda sus frases y ejecuta CLIP localmente. La primera ejecución de CLIP necesita descargar la revisión fijada del modelo. El audio sintético ya está incluido y no se envía a un servicio externo.

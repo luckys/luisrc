@@ -63,6 +63,27 @@ const { logits } = await session.run({ features: input });
 
 Esta es una traducción manual para entender el grafo, no una prueba de un conversor automático ni del checker oficial de ONNX. Comprobar 30 filas conocidas no demuestra equivalencia para cualquier entrada; tampoco hemos cuantizado este archivo ONNX ni medido su latencia. La cuantización y el benchmark que vienen a continuación usan otro modelo y PyTorch.
 
+### Por qué importa el margen entre clases
+
+Una diferencia numérica pequeña en las puntuaciones puede cambiar la clase si las dos mayores están muy próximas. Llamemos **margen** a la diferencia entre la puntuación ganadora y la segunda. Si cada puntuación de la versión convertida difiere de su referencia como máximo en `ε`, la ganadora podría bajar `ε` y una competidora subir `ε`. Por tanto, si el margen de referencia es **estrictamente mayor que `2ε`**, la clase ganadora se conserva bajo esa cota.
+
+```text
+referencia:       ganadora ───── margen ───── segunda
+peor variación:   ganadora baja ε            segunda sube ε
+garantía:         margen > 2ε → la ganadora sigue delante
+```
+
+En las 30 filas archivadas, el margen de referencia más pequeño es aproximadamente `0,461466`. La tolerancia del experimento es `0,0001` por puntuación, así que `2ε = 0,0002` queda por debajo de ese margen. **Si se cumple la cota registrada**, las 30 clases se conservan; el informe también indica que se compararon directamente y coincidieron. Esta garantía es solo para esas filas y esa cota de error: no certifica entradas nuevas, calidad de clasificación ni probabilidades calibradas. Dos de las 30 clases coincidentes son incorrectas respecto a la etiqueta, como muestra la accuracy de `28/30`.
+
+Por contraste, con puntuaciones hipotéticas `1,0000` y `0,9999`, el margen es `0,0001`: variaciones de hasta `0,0001` en cada puntuación podrían invertir el orden. No superar la condición de margen no demuestra que vaya a cambiar la clase; significa que esta cota, por sí sola, no garantiza que permanezca igual.
+
+```bash
+python3 packages/onnx-export/margin_audit.py
+python3 -m unittest discover -s packages/onnx-export -p test_margin_audit.py -v
+```
+
+La auditoría lee las puntuaciones de referencia y la tolerancia archivadas; no vuelve a ejecutar ONNX ni verifica por sí misma el error medido. Para validar una nueva conversión hay que ejecutar ambos modelos sobre las mismas entradas y comparar sus salidas; las tolerancias deben elegirse según el uso. La [guía de depuración numérica de ONNX-MLIR](https://onnx.ai/onnx-mlir/DebuggingNumericalError.html) muestra cómo contrastar salidas con tolerancias configurables.
+
 ## FP32, FP16 e INT8: qué cambia al representar números
 
 **FP32** y **FP16** representan números en coma flotante con 32 y 16 bits, respectivamente. FP16 ocupa menos por valor, pero tiene menos precisión y rango. **INT8** representa enteros de 8 bits; en cuantización se usa una escala y, según el esquema, un punto cero para aproximar los valores originales.

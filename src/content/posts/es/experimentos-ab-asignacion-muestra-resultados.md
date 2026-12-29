@@ -81,6 +81,26 @@ La diferencia observada **B − A** es de **2,19 puntos porcentuales**. Un inter
 
 El intervalo usa una aproximación normal no agrupada, un horizonte fijo y la hipótesis de unidades independientes. Otros diseños, muestras pequeñas, métricas no binarias o usuarios relacionados requieren métodos adecuados a esas condiciones. Los números son sintéticos y no se ha calculado potencia para ellos.
 
+### Qué pasa si faltan resultados, aunque conozcamos la asignación
+
+El informe anterior supone observación completa. Para explorar otro caso, ocultemos **hipotéticamente** los resultados de 200 personas de B: 100 que en la simulación original se activaron y 100 que no. Conservamos todas las asignaciones y todos los resultados de A. La prueba de SRM sobre asignaciones sigue utilizando `1.027` y `973`, así que su resultado no cambia; no hemos comprobado con ella la completitud de los resultados.
+
+| Grupo | Asignadas | Resultado observado | Activadas observadas | Tasa entre observadas |
+| --- | ---: | ---: | ---: | ---: |
+| A | 1.027 | 1.027 | 406 | 39,53 % |
+| B | 973 | 773 | 306 | 39,59 % |
+
+La diferencia entre las tasas observadas es de unos **0,05 puntos porcentuales**, pero no responde sin más a la comparación de todas las personas asignadas. En B falta el resultado de `200/973`, aproximadamente el `20,6 %`. Si no supiéramos nada de esos resultados salvo que son binarios, los extremos posibles para la tasa completa de B serían `306/973 = 31,45 %` y `506/973 = 52,00 %`. Frente a la tasa completa de A, la diferencia B − A quedaría entre aproximadamente **−8,08 y +12,47 puntos**.
+
+Estos son **límites aritméticos para esta cohorte fija**, no un intervalo de confianza ni una estimación causal. En nuestro ejemplo artificial sí conocemos que ocultamos 100 activaciones y 100 no activaciones; en una aplicación real esos resultados podrían no ser recuperables y su ausencia podría depender del comportamiento o de la variante. Tratar los 200 como no activados o ignorarlos sin justificarlo introduce supuestos adicionales.
+
+```bash
+python3 packages/ab-experiment/partial_outcomes.py
+python3 -m unittest discover -s packages/ab-experiment -p test_partial_outcomes.py -v
+```
+
+El ejemplo original no tiene pérdidas; esta modificación es una prueba de sensibilidad construida a partir de sus recuentos. En un experimento real conviene informar de la cobertura por grupo y revisar las etapas de asignación, exposición y recogida del resultado. Un contraste sobre las unidades con resultado observado puede mostrar un desequilibrio distinto del de asignación, pero no identifica por sí solo la causa de los datos ausentes. [Microsoft Research](https://www.microsoft.com/en-us/research/articles/data-quality-fundamental-building-blocks-for-trustworthy-a-b-testing-analysis/) describe cómo las pérdidas de telemetría pueden afectar a la interpretación de un experimento.
+
 ## Qué significa confianza y qué no significa
 
 Un intervalo de confianza del 95 % procede de un método que, bajo sus supuestos y en repeticiones del procedimiento, cubriría el valor verdadero en torno al 95 % de los casos. No es una probabilidad del 95 % de que este intervalo concreto contenga el valor, ni una garantía de que los datos estén libres de sesgos.

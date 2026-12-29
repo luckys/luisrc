@@ -93,6 +93,35 @@ En un conjunto anotado podemos estudiar detecciones omitidas, falsas alarmas y a
 
 Antes de comparar métricas hay que fijar cómo se emparejan cajas con referencia, qué ocurre durante oclusiones, qué clases se incluyen y qué protocolo o implementación se usa. Un ID que cambia una vez en una secuencia corta puede tener consecuencias distintas a una pista que alterna identidades continuamente.
 
+### Ver la continuidad de identidad en el informe
+
+El informe sintético ya indica qué ID recibió cada detección de A y B. Podemos usar esa información conocida para construir una tabla de coincidencias a lo largo de toda la secuencia:
+
+| Configuración | Referencia A con ID 1 | Referencia B con ID 2 | Referencia B con ID 3 |
+| --- | ---: | ---: | ---: |
+| Sin memoria | 24 fotogramas | 15 | 6 |
+| Con memoria | 24 fotogramas | 21 | 0 |
+
+En la primera configuración, asignar globalmente `1 → A` y `2 → B` conserva `24 + 15 = 39` coincidencias. El ID 3 representa a B en otros seis fotogramas, pero no puede asociarse también a B en una asignación uno a uno. Con memoria se conservan `24 + 21 = 45` coincidencias. B no tiene detección en los tres fotogramas de la oclusión en ninguna de las dos configuraciones.
+
+Para ilustrar un cálculo de identidad, supongamos que la referencia anota **ambos objetos en los 24 fotogramas**, incluidos los tres en los que B está oculto. Hay entonces `48` anotaciones de referencia y `45` detecciones emitidas. Tras la asignación global obtenemos:
+
+| Configuración | Coincidencias de identidad | Referencias sin coincidencia global | Predicciones sin coincidencia global | F1 ilustrativo |
+| --- | ---: | ---: | ---: | ---: |
+| Sin memoria | 39 | 9 | 6 | 83,9 % |
+| Con memoria | 45 | 3 | 0 | 96,8 % |
+
+La fórmula de esta demostración es `2 × coincidencias / (anotaciones de referencia + predicciones)`. Los seis fotogramas con el ID 3 generan tanto referencias como predicciones sin correspondencia **de identidad**; no significa que haya seis cajas inventadas. La diferencia restante procede de las tres detecciones ausentes. Si el protocolo no anotara B durante la oclusión, cambiaría el denominador y las cifras.
+
+El código enumera las correspondencias uno a uno y lee directamente el informe existente:
+
+```bash
+python3 packages/synthetic-tracking/identity_overlap.py
+python3 -m unittest discover -s packages/synthetic-tracking -p 'test_identity_overlap.py' -v
+```
+
+Esto ayuda a entender la idea de IDF1, pero **no es una puntuación oficial MOT**. Aquí conocemos de antemano qué objeto originó cada detección, no hay falsas detecciones de fondo y no se evalúan cajas ni umbrales de IoU. El informe tampoco emite una predicción durante los fotogramas ocultos. En un conjunto real, la [implementación de métricas de identidad de TrackEval](https://github.com/JonathonLuiten/TrackEval/blob/master/trackeval/metrics/identity.py) realiza el cálculo con las reglas y datos del protocolo. La tabla anterior no mide HOTA ni permite comparar trackers reales.
+
 ## Reproducir el ejemplo
 
 El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/synthetic-tracking) genera la animación y el informe con las asignaciones de cada fotograma. Las pruebas comprueban la desaparición de una pista sin memoria y la recuperación de B con la configuración de tres fotogramas.

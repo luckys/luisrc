@@ -82,7 +82,26 @@ La implementación completa valida los campos y reconoce solo los tres eventos d
 
 El cálculo usa el primer inicio de cada persona, permite hasta 1.440 minutos inclusive y cuenta cada paso como máximo una vez por usuario. Las pruebas comprueban un duplicado conflictivo, un evento fuera de orden, un proyecto creado fuera de ventana y la ausencia de inicios. El resultado es reproducible con `python3`, sin instalar dependencias.
 
-Es una instrumentación local, no un despliegue de analítica: no hay transporte, persistencia ni datos reales. Los tiempos son minutos sintéticos y, en caso de empate, el código ordena por identificador como convención didáctica. Ese orden no demuestra qué ocurrió primero en una aplicación real. El ejemplo tampoco calcula retención ni simula pérdida de eventos.
+Es una instrumentación local, no un despliegue de analítica: no hay transporte, persistencia ni datos reales. Los tiempos son minutos sintéticos y, en caso de empate, el código ordena por identificador como convención didáctica. Ese orden no demuestra qué ocurrió primero en una aplicación real. El ejemplo tampoco calcula retención.
+
+### Un cambio en el gráfico puede ser un cambio en la captura
+
+Partimos de las mismas acciones ficticias y alteramos solo los registros que recibe el cálculo. En un escenario quitamos el evento de creación del usuario `b`; en otro añadimos una copia de ese evento con **un identificador nuevo**, como podría suceder si un reintento generara otra clave:
+
+| Registros recibidos | Eventos únicos por ID | Creaciones contadas | Conversión del funnel |
+| --- | ---: | ---: | ---: |
+| Muestra completa | 9 | 2 | 50 % |
+| Falta el evento de `b` | 8 | 1 | 25 % |
+| Copia de `b` con otro ID | 10 | 2 | 50 % |
+
+En el primer cambio el gráfico parece indicar menos activaciones, aunque hemos definido que la acción del usuario ocurrió: lo que falta es su registro. En el segundo, el contador de eventos únicos aumenta, pero el funnel sigue contando una vez a cada persona. Una métrica basada en el volumen bruto de eventos podría verse afectada aunque esta conversión no cambie.
+
+```bash
+python3 packages/onboarding-metrics/quality_scenarios.py
+python3 -m unittest discover -s packages/onboarding-metrics -p test_quality_scenarios.py -v
+```
+
+Eliminar duplicados por ID solo funciona si las copias de un mismo evento reutilizan el identificador de acuerdo con el contrato del sistema receptor; la [documentación de Amplitude](https://amplitude.com/docs/data/data-assistant-user-solutions/event-identifiers-audit) describe su propio criterio. Las reglas de deduplicación, identidad y ventana varían según la herramienta. El laboratorio elimina y copia eventos en memoria: no mide pérdidas reales de red ni demuestra que podamos distinguirlas de un abandono sin contrastar otra fuente.
 
 ## Guardrails: qué no queremos empeorar
 

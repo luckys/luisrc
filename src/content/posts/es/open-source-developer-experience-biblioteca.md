@@ -56,7 +56,23 @@ Una API pública pequeña reduce la superficie que hay que mantener. También ay
 
 Las pruebas comprueban que la espera crece, respeta el máximo y rechaza valores inválidos. Después empaquetamos el proyecto con `pnpm pack --ignore-scripts` e importamos el resultado desde un directorio temporal independiente. La llamada `backoffDelay(3)` devolvió `400`.
 
-Esta última comprobación detecta problemas que una importación directa desde el código fuente puede pasar por alto, como un archivo ausente del paquete o un `exports` incorrecto. No sustituye una matriz de versiones, pruebas de tipos ni una revisión de seguridad.
+Esta última comprobación detecta problemas que una importación directa desde el código fuente puede pasar por alto, como un archivo ausente del paquete o un `exports` incorrecto. No sustituye una matriz de versiones ni una revisión de seguridad.
+
+### Comprobar también las declaraciones desde fuera
+
+Una declaración `.d.ts` puede existir en el repositorio y, aun así, faltar en el archivo distribuido o no resolverse desde la entrada pública. El laboratorio incluye ahora una prueba de consumidor que empaqueta el proyecto sin scripts, extrae el tarball en el `node_modules` de un directorio temporal y ejecuta dos comprobaciones:
+
+1. TypeScript resuelve la función y `BackoffOptions` con `module` y `moduleResolution` en `NodeNext`, modo estricto y sin emitir JavaScript. El ejemplo acepta opciones numéricas y usa `@ts-expect-error` para comprobar que se rechazan un intento en texto, un valor de opción en texto y una opción inexistente.
+2. Node importa la entrada ESM, comprueba el cálculo y un error de ejecución, y verifica que una importación de un archivo interno no expuesto por `exports` se rechaza.
+
+```bash
+node --test packages/backoff-example/test/backoff.test.js \
+  packages/backoff-example/test/consumer-artifact.test.mjs
+```
+
+La prueba requiere `pnpm`, `tar` y `tsc` disponibles; `TSC_BIN` permite indicar otro compilador. La ejecución comprobada usó Node `26.15.1`, pnpm `12.8.1` y TypeScript `7.1.2`. La extracción prepara manualmente el directorio del consumidor: no prueba una instalación desde un registro. La [referencia de TypeScript](https://www.typescriptlang.org/docs/handbook/modules/reference.html) detalla cómo intervienen las condiciones de `exports` en la resolución de tipos.
+
+Esta prueba cubre una combinación concreta de herramientas y el artefacto local. No demuestra compatibilidad con todas las versiones declaradas, CommonJS o navegadores, y no sustituye una revisión independiente. Las comprobaciones de tipos tampoco prueban los límites numéricos en ejecución; por eso mantenemos ambas clases de prueba.
 
 En este monorepo, una ejecución inicial de `pnpm test` activó scripts de preparación de otros laboratorios, que se detuvieron para proteger sus resultados. El ejemplo documenta por ello una ejecución aislada con `node --test` y un empaquetado sin scripts. Esta incidencia también es información útil para la experiencia de quien mantiene el repositorio.
 

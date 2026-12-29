@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="title desc">
+<title id="title">Capas de integridad para un pago ficticio</title>
+<desc id="desc">La aplicación valida el formato monetario, la base de datos valida restricciones persistentes y una comprobación separada relaciona el estado con el proveedor externo.</desc>
+<rect width="1100" height="470" rx="24" fill="#0f172a"/>
+<text x="550" y="55" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="29" font-weight="bold">Una operación cruza varias fronteras</text>
+<rect x="30" y="100" width="310" height="286" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+<rect x="395" y="100" width="310" height="286" rx="16" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+<rect x="760" y="100" width="310" height="286" rx="16" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+<text x="185" y="144" text-anchor="middle" fill="#7dd3fc" font-family="sans-serif" font-size="24" font-weight="bold">Aplicación</text>
+<text x="550" y="144" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="24" font-weight="bold">PostgreSQL</text>
+<text x="915" y="144" text-anchor="middle" fill="#fde68a" font-family="sans-serif" font-size="24" font-weight="bold">Proveedor</text>
+<g fill="#f8fafc" font-family="sans-serif" font-size="18">
+<text x="55" y="195">Money: bigint ≥ 0</text><text x="55" y="230">Moneda: formato</text><text x="55" y="265">Errores tempranos</text><text x="55" y="322">No comprueba el cobro</text>
+<text x="420" y="195">NOT NULL, CHECK</text><text x="420" y="230">PK, FK, índice único</text><text x="420" y="265">Rechazo persistente</text><text x="420" y="322">No conoce el PSP</text>
+<text x="785" y="195">Estado externo</text><text x="785" y="230">Contrato de IDs</text><text x="785" y="265">Conciliación pendiente</text><text x="785" y="322">No implementado aquí</text>
+</g>
+<text x="368" y="250" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="32">→</text><text x="733" y="250" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="32">→</text>
+<text x="550" y="432" text-anchor="middle" fill="#cbd5e1" font-family="sans-serif" font-size="18">Cada regla tiene un alcance; ninguna capa demuestra todo por sí sola.</text>
+</svg>

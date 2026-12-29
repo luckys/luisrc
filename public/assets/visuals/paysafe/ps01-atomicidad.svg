@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="510" viewBox="0 0 1100 510" role="img" aria-labelledby="title desc">
+<title id="title">Dos escrituras con y sin transacción</title>
+<desc id="desc">Sin transacción, al fallar después del primer insert queda un pedido. Con rollback quedan cero pedidos y cero pagos. Con commit quedan ambos registros.</desc>
+<rect width="1100" height="510" rx="24" fill="#0f172a"/>
+<text x="550" y="52" fill="#f8fafc" text-anchor="middle" font-family="sans-serif" font-size="29" font-weight="bold">Pedido y pago interno: ¿qué queda tras un fallo?</text>
+<rect x="34" y="82" width="500" height="390" rx="18" fill="#1e293b" stroke="#64748b"/>
+<rect x="566" y="82" width="500" height="390" rx="18" fill="#1e293b" stroke="#64748b"/>
+<text x="284" y="121" fill="#f8fafc" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="bold">Sin transacción explícita</text>
+<text x="816" y="121" fill="#f8fafc" text-anchor="middle" font-family="sans-serif" font-size="23" font-weight="bold">Con transacción explícita</text>
+<text x="64" y="174" fill="#cbd5e1" font-family="monospace" font-size="19">INSERT pedido → commit implícito</text>
+<text x="64" y="227" fill="#fca5a5" font-family="monospace" font-size="19">FALLO antes del pago</text>
+<text x="64" y="291" fill="#f8fafc" font-family="sans-serif" font-size="21">Pedido: 1</text>
+<text x="64" y="326" fill="#f8fafc" font-family="sans-serif" font-size="21">Pago interno: 0</text>
+<text x="64" y="389" fill="#fbbf24" font-family="sans-serif" font-size="18">La primera sentencia ya se confirmó.</text>
+<text x="596" y="174" fill="#cbd5e1" font-family="monospace" font-size="19">BEGIN → INSERT pedido</text>
+<text x="596" y="227" fill="#fca5a5" font-family="monospace" font-size="19">FALLO → ROLLBACK</text>
+<text x="596" y="291" fill="#f8fafc" font-family="sans-serif" font-size="21">Pedido: 0</text>
+<text x="596" y="326" fill="#f8fafc" font-family="sans-serif" font-size="21">Pago interno: 0</text>
+<text x="596" y="389" fill="#86efac" font-family="sans-serif" font-size="18">Sin fallo, COMMIT conserva ambos.</text>
+<text x="550" y="496" fill="#cbd5e1" text-anchor="middle" font-family="sans-serif" font-size="16">Ejemplo local: no ejecuta cobros ni llamadas externas.</text>
+</svg>

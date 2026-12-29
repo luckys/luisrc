@@ -105,6 +105,24 @@ Si suponemos **2 USD por worker-hora**, únicamente como precio de ejemplo, los 
 
 Ese cálculo no incluye almacenamiento, red, CPU de la API, observabilidad, réplicas de reserva, impuestos ni mínimos de facturación. Tampoco asigna coste a las solicitudes rechazadas o reintentadas. Para presupuestar, usa precios contractuales, horas facturables y volumen real, y calcula un rango para distintos niveles de utilización. Un worker casi vacío sigue costando dinero; uno saturado puede incumplir el objetivo de servicio.
 
+### Comparar coste y rechazos juntos
+
+Con la misma carga y el mismo precio hipotético, podemos comparar el retraso de 30 segundos con otro escenario en el que los dos workers adicionales están listos justo al comenzar el pico:
+
+| Capacidad adicional lista | Completadas | Rechazadas | Segundos de worker | Coste hipotético de workers |
+| --- | ---: | ---: | ---: | ---: |
+| 30 s después del pico | 17.200 | 2.000 | 480 | 0,2667 USD |
+| Al comenzar el pico | 19.200 | 0 | 540 | 0,3000 USD |
+
+En este modelo, tener capacidad antes añade `60` segundos de worker y unos `0,0333 USD`, mientras permite completar `2.000` solicitudes más. El coste medio por mil completadas cambia de aproximadamente `0,01550` a `0,01563 USD`: mirar solo ese promedio favorecería ligeramente el escenario que rechaza trabajo, sin reflejar la experiencia de las 2.000 solicitudes perdidas.
+
+```bash
+node packages/inference-capacity/compare-scaling.mjs
+node --test packages/inference-capacity/test_compare_scaling.mjs
+```
+
+El segundo escenario presupone que los workers están disponibles y preparados exactamente al inicio del pico; no demuestra que un autoscaler pueda arrancarlos instantáneamente. Ambos mantienen la retirada en el segundo 150 y facturan solo los segundos de worker simulados. La diferencia no incluye el coste de capacidad reservada antes del pico, reintentos, penalizaciones, tráfico variable ni costes fijos. Es una comparación de hipótesis que ayuda a formular una decisión, no un presupuesto ni una garantía de servicio.
+
 ## Qué comprobar antes de ponerlo en producción
 
 Repite el ensayo con tráfico representativo y mide p95 y p99 de extremo a extremo, edad de la cola, rechazos, errores, tiempo hasta que una réplica está lista y coste por trabajo completado. Prueba también la pérdida de un worker y la ausencia de GPU disponible. Una política útil debe proteger la latencia y la disponibilidad incluso durante el tiempo que tarda en llegar capacidad adicional.

@@ -74,6 +74,26 @@ La caída observada es de **60 puntos porcentuales**, superior al límite de cin
 
 Este test ya se había usado en otros artículos y contiene solo diez ejemplos por clase. Sirve para demostrar el mecanismo, no para certificar la calidad de un modelo ni estimar con precisión una diferencia pequeña. El programa no cambia alias en MLflow, no ejecuta una pipeline CI y no despliega el candidato.
 
+### El mismo número de filas no demuestra que estén alineadas
+
+La puerta compara las listas por posición. Comprueba su longitud y sus clases, pero no puede saber si una predicción pertenece realmente a la etiqueta de esa posición. La [función de comprobación de longitudes de scikit-learn](https://scikit-learn.org/stable/modules/generated/sklearn.utils.check_consistent_length.html) también valida dimensiones; la correspondencia semántica entre filas necesita un contrato adicional.
+
+Podemos verlo con las 30 etiquetas y predicciones de referencia archivadas en el laboratorio de ONNX. Creamos registros con un identificador didáctico para cada fila y después invertimos el orden de los registros de predicción, conservando cada identificador junto a su resultado:
+
+| Comparación | Aciertos |
+| --- | ---: |
+| Emparejar por posición después de invertir | 12/30 |
+| Reunir por identificador antes de comparar | 28/30 |
+
+Las predicciones son las mismas; solo cambia el orden en que llegan los registros. Si se tratara la lista invertida como candidato y se comparara por posición con la referencia original, parecería haber una caída de `16/30`, unos **53,3 puntos porcentuales**, y la puerta rechazaría una supuesta regresión causada por la desalineación.
+
+```bash
+python3 packages/model-promotion/align_predictions.py
+python3 -m unittest discover -s packages/model-promotion -p test_align_predictions.py -v
+```
+
+La función auxiliar exige identificadores únicos y el mismo conjunto de claves en ambos lados; rechaza duplicados, ausencias y claves inesperadas. Los identificadores de esta demostración se construyen a partir del orden de una copia fija de la muestra: no son identificadores originales del dataset. En un flujo real conviene conservar una clave estable desde la selección del conjunto hasta la salida de cada modelo y registrar la versión del dataset. **La puerta original sigue recibiendo listas**: el ejercicio muestra un contrato previo que habría que integrar, no afirma que el laboratorio ya lo aplique en producción. La unión por clave tampoco demuestra que las etiquetas sean correctas o que la muestra sea independiente.
+
 ## Registro y cadena de suministro
 
 Un registro de modelos relaciona versiones con sus artefactos y metadatos. La decisión de promoción debe referirse a una versión inmutable o verificable: código, datos, configuración, dependencias, métricas y artefacto evaluado deben poder relacionarse con lo que se desplegará.

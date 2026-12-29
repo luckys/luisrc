@@ -81,6 +81,21 @@ La ejecución completa verifica los hashes esperados de datos y modelo antes de 
 
 En el [experimento de drift](/posts/monitorizacion-ml-drift-etiquetas-tardias), sumar artificialmente 1,5 cm a una característica de ese mismo test produjo 23 aciertos de 30. Es una prueba de sensibilidad sintética, no una predicción del rendimiento sobre otra población real. La ficha también señala que el modelo siempre elige una de las tres clases y no detecta automáticamente una especie desconocida.
 
+### De una afirmación a su evidencia
+
+Una ficha es más fácil de revisar cuando cada cifra apunta a su fuente y explica qué se evaluó. En este ejemplo, la [model card](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/model-card/MODEL_CARD.md) enlaza tres archivos: el resumen del run de MLflow, la matriz de confusión y el informe de drift. Los tres se refieren al mismo ejercicio educativo; el informe de drift no aporta una población independiente.
+
+El laboratorio incluye una comprobación de algunas relaciones entre ellos:
+
+```bash
+python3 packages/model-card/audit_evidence.py
+python3 -m unittest discover -s packages/model-card -p test_audit_evidence.py -v
+```
+
+La auditoría suma la matriz y comprueba los recuentos por clase, contrasta la accuracy y los identificadores registrados, compara el hash del artefacto local con el valor declarado y revisa la cifra de la perturbación sintética. Las evidencias archivadas pasan estas comprobaciones; las pruebas también introducen discrepancias controladas para confirmar que se detectan.
+
+La comprobación no carga el modelo ni repite la evaluación. Tampoco autentica las fuentes, revisa todas las frases de la ficha o demuestra que la documentación sea suficiente para aprobar otro uso. Si cambian las métricas, el modelo o el propósito, una persona responsable debe revisar tanto las evidencias como la decisión documentada.
+
 ## Explicabilidad no equivale a causalidad
 
 Una explicación puede ayudar a investigar qué entradas influyeron en la salida de un modelo bajo un método y unas condiciones concretas. No necesariamente revela por qué ocurre un fenómeno en el mundo ni garantiza que la predicción sea correcta.

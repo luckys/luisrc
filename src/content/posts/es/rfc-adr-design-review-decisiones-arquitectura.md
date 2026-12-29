@@ -80,6 +80,21 @@ Una tabla de características ayuda a formular preguntas, pero no demuestra que 
 
 Estas son **pruebas propuestas**, no resultados ejecutados. La conclusión solo puede actualizarse cuando se conozcan el entorno, los criterios acordados y la evidencia obtenida. No hay aquí un benchmark de ambas herramientas ni una afirmación de que alguna cumpla el objetivo.
 
+### Revisar los huecos entre aceptación, cola y efecto externo
+
+La migración se vuelve más concreta si examinamos dónde puede detenerse el proceso. El [plan del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/architecture-review/MIGRATION.md) propone una matriz para discutir estas situaciones:
+
+| Interrupción | Pregunta para la revisión |
+| --- | --- |
+| Tras registrar la solicitud, antes de publicarla en la cola | ¿Cómo se recupera una petición que el cliente ya recibió como aceptada? |
+| Tras publicar, antes de registrar que se publicó | ¿Qué ocurre si el publicador vuelve a enviar el mismo trabajo? |
+| Tras un efecto externo, antes de guardar su resultado | ¿Cómo se evita repetirlo o se reconcilia el resultado incierto? |
+| Durante el rollback | ¿Quién procesa o concilia los trabajos ya aceptados por el camino nuevo? |
+
+Una alternativa para estudiar es guardar la solicitud y una **intención de encolado** en la misma transacción de una base de datos, y publicar después las intenciones pendientes. Eso reduce un hueco de coordinación solo si esa transacción y su recuperación funcionan como se ha supuesto; además, el publicador puede repetir envíos y los efectos externos siguen necesitando idempotencia o reconciliación. Es una propuesta para la prueba de concepto, no una garantía de ejecución exactamente una vez.
+
+El plan también separa dos plazos que podrían confundirse: un límite operativo hipotético de `20 minutos` por trabajo y un objetivo de que el `95 %` termine antes de `15 minutos`. Una tarea terminada en 18 minutos puede respetar el primero e incumplir el segundo. Para calcular la proporción hay que esperar a que madure la ventana de cada solicitud y decidir cómo tratar cancelaciones, fallos y solicitudes aún pendientes. El documento deja la política de cancelación abierta y no atribuye a ninguna herramienta un cumplimiento que todavía no se ha medido.
+
 ## Cómo hacer una revisión que aporte información
 
 Comparte el documento antes de la reunión e invita a quienes conocen las restricciones: desarrollo, operación, seguridad y producto, según el alcance. Pide comentarios concretos: «¿Qué ocurre si el proveedor confirma el efecto y se pierde la respuesta?» ayuda más que «esta opción no escala» sin explicar la preocupación.

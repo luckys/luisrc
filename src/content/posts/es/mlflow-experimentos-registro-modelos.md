@@ -72,6 +72,28 @@ El [código completo](https://github.com/luckys/luisrc-blog-examples/tree/main/p
 
 Tracking y Registry guardan metadatos; los **artefactos** se almacenan en una ubicación configurada aparte. En este laboratorio ambos están en el mismo directorio local: SQLite conserva el registro y el sistema de archivos contiene los modelos. La base de datos referencia rutas absolutas bajo `/work`, por lo que los comandos de reproducción montan el repositorio en esa misma ruta dentro del contenedor. En un entorno compartido habría que diseñar almacenamiento accesible, permisos, copias y acceso seguro.
 
+### ¿Sigue existiendo el artefacto al que apunta el alias?
+
+Una copia de la base de datos puede conservar el alias y, aun así, no contener el modelo. En esta ejecución la ruta de recuperación atraviesa varias referencias:
+
+```text
+alias candidate → versión 3 → run de origen → URI del modelo → archivos
+                    SQLite                     ruta del contenedor   sistema de archivos
+```
+
+La [arquitectura de MLflow](https://mlflow.org/docs/latest/self-hosting/architecture/artifact-store/) distingue el almacenamiento de metadatos del almacenamiento de artefactos. En nuestro ejemplo, las URI empiezan por `file:///work/mlflow-registry/results/tracking/`; fuera del contenedor esa ruta no tiene por qué existir, aunque hayamos copiado los archivos a otro directorio.
+
+Para inspeccionar esta copia sin ejecutar MLflow ni deserializar el modelo, el laboratorio incluye una comprobación específica del esquema SQLite archivado:
+
+```bash
+python3 packages/mlflow-registry/inspect_registry.py
+python3 -m unittest discover -s packages/mlflow-registry -p test_inspect_registry.py -v
+```
+
+La inspección abre la base en modo de solo lectura, compara el alias y las versiones con `summary.json`, comprueba que existen sus runs y traduce las URI esperadas de `/work` a la copia local. En esta copia encuentra las tres versiones y los archivos `MLmodel`, `model.pkl` y `requirements.txt` de cada una. En copias temporales, las pruebas también detectan un alias cambiado, un modelo ausente y rutas que salen del directorio esperado.
+
+Esta comprobación **solo verifica referencias y presencia**: no abre el pickle, no compara el contenido de los archivos ni demuestra su autenticidad, accesibilidad desde otro equipo o capacidad para predecir. Consulta tablas internas concretas de MLflow `2.22.1`; para integrar un servicio o una versión diferente conviene usar las API correspondientes y comprobar permisos, almacenamiento y restauración en su entorno real.
+
 ## Verificar lo registrado
 
 El laboratorio conserva una copia local del registro y un resumen de la ejecución. `verify.py` consulta MLflow y comprueba que existen los tres runs y versiones, que el alias apunta al run elegido, que las métricas coinciden y que solo ese run tiene la métrica de test. También compara los hashes de datos y código, carga el modelo registrado y ejecuta una predicción de comprobación.

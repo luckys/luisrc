@@ -62,6 +62,18 @@ Una posible propuesta es limitar la primera fase a una prueba local con datos si
 
 Esta propuesta intenta reducir incertidumbre con una inversión acotada, pero también tiene costes: retrasa una decisión definitiva y ocupa tiempo de varias personas. Si producto necesita una fecha, la conversación debe mostrar qué puede entregarse con seguridad en ese plazo y qué riesgos no se pueden eliminar todavía.
 
+El [ejercicio de decisión](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/staff-review/DECISION-EXERCISE.md) hace explícita esa separación. Propone enseñar a producto una demostración con datos ficticios mientras ingeniería ensaya caídas, operaciones revisa la recuperación y seguridad examina qué datos entrarían en la cola. Eso permitiría **investigar**, si se acordaran tiempo y responsables; no autorizaría todavía tráfico real.
+
+También propone preparar respuestas para evidencias diferentes:
+
+| Observación hipotética | Respuesta que se llevaría a revisión |
+| --- | --- |
+| Un reintento causa dos efectos en el proveedor simulado. | Detener la promoción, registrar la secuencia y revisar el diseño. |
+| No aparecen duplicados en 100 repeticiones, pero faltan objetivos de recuperación y política de datos. | Mantener la prueba acotada; cero fallos observados no demuestra riesgo cero ni cubre las condiciones reales. |
+| Los criterios acordados se cumplen y las personas responsables revisan la evidencia. | La autoridad designada podría decidir si avanzar, dejando constancia de las condiciones. |
+
+No se han realizado estas pruebas ni celebrado esa revisión. La matriz sirve para practicar cómo ligar una recomendación a observaciones que podrían cambiarla; los criterios, responsables, autoridad y fecha siguen pendientes. Evita presentar como acuerdo una propuesta que otras personas aún no han podido examinar.
+
 Si persiste el desacuerdo, registra las alternativas, sus consecuencias, la información disponible y quién tiene autoridad para decidir. No conviertas el silencio de una persona en aprobación. Un ADR puede conservar el resultado y las condiciones para revisarlo, como vimos en la [entrega sobre RFC y design reviews](/posts/rfc-adr-design-review-decisiones-arquitectura).
 
 ## Una decisión documentada necesita seguimiento

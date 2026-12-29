@@ -75,6 +75,26 @@ Los eventos CUDA permiten medir operaciones en un stream; NVIDIA explica su uso 
 
 El [estudio de caso completo](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/engineering-case-study/CASE_STUDY.md) enlaza el código, el resultado registrado y las instrucciones de reproducción. La combinación de compilador y CUDA usada requirió una opción que omite una comprobación de compatibilidad; el documento la señala y recomienda una combinación oficialmente compatible para una reproducción nueva.
 
+### Una mediana menor puede acompañar a más fallos
+
+Otro [laboratorio local de servicios fiables](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/reliable-services) conserva las muestras individuales de una prueba de carga sintética. El servicio impone una espera de 20 ms y un máximo de cuatro trabajos activos; cliente y servidor se ejecutaron en el mismo proceso. Cada etapa envió 120 solicitudes con un cliente de bucle cerrado.
+
+| Concurrencia del cliente | Respuestas `200` | Respuestas `503` | p50 de todas | p50 solo de `200` |
+| ---: | ---: | ---: | ---: | ---: |
+| 4 | 120 | 0 | 23,17 ms | 23,17 ms |
+| 12 | 12 | 108 | 3,58 ms | 25,58 ms |
+
+Sería engañoso escribir que «la latencia mejoró al subir la concurrencia» basándose solo en la mediana de todas las respuestas. Con concurrencia 12, el 90 % de las solicitudes recibió un `503`, normalmente más rápido que una respuesta procesada. La mediana de las 12 respuestas exitosas fue `25,58 ms`; su p95 fue `27,26 ms`. Son muy pocas observaciones para caracterizar una cola o un servicio real. [Google SRE](https://sre.google/sre-book/monitoring-distributed-systems/) recomienda distinguir la latencia de respuestas fallidas y exitosas precisamente porque los errores rápidos pueden distorsionar el agregado.
+
+```bash
+node packages/engineering-case-study/load-evidence.mjs
+node --test packages/engineering-case-study/load-evidence.test.mjs
+```
+
+El análisis vuelve a calcular percentiles *nearest rank* a partir del JSON archivado; no vuelve a ejecutar la carga. Compara dos niveles de concurrencia de una ejecución sintética, no dos versiones ni una mejora de producto. Una conclusión útil para el caso sería que la saturación y los rechazos deben acompañar a la latencia, y que hace falta una prueba representativa antes de dimensionar un servicio.
+
+El roadmap también propone un estudio de caso de **PaySafe** con demo y métricas reproducibles. Ese entregable sigue pendiente: estos laboratorios son ejercicios independientes y no demuestran que PaySafe esté implementado. El caso de GPU y la prueba de carga sirven para practicar cómo presentar evidencia mientras se prepara ese trabajo.
+
 ## Explica qué hiciste y qué no puedes atribuirte
 
 Si varias personas o equipos participaron, distingue tu contribución de la del conjunto. «Coordiné el diseño de las pruebas» y «el equipo redujo el tiempo de despliegue» comunican responsabilidades diferentes. No atribuyas a una sola persona resultados que dependieron de otras.

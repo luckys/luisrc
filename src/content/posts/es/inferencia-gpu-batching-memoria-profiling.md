@@ -82,6 +82,30 @@ El [código completo](https://github.com/luckys/luisrc-blog-examples/tree/main/p
 
 La estimación divide el tamaño del batch por su mediana; no es una prueba sostenida de throughput. Entre 32 y 128 apenas cambia esa estimación, mientras la mediana por batch aumenta. Esto ilustra un compromiso para **este kernel** y esta ejecución, no un tamaño óptimo general. Los tiempos excluyen asignación, transferencias, cola, red e inicialización; la GPU compartía el entorno gráfico del equipo. La carga y la temperatura pueden cambiar los resultados.
 
+### El tiempo para llenar el batch también cuenta
+
+Para ver el efecto de la cola, simulemos ocho peticiones que llegan a intervalos exactos de `1 ms`, desde `t = 0` hasta `t = 7 ms`. Suponemos un único dispositivo libre, orden FIFO y batches de tamaño fijo. Como tiempo de ejecución usamos siempre la mediana del kernel archivada para cada tamaño: `0,119328 ms` para batch 1 y `0,123552 ms` para batch 8.
+
+```text
+llegadas:    0    1    2    3    4    5    6    7 ms
+batch 1:     cada petición se procesa al llegar
+batch 8:     primera espera ────────────────────┘ kernel ─→ respuesta común
+```
+
+| Política simulada | Latencia de la primera petición | Latencia de la última | p95 de las ocho |
+| --- | ---: | ---: | ---: |
+| Batch 1 | 0,119328 ms | 0,119328 ms | 0,119328 ms |
+| Batch 8 completo | 7,123552 ms | 0,123552 ms | 7,123552 ms |
+
+La primera petición del batch 8 espera `7 ms` a que llegue la última y después el tiempo supuesto de kernel. Con solo ocho observaciones, el p95 por *nearest rank* es simplemente la mayor latencia; no es una estimación estable de un percentil de producción. En esta simulación no hay tiempos de transferencia, preparación, red ni variación de ejecución. La mediana medida en GPU se reutiliza como una constante: **los tiempos de petición de la tabla son simulados**, no se midieron en la GPU ni en un servidor.
+
+```bash
+python3 packages/gpu-inference/fifo_batches.py
+python3 -m unittest discover -s packages/gpu-inference -p test_fifo_batches.py -v
+```
+
+El ejercicio exige batches completos; si no llegan suficientes solicitudes, no modela un timeout ni una respuesta parcial. Un servidor real puede limitar la espera y ejecutar batches incompletos, además de gestionar varias instancias y colas. La [documentación del batching dinámico de Triton](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html) describe estas opciones. Para elegir una política hacen falta las llegadas y los tiempos de servicio de todos los tamaños relevantes, medidos bajo carga representativa.
+
 ## Cómo encontrar el cuello de botella
 
 Antes de modificar el sistema, mide por separado preprocesamiento, espera en cola, transferencias, kernels y postprocesamiento. Usa un profiler para observar qué operaciones consumen tiempo, si hay huecos entre kernels y si el acceso a memoria o el cómputo parece limitar el trabajo. Las métricas agregadas de utilización por sí solas no explican la causa.

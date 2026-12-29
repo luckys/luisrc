@@ -53,7 +53,7 @@ Una métrica útil necesita población, ventana y denominador. Para el ejemplo p
 
 ```text
 tasa de confirmación a 30 minutos =
-  pedidos elegibles con pago confirmado dentro de 30 minutos
+  pedidos elegibles con confirmación disponible dentro de 30 minutos
   ─────────────────────────────────────────────────────────
   pedidos elegibles que iniciaron el pago hace al menos 30 minutos
 ```
@@ -74,6 +74,28 @@ rate = confirmed / len(orders)
 El código completo comprueba que la cohorte no esté vacía, que los identificadores sean únicos y que los estados sean conocidos. Sus pruebas verifican que los desconocidos permanezcan en el denominador. No procesa pagos, no consulta un proveedor y presupone que cada fila ya contiene el estado correcto a los 30 minutos.
 
 Estos números son inventados para explicar la definición. No representan una línea base real ni prueban que un cambio haya mejorado nada. Antes de fijar un objetivo habría que medir una línea base fiable, elegir una ventana y acordar el nivel de mejora con quienes responden por el resultado.
+
+### ¿Ocurrió a tiempo o lo supimos a tiempo?
+
+La palabra «confirmado» necesita una precisión adicional. En esta versión del indicador contamos la confirmación si **estaba disponible para el sistema antes o exactamente al cumplirse el minuto 30**. Esa no es necesariamente la misma pregunta que «el proveedor confirmó el pago antes del minuto 30», porque la información puede llegar después.
+
+Un segundo ejemplo, independiente de los 100 pedidos anteriores, usa cuatro pedidos iniciados a las `10:00 UTC`:
+
+| Pedido | Resultado | Ocurre | Disponible en el sistema | Estado conocido a las 10:30 |
+| --- | --- | --- | --- | --- |
+| A | Confirmado | 10:05 | 10:06 | Confirmado |
+| B | Rechazado | 10:12 | 10:13 | Rechazado |
+| C | Confirmado | 10:10 | 10:45 | Desconocido |
+| D | Confirmado | 10:45 | 10:50 | Desconocido |
+
+A las 12:00 ya conocemos todos los resultados, pero al reconstruir **qué se sabía a los 30 minutos**, C y D siguen siendo desconocidos en esa instantánea. La tasa es `1/4 = 25 %`. Si después quisiéramos medir cuántos pagos *ocurrieron* dentro de la ventana, obtendríamos otra métrica: C contaría aunque se conociera más tarde. Las dos preguntas pueden ser útiles; mezclarlas cambia el significado del indicador.
+
+```bash
+python3 packages/problem-framing/cohort_timeline.py
+python3 -m unittest discover -s packages/problem-framing -p test_cohort_timeline.py -v
+```
+
+El ejercicio excluye pedidos que aún no han cumplido los 30 minutos, incluye el límite exacto y exige fechas con zona horaria. Por simplicidad acepta como máximo un resultado terminal por pedido y rechaza duplicados o cronologías inválidas. No implementa un proveedor de pagos, correcciones ni conciliación. En una integración real habrá que acordar qué instante y qué fuentes gobiernan la métrica; por ejemplo, [Stripe documenta](https://docs.stripe.com/webhooks) que algunos resultados llegan mediante eventos asíncronos.
 
 ## Restricciones e invariantes antes de la solución
 

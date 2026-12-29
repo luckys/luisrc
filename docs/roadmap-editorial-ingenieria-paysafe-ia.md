@@ -3767,3 +3767,202 @@ entrenamiento; las cifras corresponden a una sola partición.
 Una auditoría lee las duraciones de los WAV sintéticos y detecta que los cuatro
 segmentos archivados superan sus límites. Tres pruebas cubren bordes y tiempos
 inválidos. No recorta, realinea ni vuelve a ejecutar los modelos.
+
+## 207. P151: correspondencia global de etiquetas de hablante
+
+Un laboratorio discreto enumera asignaciones uno a uno y muestra cómo una voz
+dividida entre etiquetas afecta a la DER, incluyendo y excluyendo solapamiento.
+Siete pruebas nuevas cubren permutaciones, asignación global y casos límite.
+Es una demostración factorial limitada a seis etiquetas, no un evaluador general
+ni una identificación de personas.
+
+## 208. P152: tiempo de entrega y continuidad de reproducción
+
+Una simulación de cola muestra que recibir 1,5 s de audio en 1,2 s desde la
+solicitud puede coexistir con una interrupción de 250 ms. Cuatro pruebas cubren
+colas, vaciados y entradas inválidas. Los tiempos son hipotéticos; no se mide
+la latencia de eSpeak ni se genera audio con este ejercicio.
+
+## 209. P153: resolución tardía de un turno cancelado
+
+Una prueba determinista ejecuta el script real con temporizadores y audio
+simulados: resuelve la promesa del turno antiguo después de iniciar el nuevo y
+comprueba que no pause su audio ni sobrescriba su estado. Complementa la prueba
+de navegador; no valida dispositivos ni cancelaciones de servidor.
+
+## 210. P154: marcas enteras y orden de presentación
+
+Una inspección con ffprobe del MP4 sintético archivado contrasta los primeros
+PTS y DTS de paquetes con los PTS y tipos de fotogramas decodificados. Dos
+pruebas comprueban la base temporal, el reordenamiento y los 96 fotogramas.
+El análisis es específico del archivo y no vuelve a codificar vídeo.
+
+## 211. P155: continuidad de identidad en las pistas archivadas
+
+Un análisis de asignación global sobre el informe sintético compara una pista
+fragmentada con otra conservada. Cinco pruebas verifican los recuentos y casos
+límite. La referencia incluye las oclusiones y conoce el origen de cada
+detección; no es una evaluación MOT oficial ni calcula HOTA.
+
+## 212. P156: precisión temporal frente a acierto de escena
+
+Una auditoría compara el intervalo archivado con el clip de voz conocido y
+con una copia desplazada 400 ms. Cinco pruebas cubren IoU, límites, errores y
+el resultado archivado.
+El acierto exacto es tautológico porque resultado y referencia comparten los
+tiempos de construcción; no constituye una evaluación independiente de ASR.
+
+## 213. P157: disponibilidad de etiquetas al ajustar un modelo histórico
+
+La revisión detectó que las tres etiquetas de entrenamiento maduran después
+del corte de test. La auditoría conserva los artefactos, detecta cero filas
+elegibles al ajuste supuesto y deja claro que la partición no es un backtest
+válido. Cinco pruebas cubren la disponibilidad, límites y filas inválidas.
+
+## 214. P158: reproducibilidad no implica validez histórica
+
+Una auditoría de los dos snapshots detecta las tres etiquetas indisponibles al
+ajuste supuesto y una corrección de importe sin fecha propia de disponibilidad.
+Dos pruebas contrastan ambos hallazgos. No se modifican los artefactos; la
+verificación byte a byte exige la versión de Python registrada en el manifiesto.
+
+## 215. P159: referencias de artefactos en el registro local
+
+Una inspección SQLite de solo lectura comprueba alias, versiones, runs y
+presencia de archivos en la copia archivada sin cargar modelos pickle. Cuatro
+pruebas incluyen alias alterado, archivo ausente y rutas inválidas. La revisión
+depende del esquema de MLflow 2.22.1 y no autentica ni ejecuta los artefactos.
+
+## 216. P160: contratos entre evaluación, puerta y registro
+
+Una auditoría semántica comprueba los resultados archivados y contrasta métrica,
+umbral, etapas, paquete y registro. Cinco pruebas introducen inconsistencias en
+copias temporales. Complementa la comprobación de hashes sin recalcular la
+evaluación ni probar recuperación ante todas las interrupciones.
+
+## 217. P161: límites inferibles de percentiles agregados
+
+Un análisis del informe de carga archivado acota cuántas solicitudes cumplen
+límites hipotéticos de 40 y 50 ms, sin inventar latencias individuales. Seis
+pruebas cubren percentiles, errores y datos inconsistentes. Describe una muestra
+local, no un intervalo de confianza ni el cumplimiento de un SLO de producción.
+
+## 218. P162: comparación emparejada con resultados agregados
+
+Un análisis enumera las tres tablas de aciertos compatibles con 28/30 y 23/30
+sobre los mismos ejemplos. Cinco pruebas cubren extremos y entradas inválidas.
+Sin resultados por caso no identifica la tabla observada ni calcula un intervalo
+para la diferencia; tampoco vuelve a ejecutar el modelo.
+
+## 219. P163: márgenes de clasificación y error de exportación
+
+Una auditoría de las puntuaciones ONNX de referencia relaciona la tolerancia
+por logit con la estabilidad del argmax en 30 filas. Cuatro pruebas cubren
+márgenes pequeños, empates y entradas inválidas. Depende de la cota ya archivada;
+no ejecuta ONNX ni demuestra equivalencia para datos nuevos.
+
+## 220. P164: espera de formación de batch frente a tiempo de kernel
+
+Una cola FIFO simulada usa las medianas GPU archivadas para comparar ocho
+llegadas con batches de 1 y 8. Cuatro pruebas cubren espera, dispositivo ocupado
+y entradas inválidas. Es una simulación sin timeout ni nueva medición de GPU.
+
+## 221. P165: coste de capacidad frente a rechazos
+
+Una comparación reutiliza el simulador interactivo con 0 y 30 segundos de
+retraso, y calcula el trabajo completado, rechazos y coste hipotético de
+workers. Tres pruebas nuevas cubren balance, coste e inputs inválidos. No modela
+coste de reserva, arranque ni facturación real.
+
+## 222. P166: vínculos entre model card y evidencias
+
+La ficha enlaza la matriz, el resumen de MLflow y el informe de drift. Una
+auditoría contrasta recuentos, algunos identificadores y el artefacto con esas
+fuentes; cinco pruebas introducen discrepancias controladas. No repite la
+inferencia ni valida todas las afirmaciones o la procedencia de los datos.
+
+## 223. P167: alineación de predicciones antes de la puerta
+
+Un ejercicio invierte registros del fixture Iris y compara por posición o por
+claves sintéticas: produce 12/30 frente a 28/30 sin cambiar las predicciones.
+Cinco pruebas cubren orden, duplicados y claves ausentes. La puerta original
+no integra la unión; los identificadores pertenecen al fixture didáctico.
+
+## 224. P168: disponibilidad del resultado de pago en el corte
+
+Un segundo ejemplo ficticio distingue cuándo ocurre un resultado y cuándo se
+conoce, excluye cohortes inmaduras y mantiene desconocida una confirmación que
+llega tras los 30 minutos. Cuatro pruebas nuevas cubren límites, fechas y filas
+inválidas. No procesa pagos ni implementa conciliación o correcciones.
+
+## 225. P169: eventos perdidos y reintentos con otro identificador
+
+Dos escenarios en memoria muestran una caída aparente de conversión al perder
+una creación y un aumento de eventos únicos cuando una copia usa otro ID.
+Dos pruebas nuevas comprueban los recuentos; no se mide transporte real ni se
+identifican pérdidas en producción.
+
+## 226. P170: asignación equilibrada y resultados ausentes
+
+Un escenario hipotético oculta 200 resultados de B y calcula cobertura y
+límites aritméticos para la diferencia entre grupos. Cuatro pruebas cubren
+ausencias, observación completa y valores inválidos. No es un intervalo de
+confianza ni modifica el experimento original de resultados completos.
+
+## 227. P171: migración, fallos y objetivo temporal del RFC
+
+El RFC compara también la opción HTTP actual y enlaza un plan propuesto con
+matriz de interrupciones, drenaje y preguntas para revisión. El artículo
+distingue el límite de trabajo de 20 minutos del objetivo de 15 minutos. No se
+ha ejecutado la prueba de concepto ni se ha aprobado una decisión de producción.
+
+## 228. P172: sensibilidad del coste de extracción
+
+Un cálculo determina el ahorro mensual adicional necesario para compensar el
+sobrecoste de extracción en seis meses y muestra un escenario alternativo.
+Cuatro pruebas nuevas cubren el umbral, amortización y entradas inválidas. Los
+importes y beneficios son hipotéticos y no representan un TCO completo.
+
+## 229. P173: consumidor de ESM y tipos desde el tarball
+
+Una prueba empaqueta la biblioteca privada y extrae el artefacto en un proyecto
+temporal para comprobar importación pública, límites de exports y tipos con
+TypeScript estricto. No instala desde un registro ni sustituye una matriz de
+versiones, licencia de distribución, publicación o revisión externa.
+
+## 230. P174: latencia agregada y errores en un caso reproducible
+
+Un análisis de la captura sintética de `reliable-services` separa la mediana
+global de la de respuestas exitosas y muestra 108 rechazos de 120 solicitudes
+con concurrencia 12. Cuatro pruebas recalculan los resultados archivados. No es
+un benchmark de PaySafe: su estudio de caso, implementación y demo continúan
+pendientes de la ruta PS01–PS10.
+
+## 231. P175: negociación y decisión condicionadas por evidencia
+
+Un ejercicio amplía la revisión ficticia con intereses, fases, observaciones
+que cambiarían la recomendación y campos de seguimiento pendientes. No se ha
+celebrado una revisión real, asignado autoridad ni aprobado producción.
+
+## 232. PS01: primeras transacciones locales de PaySafe
+
+Se añadió una entrega en español y un paquete didáctico propio con PostgreSQL
+18.4, TypeScript y cinco pruebas de integración. La salida archivada muestra
+los recuentos en autocommit, rollback y commit; también se comprueban el estado
+abortado y un savepoint. El paquete aún no implementa proveedor, cobros,
+idempotencia, reconciliación ni las capacidades de las entregas posteriores.
+
+## 233. PS02: integridad y representación monetaria
+
+Se añadió una migración educativa para el esquema vacío, tipos de dominio,
+`Money` con unidades menores enteras y seis pruebas reales en PostgreSQL 18.4.
+La evidencia incluye errores SQLSTATE, duplicados por ámbito, una carrera de dos
+sesiones y fallo de migración sobre datos anteriores. No se validan códigos ISO,
+reglas entre importes, efectos del proveedor ni idempotencia de cobros.
+
+## 234. PS03: instantáneas y write skew con dos sesiones
+
+Se añadió una entrega en español, un diagrama y siete pruebas reales con
+PostgreSQL 18.4. Las pruebas intercalan lecturas y commits sin temporizadores,
+comparan lecturas repetidas y fantasmas, y observan write skew en Repeatable
+Read frente a `40001` en Serializable. No implementan reintentos ni PSP.

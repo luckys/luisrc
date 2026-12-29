@@ -41,7 +41,7 @@ El manifiesto de nuestro ejercicio registra hashes SHA-256 de la entrada, el có
 
 La primera versión contiene los seis eventos ficticios de la entrega anterior. En la segunda cambiamos el importe de E1 de `1.000` a `1.100` céntimos, como si se hubiera corregido la fuente. Conservamos las dos copias; no sobrescribimos la primera.
 
-La operación E2 consulta el historial de las 24 horas anteriores. Por eso su característica `previous_24h_amount_cents` pasa de `1.000` en la tabla v1 a `1.100` en v2. La corrección se propaga siguiendo la misma regla temporal y de disponibilidad; no editamos directamente la característica derivada.
+La operación E2 consulta el historial de las 24 horas anteriores. Por eso su característica `previous_24h_amount_cents` pasa de `1.000` en la tabla v1 a `1.100` en v2. La corrección se propaga siguiendo la misma regla implementada; no editamos directamente la característica derivada. Sin embargo, v2 conserva la fecha de disponibilidad original de E1 y **no registra cuándo se conoció la corrección**. Por tanto, no podemos asegurar que el valor corregido estuviera disponible al decidir E2: v2 demuestra el efecto de cambiar una instantánea, no una reconstrucción histórica fiel de esa corrección.
 
 | Versión | SHA-256 de la tabla, abreviado | SHA-256 del modelo, abreviado |
 | --- | --- | --- |
@@ -55,6 +55,15 @@ Los hashes completos están en los manifiestos del [laboratorio](https://github.
 Entrenamos una regresión logística didáctica desde cero con las dos características del historial. La media y la escala se calculan únicamente con las tres filas de `train`; el descenso de gradiente usa `500` pasos, una tasa fija y regularización L2. Los parámetros, las medias, las escalas y los nombres de las características se guardan como JSON. La evaluación sobre las dos filas de `test` se guarda en un archivo separado.
 
 Las dos versiones producen coeficientes distintos. En este ejemplo, los pesos pasan aproximadamente de `[1,0912, 0,9584]` a `[1,0641, 0,9824]`. No debemos interpretar ese cambio como una mejora: solo hay tres filas de entrenamiento y dos de test, ambas con el mismo objetivo. El modelo existe para demostrar trazabilidad, no para resolver un problema real.
+
+Además, en ambas versiones las tres etiquetas de entrenamiento maduraron después del instante que marca el inicio de test. Tal como explicamos en la [auditoría temporal de la entrega anterior](/posts/datos-ml-pipelines-calidad-linaje), esta partición no permite simular un entrenamiento realizado antes de esas predicciones. La evaluación archivada es una salida técnica reproducible, no una estimación válida de rendimiento histórico.
+
+```bash
+python3 packages/ml-versioned-experiment/audit_history.py
+python3 -m unittest discover -s packages/ml-versioned-experiment -p test_audit_history.py -v
+```
+
+La auditoría encuentra E1, E2 y E4 sin etiqueta disponible en el instante de ajuste supuesto, en los dos snapshots. También detecta que el importe de E1 cambia y que no existe un campo para la fecha de disponibilidad de esa revisión. Lee los CSV y las tablas archivadas sin modificarlos; no puede inferir cuándo ocurrió realmente la corrección.
 
 El verificador vuelve a leer cada snapshot, reconstruye la tabla con el código versionado, vuelve a entrenar y compara los bytes del modelo y de la evaluación con los artefactos archivados. En el contenedor utilizado, ambas versiones se reprodujeron byte por byte. Una prueba adicional cambia una etiqueta de test y comprueba que no modifica las medias, escalas ni coeficientes ajustados con entrenamiento; el hash del dataset completo sí cambia, como debe hacerlo.
 
@@ -78,6 +87,8 @@ Del mismo modo, un hash calculado junto al archivo sirve para detectar cambios a
 ## Feature store y train/serve skew
 
 Una **feature store** puede ayudar a definir, almacenar y recuperar características para entrenamiento y para inferencia. Algunas herramientas ofrecen *point-in-time joins* para recuperar valores históricos sin usar información posterior a cada decisión. La utilidad depende de su configuración y de la calidad temporal de las fuentes; utilizar una feature store no elimina automáticamente el leakage. La [documentación de Feast sobre point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins) describe ese problema.
+
+Una reconstrucción de revisiones necesita conservar tanto la fecha a la que se refiere cada valor como cuándo estuvo disponible cada versión. Una consulta que solo limite la fecha del evento puede seleccionar una corrección incorporada después de la decisión histórica. Por ejemplo, la documentación citada de Feast advierte que su comportamiento predeterminado filtra el tiempo del evento y que el tiempo de creación usado para desduplicar no se filtra de forma general contra el instante consultado. Hay que comprobar las opciones y la semántica de la versión y fuente utilizadas; guardar el snapshot actual no recupera mágicamente revisiones que ya se han perdido.
 
 El **train/serve skew** aparece cuando una característica se calcula o se interpreta de forma distinta al entrenar y al servir predicciones. Por ejemplo, el entrenamiento podría usar una ventana abierta de 24 horas mientras el servicio incluye el límite, o una parte podría expresar importes en euros y otra en céntimos. Versionar la definición, compartir código cuando sea posible y comparar ejemplos concretos entre ambos caminos ayuda a detectar esas diferencias.
 

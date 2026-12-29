@@ -72,6 +72,35 @@ Una muestra de `2,11 s` tarda ese tiempo en reproducirse a velocidad normal, per
 
 Un sistema puede empezar a reproducir mientras continúa generando, pero el streaming introduce problemas de fragmentación, pausas, cancelación y sincronización. Este laboratorio genera archivos completos y no mide latencia ni real-time factor.
 
+### Un promedio favorable no evita los cortes
+
+Imagina que, desde el instante de la solicitud, un reproductor recibe tres fragmentos ya decodificados de `500 ms` cada uno. Empieza a reproducir el primero en cuanto llega y guarda en cola los siguientes:
+
+| Fragmento | Llega a | Se reproduce entre |
+| --- | ---: | ---: |
+| 1 | 300 ms | 300–800 ms |
+| 2 | 1050 ms | 1050–1550 ms |
+| 3 | 1200 ms | 1550–2050 ms |
+
+```text
+reloj (ms)      0       300       800   1050    1200    1550    2050
+entrega                 [1]              [2]     [3]
+reproducción            |──── 1 ────| pausa |──── 2 ────|──── 3 ────|
+```
+
+El último fragmento llega a los `1200 ms`, antes de que transcurran los `1500 ms` que dura el audio completo: el cociente entre ambos tiempos es `0,8`. Sin embargo, la reproducción se queda sin datos entre `800` y `1050 ms`, una interrupción de `250 ms`. Un promedio de toda la respuesta esconde la irregularidad entre fragmentos.
+
+Ese cociente es **tiempo transcurrido de entrega desde la solicitud / duración del audio** en esta simulación. Incluye la espera inicial y las llegadas supuestas; no es una medida del tiempo activo de cómputo ni una latencia observada de eSpeak. El primer audio se oye a los `300 ms` solo porque aquí suponemos decodificación instantánea, reproducción inmediata y ningún búfer inicial ni retraso del dispositivo. En una aplicación real la llegada del primer byte y el primer sonido audible son eventos diferentes.
+
+Podemos repetir el cálculo sin generar audio:
+
+```bash
+python3 packages/audio-tts-prosody/stream_timeline.py
+python3 -m unittest discover -s packages/audio-tts-prosody -p 'test_stream_timeline.py' -v
+```
+
+Un búfer inicial mayor podría absorber variaciones de llegada, a costa de retrasar el inicio. En producción hay que medir por separado red, decodificación, cola y salida del dispositivo, además de registrar cuándo se vacía el búfer. También hay un compromiso de prosodia: enviar texto demasiado pronto puede privar al sintetizador del contexto necesario para entonar la frase; esperar más texto aumenta la latencia. La [documentación de ElevenLabs sobre audio en streaming](https://elevenlabs.io/docs/eleven-api/concepts/audio-streaming) describe ambos aspectos. Las pruebas del ejemplo verifican la aritmética de esta cola idealizada, no el rendimiento de un proveedor.
+
 ## Reproducir las muestras
 
 El [laboratorio de ejemplo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/audio-tts-prosody) conserva los WAV, el texto, los parámetros solicitados y la versión del motor utilizada. La función local pasa el texto al sintetizador, recoge sus muestras y escribe PCM mono. Las pruebas comprueban que ambas muestras usan el mismo texto y voz, y que la duración y el formato coinciden con sus metadatos.

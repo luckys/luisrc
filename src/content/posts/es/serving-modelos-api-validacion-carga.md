@@ -93,6 +93,21 @@ Una caché puede ayudar cuando se repiten entradas y el resultado es válido dur
 
 Un **SLO** define un objetivo interno medible, por ejemplo una proporción de solicitudes válidas por debajo de una latencia en una ventana concreta. Un **SLA** es un compromiso acordado con consumidores que suele incluir condiciones y consecuencias. Antes de fijar cualquiera de ellos necesitamos medir el sistema representativo, definir qué errores y percentiles cuentan y observarlo durante suficiente tiempo.
 
+### Qué podemos deducir de los percentiles guardados
+
+Supongamos una regla ilustrativa: una solicitud válida es «buena» si responde `200` y termina en **50 ms o menos**. La proporción sería `solicitudes buenas / solicitudes válidas`; los errores formarían parte del denominador. La [guía de Google sobre SLI y SLO](https://sre.google/sre-book/service-level-objectives/) explica por qué las medidas y sus objetivos deben definirse antes de interpretar el servicio.
+
+En la ejecución archivada todas las `200` solicitudes recibieron `200`. El p95 de las respuestas exitosas fue `47,80 ms`. Con *nearest rank*, el p95 de 200 valores es el valor ordenado en la posición `ceil(0,95 × 200) = 190`. Por tanto, sabemos que **al menos 190 de 200** respuestas duraron 50 ms o menos. La cifra exacta puede estar entre 190 y 200: no conservamos los tiempos individuales.
+
+Si cambiamos el límite hipotético a **40 ms**, el p50 de `25,48 ms` garantiza al menos `100` respuestas dentro del límite, pero el p95 de `47,80 ms` implica que como máximo hubo `189`. El porcentaje está entre `50 %` y `94,5 %`; la muestra no alcanzaría un objetivo hipotético del `95 %` con ese límite. Estos intervalos son consecuencias de los percentiles guardados, no intervalos estadísticos de confianza.
+
+```bash
+python3 packages/ml-serving/slo_bounds.py
+python3 -m unittest discover -s packages/ml-serving -p test_slo_bounds.py -v
+```
+
+El cálculo trata como válidas las solicitudes de esta prueba y como buenas solo las respuestas `200` dentro del límite. Si hubiese errores, permanecerían en el denominador aunque los percentiles se calcularan solo con éxitos. Es una elección de ejemplo: un SLI real necesita definir qué tráfico es válido, cómo cuenta rechazos y timeouts, el periodo y dónde empieza y termina la medición. Una ejecución local cerrada de 200 solicitudes no establece el cumplimiento de un SLO de producción.
+
 ## Reproducir el laboratorio
 
 El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/ml-serving) contiene la API, las pruebas y el informe de esta ejecución. Se apoya en el artefacto local del laboratorio de MLflow y en la imagen fijada:

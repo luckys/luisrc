@@ -100,6 +100,27 @@ En este ejemplo el desplazamiento de entrada coincide con una caída de accuracy
 
 Los intervalos Wilson ilustran la incertidumbre de una proporción con muestra pequeña bajo un modelo binomial. La partición es estratificada por clase, de modo que sus hipótesis no describen perfectamente este diseño; no debemos leerlos como garantías exactas. Tampoco hemos calculado un intervalo para la diferencia emparejada entre condiciones.
 
+### La diferencia es conocida; los cambios por caso no
+
+El descenso observado es `23/30 − 28/30 = −5/30`, unos **−16,7 puntos porcentuales** en esta muestra. Las dos condiciones usan los mismos 30 ejemplos, así que las comparaciones de acierto están emparejadas. Para estudiar esa relación necesitaríamos saber, para cada ejemplo, si fue correcto en ambas condiciones, solo en una o en ninguna.
+
+El informe archivado conserva los dos recuentos agregados, pero no esa tabla por caso. Los datos publicados son compatibles con tres tablas distintas:
+
+| Correcto en ambas | Solo sin cambio | Solo desplazada | Incorrecto en ambas |
+| ---: | ---: | ---: | ---: |
+| 21 | 7 | 2 | 0 |
+| 22 | 6 | 1 | 1 |
+| 23 | 5 | 0 | 2 |
+
+En todas, la primera condición acierta `28` veces y la segunda `23`. Sin embargo, los casos cuyo resultado cambia pueden ser `9`, `7` o `5`. Por ejemplo, en la primera fila siete ejemplos pasan de correcto a incorrecto y dos pasan de incorrecto a correcto; el balance sigue siendo cinco aciertos menos. **No sabemos cuál de las tres filas ocurrió** a partir del informe agregado.
+
+```bash
+python3 packages/ml-drift/paired_bounds.py
+python3 -m unittest discover -s packages/ml-drift -p test_paired_bounds.py -v
+```
+
+El script enumera las tablas compatibles con los recuentos archivados; no calcula un intervalo de confianza ni reconstruye predicciones individuales. Para una comparación emparejada de verdad habría que conservar identificadores estables y el resultado de cada condición, respetando la política de datos. Algunas técnicas para diferencias de proporciones emparejadas utilizan explícitamente esas celdas, como muestra la [documentación de statsmodels](https://www.statsmodels.org/dev/generated/statsmodels.stats.proportion.confint_proportions_paired.html). Incluso disponiendo de ellas, habría que tener en cuenta el muestreo estratificado y la falta de independencia respecto al test usado anteriormente.
+
 ## La incertidumbre también afecta al drift
 
 El laboratorio calcula un intervalo bootstrap percentil aproximado del 95 % para el PSI, remuestreando por separado referencia y muestra reciente mil veces con semilla fija. Para la condición sin cambio obtuvo aproximadamente `0,023–0,656`; para la entrada desplazada, `1,028–3,178`.

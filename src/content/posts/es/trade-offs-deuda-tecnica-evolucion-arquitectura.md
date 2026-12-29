@@ -82,6 +82,28 @@ Una evaluación de **total cost of ownership** (**TCO**) debería incluir tambi�
 
 El **coste de oportunidad** pregunta qué dejamos de hacer al dedicar el equipo a esta iniciativa. Si las horas de ingeniería ya se han convertido en euros en la tabla, no debemos sumarlas de nuevo como otro gasto monetario sin explicar qué concepto adicional estamos valorando.
 
+### ¿Qué tendría que cambiar para compensar la extracción?
+
+En lugar de tratar las cifras de la tabla como predicciones, podemos calcular un **umbral de sensibilidad**. La extracción cuesta `13.600 €` más al principio: `(260 − 90) × 80`. Además, con las hipótesis actuales cuesta `1.360 €` más al mes: `(24 − 12) × 80 + (900 − 500)`.
+
+Para igualar el coste de modularizar al finalizar seis meses, tendría que aportar un ahorro adicional constante de al menos:
+
+```text
+ahorro mensual necesario = sobrecoste inicial / meses + sobrecoste mensual
+                         = 13.600 / 6 + 1.360 ≈ 3.626,67 € al mes
+```
+
+Ese ahorro debe ser **adicional a lo que ya está contado**. Por ejemplo, si parte de las 24 horas mensuales del servicio ya incluye atender incidencias, no podemos volver a contar como beneficio el mismo tiempo evitado. Tampoco sabemos aún si la extracción reduciría incidentes, permitiría más despliegues o generaría ese ahorro.
+
+Como escenario puramente hipotético, si existiera un ahorro verificable de `4.000 €/mes` desde el primer mes y se mantuvieran las demás cifras, la diferencia acumulada a seis meses sería `21.760 − 6 × 4.000 = −2.240 €`: la extracción resultaría más barata en este modelo. Compensaría el sobrecoste inicial después de aproximadamente `13.600 / (4.000 − 1.360) = 5,15 meses`. Si el ahorro no supera `1.360 €/mes`, no compensa el sobrecoste inicial bajo estas hipótesis constantes.
+
+```bash
+python3 packages/architecture-tradeoffs/sensitivity.py
+python3 -m unittest discover -s packages/architecture-tradeoffs -p test_sensitivity.py -v
+```
+
+Este cálculo no incorpora inflación, descuento financiero, cambios de carga, costes de transición omitidos ni incertidumbre sobre el ahorro. Además, supone que el beneficio empieza inmediatamente y se mantiene cada mes. Si aparece más tarde o tiene costes propios, hay que modificar el modelo. El análisis de sensibilidad señala **qué dato convendría investigar**; no demuestra que dicho ahorro exista. Una [guía de análisis de alternativas](https://www.dau.edu/sites/default/files/2024-06/PS%20BCA%20Guidebook%20Final%20Version%2027%20June%202024.pdf) recomienda explicitar las variables modificadas y cómo afectan a la decisión.
+
 ## Una decisión condicionada, no una regla universal
 
 Para este escenario preferimos **reforzar primero los límites del módulo dentro del monolito**. La razón es que, con los datos propuestos, la extracción añade trabajo y operación sin un beneficio independiente demostrado. No tenemos una medición que permita afirmar que el monolito cumplirá cualquier carga futura.

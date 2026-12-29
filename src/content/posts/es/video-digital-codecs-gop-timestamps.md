@@ -93,6 +93,30 @@ En los primeros paquetes de la versión de GOP 48, `ffprobe` informa, en segundo
 
 La **time base** indica la unidad en la que se expresan los timestamps enteros de una pista. Cuando combinamos audio y vídeo o convertimos formatos, es necesario respetar esas unidades, los offsets y las reglas de sincronización. Ordenar paquetes simplemente por PTS o igualar PTS y DTS puede romper un flujo con reordenación.
 
+### Seguir el reordenamiento con los datos del archivo
+
+El MP4 de bitrate alto conserva una base temporal de `1/12288 s`. `ffprobe` muestra estos primeros paquetes en el orden en que los entrega el contenedor:
+
+| Paquete | PTS entero | DTS entero | PTS en segundos |
+| --- | ---: | ---: | ---: |
+| 1 | 0 | −1024 | 0 |
+| 2 | 1536 | −512 | 0,125 |
+| 3 | 512 | 0 | 0,041667 |
+| 4 | 1024 | 512 | 0,083333 |
+
+El segundo paquete tiene un PTS posterior al tercero y al cuarto. Al consultar los **fotogramas decodificados**, los primeros PTS aparecen como `0, 512, 1024, 1536`, con tipos `I, B, B, P`. Esto permite observar en este archivo la diferencia entre el orden de los datos comprimidos y el orden de presentación; no debemos asumir que cualquier formato tiene siempre una correspondencia de un paquete por fotograma.
+
+La conversión usa la base de tiempo, no los FPS como si fueran la unidad del timestamp. Por ejemplo, `1536 × 1/12288 = 1/8 s`. Entre dos fotogramas consecutivos de esta secuencia hay `512` unidades, es decir, `512/12288 = 1/24 s`. Los DTS negativos indican posiciones en la escala temporal del flujo, no una medición de tiempo real transcurrido antes de pulsar «reproducir». La [referencia de `AVPacket`](https://ffmpeg.org/doxygen/trunk/structAVPacket.html) documenta estas marcas en unidades de la base temporal del stream y señala que pueden no estar disponibles.
+
+El laboratorio consulta el MP4 archivado, sin volver a codificarlo:
+
+```bash
+python3 packages/video-fundamentals/timestamp_trace.py
+python3 -m unittest discover -s packages/video-fundamentals -p 'test_timestamp_trace.py' -v
+```
+
+Las pruebas contrastan los primeros valores, los tipos de fotograma y los 96 fotogramas decodificados de **este archivo**. No demuestran que todos los vídeos tengan PTS crecientes, DTS negativos o una base de tiempo de `1/12288`.
+
 ## Reproducir el laboratorio
 
 El [código completo](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/video-fundamentals) genera la fuente, codifica los archivos, consulta frames y paquetes con `ffprobe`, extrae el fotograma 48 y guarda un informe. Una de las operaciones de extracción es:

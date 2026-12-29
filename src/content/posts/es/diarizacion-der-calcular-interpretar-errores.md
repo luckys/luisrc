@@ -68,7 +68,31 @@ La cifra describe esta anotación y esta hipótesis concretas. No significa que 
 
 Un sistema podría llamar `0` a la voz que la referencia llama `B` y `1` a la voz que la referencia llama `A`. El nombre, por sí solo, no es un error. Antes de medir la confusión, un evaluador establece una correspondencia entre las etiquetas de referencia y las del sistema según el protocolo elegido.
 
-Esa correspondencia se calcula sobre la grabación o región de evaluación, no se cambia a conveniencia en cada segundo para borrar errores. Puede haber distinto número de etiquetas en cada lado; un evaluador general debe contemplarlo. En nuestro ejemplo las letras ya están alineadas: no hemos implementado un algoritmo de correspondencia ni una evaluación general de diarización.
+Esa correspondencia se calcula sobre la grabación o región de evaluación, no se cambia a conveniencia en cada segundo para borrar errores. Puede haber distinto número de etiquetas en cada lado; un evaluador general debe contemplarlo. En el primer ejemplo las letras ya están alineadas; a continuación veremos una correspondencia calculada para un caso pequeño.
+
+### Un ejemplo con etiquetas todavía sin asociar
+
+Supongamos ahora que la referencia mantiene las seis filas anteriores, pero la hipótesis devuelve `x`, `x`, `y`, `z`, `x+y` y `z`. A partir de esas filas construimos una matriz que cuenta cuántos segundos coinciden cada etiqueta de hipótesis y cada hablante de referencia. El solapamiento contribuye a cada pareja activa:
+
+| Hipótesis | Referencia A | Referencia B |
+| --- | ---: | ---: |
+| x | 3 | 1 |
+| y | 1 | 2 |
+| z | 0 | 1 |
+
+La mejor asignación **uno a uno** para toda la región es `x → A` e `y → B`: suma cinco segundos de coincidencia. `z` queda sin pareja, aunque aparece durante un turno de B. El sistema ha repartido esa voz entre dos etiquetas y no puede recibir crédito por ambas como si fueran una sola. En los seis intervalos hay un segundo de confusión, uno de falsa alarma y seis segundos de hablante de referencia: `DER = 2/6 = 33,3 %`.
+
+La elección tiene que ser global. Si una matriz alternativa contiene `x-A = 3`, `x-B = 2`, `y-A = 2` e `y-B = 0`, elegir primero la pareja individual más grande (`x-A`) solo consigue tres coincidencias en total. En cambio, `x-B` junto con `y-A` suma cuatro. Por eso una estrategia voraz no garantiza la mejor correspondencia. La [documentación de pyannote.metrics](https://pyannote.github.io/pyannote-metrics/reference.html) describe una asignación óptima uno a uno mediante el algoritmo húngaro.
+
+El [laboratorio](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/diarization-error-example) incluye `mapping_demo.py`, que enumera asignaciones posibles en ejemplos diminutos y selecciona la que maximiza la coincidencia. Para reproducirlo:
+
+```bash
+cd packages/diarization-error-example
+python3 mapping_demo.py
+python3 -m unittest -v test_mapping_demo.py
+```
+
+Al excluir el solapamiento, el ejemplo vuelve a calcular la correspondencia sobre las filas restantes y obtiene `2/4 = 50 %`. En este caso concreto la asignación elegida no cambia, pero podría cambiar con otros datos. El código limita la búsqueda a seis etiquetas por lado porque enumerar permutaciones crece factorialmente; solo maneja intervalos uniformes de un segundo, sin collar ni límites arbitrarios. Los empates se resuelven por orden de etiqueta. Es una demostración didáctica, no un evaluador validado ni una forma de identificar personas: utiliza la referencia para calcular la correspondencia.
 
 ## Qué cambia al excluir el solapamiento
 
