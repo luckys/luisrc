@@ -33,7 +33,7 @@ Las rutas de la tabla son relativas a `src/content/posts/es/`. «Mantener» sign
 | `python-asyncio-semaforo-cola-admision.md` | Ampliado; pendiente de revisión final | Distingue admisión y trabajo activo y añade fallo de consumidor con gather y TaskGroup; no mide memoria. |
 | `python-gil-actualizaciones-perdidas-lock.md` | Ampliado; pendiente de revisión final | Compara lock solo de escritura, locks por hilo y sección crítica compartida con barreras; cuatro pruebas en CPython 3.12.3. El curso explica GIL, CPU y E/S; este caso estudia una invariante compuesta. |
 | `python-procesos-hilos-cpu-coste-arranque.md` | Ampliado; pendiente de revisión final | Añade tres pools spawn por tamaño con tres lotes cada uno y recuentos de procesos observados; cuatro pruebas en CPython 3.12.3. El curso explica executors y serialización, el artículo investiga reutilización y límites de medición. |
-| `python-main-import-identidad-estado-modulo.md` | Mantener y revisar | Explica identidad de módulos con un fallo reproducible. |
+| `python-main-import-identidad-estado-modulo.md` | Ampliado; pendiente de revisión final | Reproduce clases de excepción duplicadas y contrasta una definición compartida; cuatro pruebas aisladas en CPython 3.12.3. |
 | `python-importacion-fallida-efectos-secundarios.md` | Ampliado; pendiente de revisión final | Prueba el fallo original y una inicialización local explícita con reintentos secuenciales; no cubre concurrencia ni efectos externos. |
 | `typescript-tipos-estructurales-filtracion-datos.md` | Ampliado; pendiente de revisión final | Laboratorio con TypeScript 5.9.3 y JSON real compara proyección superficial y anidada; la validación de entrada se trata en el curso. |
 
@@ -117,3 +117,5 @@ Revisión posterior de carreras Node: el curso del acortador usa un UPDATE atóm
 
 
 Revisión posterior de procesos: el curso `17.concurrent-indexer/02.cycle-2-processpool-and-queues.md` enseña ProcessPoolExecutor, orden y serialización. El artículo añade una observación de lotes sucesivos en pools spawn reutilizados y recuentos de procesos que devuelven resultados. No mide métodos alternativos ni una carga de producción.
+
+Revisión posterior de identidad de módulos: el curso consultado usa el guard de entrada para procesos; el borrador investiga la identidad bajo `-m` y su efecto en la selección de excepciones. Dos escenarios nuevos ejecutados en procesos independientes contrastan clase duplicada y clase compartida; no cubren recarga ni importaciones por nombres alternativos.

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="title desc">
+<title id="title">Dos módulos, dos clases de excepción</title><desc id="desc">La clase ejecutada en main y la clase importada son diferentes. El manejador específico no captura la instancia, pero el manejador de ValueError sí.</desc>
+<rect width="1000" height="430" fill="#f7f9fc"/><g font-family="sans-serif" fill="#17233b">
+<text x="40" y="46" font-size="25" font-weight="bold">Un archivo ejecutado bajo dos nombres</text>
+<rect x="40" y="83" width="405" height="120" rx="12" fill="#dbeafe" stroke="#2563eb"/><text x="62" y="119" font-size="21" font-weight="bold">__main__</text><text x="62" y="152" font-size="19">PaymentError A → instancia</text><text x="62" y="181" font-size="17">hereda de ValueError</text>
+<rect x="555" y="83" width="405" height="120" rx="12" fill="#fef3c7" stroke="#d97706"/><text x="577" y="119" font-size="21" font-weight="bold">app.errors_duplicate</text><text x="577" y="152" font-size="19">PaymentError B → except</text><text x="577" y="181" font-size="17">hereda de ValueError</text>
+<text x="416" y="240" font-size="22" font-weight="bold">A ≠ B</text>
+<path d="M245 203 L245 290 L500 290" fill="none" stroke="#2563eb" stroke-width="3"/><path d="M755 203 L755 290 L500 290" fill="none" stroke="#d97706" stroke-width="3"/>
+<rect x="160" y="320" width="680" height="72" rx="12" fill="#e2e8f0"/><text x="190" y="350" font-size="19">except B no coincide; except ValueError sí coincide</text><text x="190" y="378" font-size="16">Una definición compartida permite usar la misma clase en este intérprete.</text>
+</g></svg>

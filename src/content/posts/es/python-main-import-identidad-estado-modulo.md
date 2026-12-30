@@ -73,6 +73,35 @@ La lista del módulo ejecutado recibió el registro. Al importar `app.duplicate`
 
 El ejemplo fuerza el segundo import para hacer visible el problema. En una aplicación puede ser indirecto: un comando importa un plugin y ese plugin importa a su vez una variable o clase desde el módulo usado como punto de entrada. Las dos ejecuciones también pueden producir dos objetos de clase distintos, con consecuencias para comparaciones de identidad o `isinstance`.
 
+## Cuando dos excepciones con el mismo código no son la misma clase
+
+El estado duplicado no es el único síntoma. Cada ejecución de una sentencia `class` crea una clase: si la definición de `PaymentError` está en el archivo ejecutado como `__main__`, volver a importar ese archivo puede crear otra clase con el mismo nombre y código. Un manejador que espera la segunda no captura necesariamente una instancia de la primera.
+
+![Diagrama de las dos clases PaymentError y sus manejadores](/assets/visuals/python-module-identity/exception-identity.svg)
+
+En el [ejemplo completo `errors_duplicate.py`](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-module-identity/app/errors_duplicate.py), ambas clases heredan de `ValueError`. El punto de entrada crea una instancia de su clase local, importa el mismo archivo por `app.errors_duplicate` e intenta capturarla con la clase importada:
+
+```python
+imported = importlib.import_module('app.errors_duplicate')
+error = PaymentError('payment rejected')  # clase definida en __main__
+try:
+    raise error
+except imported.PaymentError:
+    handler = 'specific'
+except ValueError:
+    handler = 'fallback'
+```
+
+Con CPython 3.12.3, ejecutar `python3 -m app.errors_duplicate` en el directorio del laboratorio devuelve:
+
+```json
+{"same_class": false, "is_imported_error": false, "handler": "fallback"}
+```
+
+El manejador general se usa aquí para observar el resultado sin terminar el proceso con una excepción sin capturar. Sin ese segundo `except`, la excepción saldría del bloque si no hubiera otro manejador apropiado. Python selecciona un `except` por la clase de la excepción y su jerarquía, no por el texto de su nombre; consulta la [referencia de la sentencia `try`](https://docs.python.org/3.12/reference/compound_stmts.html#except-clause).
+
+El control `python3 -m app.errors_shared` sitúa la definición en `app.errors` e importa ese mismo objeto de clase desde las dos instancias del archivo de entrada. La salida observada es `{"same_class": true, "is_imported_error": true, "handler": "specific"}`. La corrección depende de usar el mismo módulo y nombre de importación en ese intérprete; mover la clase no coordina tipos entre procesos ni resuelve por sí solo recargas o rutas alternativas.
+
 ## Dar al estado un único módulo propietario
 
 Una alternativa es mantener el punto de entrada pequeño y colocar el estado compartido en otro módulo que todas las partes importen con el mismo nombre. En `app/state.py`:
@@ -114,8 +143,10 @@ El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree
 python3 -m unittest -v
 python3 -m app.duplicate
 python3 -m app.shared
+python3 -m app.errors_duplicate
+python3 -m app.errors_shared
 ```
 
-Las pruebas lanzan cada comando en un proceso nuevo y comprueban las identidades y listas observadas. No prueban recarga de módulos, todos los tipos de importación ni comunicación entre procesos. Para diagnosticar un caso real, identifica el punto de entrada, compara `__name__` y `__spec__`, y revisa bajo qué nombres aparecen los módulos relevantes en `sys.modules`. La [documentación de `__main__`](https://docs.python.org/3/library/__main__.html) explica el entorno de ejecución superior.
+Las pruebas lanzan cada comando en un proceso nuevo y comprueban las identidades, listas y selección de manejadores observadas. No prueban recarga de módulos, todos los tipos de importación ni comunicación entre procesos. Para diagnosticar un caso real, identifica el punto de entrada, compara `__name__` y `__spec__`, y revisa bajo qué nombres aparecen los módulos relevantes en `sys.modules`. La [documentación de `__main__`](https://docs.python.org/3/library/__main__.html) explica el entorno de ejecución superior.
 
 La siguiente entrega explica [qué sucede cuando una importación falla después de producir efectos](/posts/python-importacion-fallida-efectos-secundarios).

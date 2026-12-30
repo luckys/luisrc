@@ -53,7 +53,7 @@ La observación es consistente con la asignación diferida de páginas para este
 
 ## Reproducir la observación
 
-Archivo: `examples/linux-mmap-residencia/experiment.py`, fragmento de la parte central.
+Archivo: `packages/linux-mmap-residencia/experiment.py` del [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/linux-mmap-residencia), fragmento de la parte central.
 
 ```python
 with mmap.mmap(-1, size, flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS,
@@ -68,11 +68,11 @@ with mmap.mmap(-1, size, flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS,
 
 `snapshot_for` representa la lectura y búsqueda de la entrada que contiene la dirección; el archivo completo implementa esa operación como `snapshot` y `mapping_at`. El contexto cierra el mapeo al terminar. Las cifras se refieren a esa entrada de `smaps`, no a todos los mapeos del proceso. La lectura no es una fotografía atómica de todo el sistema.
 
-Con Linux, `/proc/self/smaps` disponible y Python 3, desde la raíz del blog:
+Con Linux, `/proc/self/smaps` disponible y Python 3, desde `packages/linux-mmap-residencia` del repositorio de ejemplos:
 
 ```bash
-python3 examples/linux-mmap-residencia/run.py
-python3 -m unittest discover -s examples/linux-mmap-residencia -v
+python3 run.py
+python3 -m unittest -v
 ```
 
 Las pruebas comprueban la selección de una entrada por dirección y, en este entorno, que el área sigue teniendo el mismo tamaño y su RSS aumenta. Las cifras pueden variar por configuración y carga; si `/proc` está restringido o falta `smaps`, el experimento no puede leer esa evidencia. No prueba comportamiento en macOS o Windows, ni mide fallos de página, latencia, memoria del contenedor o consumo de una aplicación real.
@@ -87,4 +87,4 @@ Relaciona después los cambios con el ciclo de vida de la aplicación, límites 
 
 ## Referencias
 
-Consultadas el 21 de diciembre de 2026: [Linux `mmap(2)`](https://man7.org/linux/man-pages/man2/mmap.2.html), [Linux `proc_pid_smaps(5)`](https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html) y [Python `mmap`](https://docs.python.org/3/library/mmap.html).
+Consultadas el 21 y el 30 de diciembre de 2026: [Linux `mmap(2)`](https://man7.org/linux/man-pages/man2/mmap.2.html), [Linux `proc_pid_smaps(5)`](https://man7.org/linux/man-pages/man5/proc_pid_smaps.5.html) y [Python `mmap`](https://docs.python.org/3/library/mmap.html).

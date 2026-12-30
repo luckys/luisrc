@@ -4154,3 +4154,19 @@ Tres pools spawn por tamaño procesan tres lotes cada uno. Se conserva cada
 duración, el cierre y el número de procesos que devolvieron resultados. Cuatro
 pruebas validan resultados y configuración, sin exigir una mejora de tiempo.
 No se midieron fork, forkserver, cuotas efectivas ni cargas de producción.
+
+## 260. P017: identidad de excepciones entre módulos
+
+El borrador de identidad de módulos incorpora una reproducción de un manejador específico que no coincide con una excepción creada por la otra instancia del mismo archivo. Un control mueve la clase a un módulo importado con un único nombre. Cuatro pruebas pasan en CPython 3.12.3; no se han probado recargas, rutas alternativas ni comunicación entre procesos.
+
+## 261. P003: ubicación del laboratorio de memoria
+
+El experimento de `linux-memoria-virtual-rss-paginas` se ha trasladado a `packages/linux-mmap-residencia` del repositorio de ejemplos. El artículo conserva la captura anterior del visor y actualiza sus instrucciones. En Linux 7.0.0-56 y CPython 3.12.3 pasaron dos pruebas y una ejecución independiente observó 0 y 8.192 KiB de RSS antes y después; no es una garantía para otras configuraciones.
+
+## 262. P006: efectos de plazos para dos aplicaciones
+
+El modelo incorpora una respuesta de API que necesita seis unidades y un flujo multimedia con plazos por unidad. Cuatro pruebas cubren pérdida, recuperación, ausencia de pérdida y el límite exacto. Son trazas hipotéticas, no simulación de protocolos ni mediciones de red. Se corrigió la descripción: las cuatro unidades posteriores a la pérdida esperan, aunque solo dos de ellas llegan tarde.
+
+## 263. P009: microtareas y oportunidad de renderizado
+
+Un nuevo fixture contrasta ocho fragmentos encadenados con microtareas y con timers, registra un callback de animación y conserva una captura Chromium 151 headless. La prueba verifica el orden de la cadena de microtareas y la interfaz; no exige un orden entre timers y callback ni demuestra una pintura. La evidencia complementa la traza previa de navegación y CORS.

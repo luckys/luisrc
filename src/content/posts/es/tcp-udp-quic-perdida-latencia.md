@@ -74,13 +74,38 @@ if (mode === 'ordered') {
 }
 ```
 
-En modo ordenado, la unidad uno llega a 160 ms y las **tres** siguientes también esperan hasta ese instante. Las unidades 1, 2 y 3 incumplen su deadline; la unidad 4 llega exactamente al suyo y el modelo la considera dentro de plazo. En el modo de datagramas, la unidad uno no se entrega, pero las cinco restantes llegan dentro de plazo bajo estos parámetros. Una unidad perdida se cuenta por separado: que su campo `late` sea falso no significa que se haya entregado a tiempo.
+En modo ordenado, la unidad uno llega a 160 ms y las **cuatro** siguientes también esperan hasta ese instante. Las unidades 1, 2 y 3 incumplen su deadline; la unidad 4 llega exactamente al suyo y el modelo la considera dentro de plazo. En el modo de datagramas, la unidad uno no se entrega, pero las cinco restantes llegan dentro de plazo bajo estos parámetros. Una unidad perdida se cuenta por separado: que su campo `late` sea falso no significa que se haya entregado a tiempo.
 
 <img src="/assets/visuals/computing-series/transport-delivery.svg" alt="Con los supuestos del modelo, las unidades uno, dos y tres se entregan tarde en modo ordenado; el modelo de datagramas pierde la unidad uno y permite entregar las posteriores sin esperar ese hueco." width="900" height="480" loading="lazy" style="width:100%;height:auto" />
 
 [Ampliar la gráfica](/assets/visuals/computing-series/transport-delivery.svg).
 
-Puedes [cambiar latencia, recuperación y deadline en el simulador](/assets/interactive/computing-series/transport.html). La tabla conserva tiempos y pérdidas para no depender solo del color de la gráfica. El resumen distingue unidades perdidas, entregadas tarde y entregadas dentro de plazo. Las pruebas locales del modelo se ejecutan con `node --test tests/transporte-plazos-modelo.test.mjs`.
+Puedes [cambiar latencia, recuperación y deadline en el simulador](/assets/interactive/computing-series/transport.html). La tabla conserva tiempos y pérdidas para no depender solo del color de la gráfica. El resumen distingue unidades perdidas, entregadas tarde y entregadas dentro de plazo. El modelo del visor cuenta con pruebas en el repositorio del blog; el laboratorio del repositorio de ejemplos tiene sus propias pruebas, indicadas más abajo.
+
+## La misma traza, dos decisiones de aplicación
+
+Para comparar consecuencias, el laboratorio aplica dos políticas a las mismas seis unidades. Son abstracciones, no una API HTTP ni un códec:
+
+- Una **respuesta de API ficticia** necesita las seis partes antes de un plazo absoluto de 160 ms. Si falta alguna, el cliente no dispone de la respuesta completa dentro del plazo. Cada unidad representa una parte necesaria del mensaje, no un paquete TCP ni una petición independiente.
+- Un **flujo multimedia ficticio** cuenta cada unidad entregada antes de su propio plazo de 80 ms desde su envío como utilizable; las unidades que llegan después se cuentan como tardías y las perdidas por separado. El modelo no incluye búfer de jitter, códec ni reconstrucción.
+
+Con los parámetros anteriores y una pérdida simulada en la unidad 1, el programa produce:
+
+| Política de entrega del modelo | API completa a 160 ms | Multimedia a tiempo | Tardías | Perdidas |
+| --- | --- | ---: | ---: | ---: |
+| Ordenada con recuperación | Sí, llega justo al límite | 3 | 3 | 0 |
+| Datagramas sin recuperación | No, falta 1 unidad | 5 | 0 | 1 |
+
+Si el límite de la API baja a 159 ms, la variante ordenada ya no está completa: solo ha llegado la unidad 0 y las otras cinco aparecen a los 160 ms. Una respuesta disponible fuera de plazo no demuestra que la operación del servidor haya fallado ni que sea seguro repetirla. El modelo no ejecuta un servidor, no simula efectos ni identifica si un timeout ocurre antes o después de procesar una petición.
+
+Reproduce la tabla desde `packages/computing-networks` del repositorio de ejemplos:
+
+```bash
+node run-transport-applications.mjs
+node --test tests/transport-applications.test.mjs
+```
+
+Las pruebas comprueban además el caso sin pérdida y el límite de 159 ms. El ejemplo usa un conjunto finito de parámetros, por lo que cambiar la latencia o la política puede cambiar qué aplicación cumple su objetivo. No mide ni predice el rendimiento de TCP, UDP o QUIC.
 
 ## La política depende de qué significa una unidad perdida
 
@@ -108,6 +133,8 @@ Mantén la pérdida y reduce recuperación hasta que ninguna unidad ordenada lle
 Seguimos con [cómo TLS protege y autentica el extremo de la conexión](/posts/https-tls-certificados-identidad).
 
 ## Referencias
+
+Consultadas el 30 de diciembre de 2026.
 
 - [RFC 9293: TCP](https://www.rfc-editor.org/rfc/rfc9293).
 - [RFC 5681: control de congestión TCP](https://www.rfc-editor.org/rfc/rfc5681).

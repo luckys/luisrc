@@ -52,6 +52,18 @@ mark('busy:end')
 
 El handler registra el inicio, programa un timer y termina el cálculo antes de que se registre ese timer. Chromium también observa una **long task** de aproximadamente **81 ms** en la ejecución archivada. Es una observación de ese fixture, no una estimación del coste de un clic normal. La interfaz `PerformanceLongTaskTiming` tiene disponibilidad limitada y no está estandarizada; consulta su [estado y compatibilidad en MDN](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceLongTaskTiming) antes de usarla como única fuente de observabilidad.
 
+## Dividir trabajo en microtareas o tareas cambia cuándo puede avanzar el navegador
+
+El [segundo experimento del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/computing-networks/yield.mjs) programa un callback con `requestAnimationFrame` y ejecuta ocho fragmentos sintéticos de 5 ms. Cada fragmento programa el siguiente, primero con `queueMicrotask` y después, en una ejecución independiente, con `setTimeout(..., 0)`.
+
+Durante un [checkpoint de microtareas](https://html.spec.whatwg.org/multipage/webappapis.html#perform-a-microtask-checkpoint), el navegador sigue procesando la cola mientras tenga trabajo. En este ejemplo, cada microtarea añade la siguiente: programarlas en vez de escribir un único bucle no da por sí mismo una oportunidad de ejecutar el callback de animación entre fragmentos.
+
+La [captura archivada](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/computing-networks/results/browser-yield.json) se obtuvo el 30 de diciembre de 2026 con Chromium **151.0.7922.34 en modo headless**. En la cadena de microtareas se registraron los ocho fragmentos y `complete` antes de `frame`. En la ejecución con timers, `frame` apareció después del primer fragmento y antes del segundo. Ambas ejecuciones usan trabajo ocupado artificial y los tiempos cambian con el entorno.
+
+Eso no garantiza que habrá un callback de animación entre cada par de timers. El navegador decide cuándo actualizar el renderizado y puede limitar callbacks en una pestaña oculta. Además, `requestAnimationFrame` se invoca antes de una posible actualización visual: **su ejecución no demuestra por sí sola que un frame se haya pintado**. Para estudiar una pantalla real hacen falta herramientas y métricas adicionales, no solo el orden de estos eventos.
+
+Para probarlo, inicia `node browser-server.mjs` desde `packages/computing-networks` del repositorio de ejemplos y abre la URL mostrada con `/yield.html`, manteniendo activa la pestaña. Los botones registran el orden. Desde la raíz del mismo repositorio, `node scripts/check-browser-yield.mjs` ejecuta la comprobación con Playwright y Chromium instalados. La prueba exige que termine la cadena de microtareas antes del callback, pero no fija un orden entre el callback y los timers.
+
 ## Navigation Timing y los eventos responden a preguntas diferentes
 
 El [laboratorio en GitHub](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/computing-networks/browser.mjs) conserva `results/browser.json`: timings de navegación, eventos instrumentados y long tasks. La traza muestra módulo, microtask, DOMContentLoaded, respuesta Fetch y, tras el clic, inicio/fin del bloqueo y timer.
@@ -103,7 +115,7 @@ Se observa navegación en Chromium, cookie ficticia, CORS y bloqueo del main thr
 
 ## Ejercicio: una promesa no es una oportunidad garantizada de pintado
 
-Compara el botón actual con trabajo repartido entre tareas y registra cuándo puede actualizarse un indicador. Después prueba microtasks encadenadas. El criterio es describir qué ejecutó el hilo y qué oportunidad de renderizado existió, no asumir que cualquier `await` libera la interfaz.
+Usa el fixture anterior para comparar tareas y microtareas; después añade un indicador y observa cuándo puede actualizarse. El criterio es describir qué ejecutó el hilo y qué oportunidad de renderizado existió, no asumir que cualquier `await` libera la interfaz.
 
 Para profundizar en la interfaz, puedes continuar con [frontend accesible](/posts/frontend-accesible-semantica-teclado-foco) y [medición de rendimiento frontend](/posts/rendimiento-frontend-medir-antes-optimizar). La siguiente serie del roadmap recuperará los fundamentos del código.
 
