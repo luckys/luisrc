@@ -5,8 +5,8 @@ published: 2026-12-23T12:03:00Z
 locale: en
 translationKey: vde-03
 slug: requirements-verifiable-contracts
-draft: true
-status: draft
+draft: false
+status: published
 description: "An old response overwrites newer data. Test the same rule in JavaScript, TypeScript, Python and Rust and see where its protection ends."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: Designing Software We Can Verify"

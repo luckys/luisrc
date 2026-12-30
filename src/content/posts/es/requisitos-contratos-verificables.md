@@ -5,8 +5,8 @@ published: 2026-12-23T12:03:00Z
 locale: es
 translationKey: vde-03
 slug: requisitos-contratos-verificables
-draft: true
-status: draft
+draft: false
+status: published
 description: "Una respuesta antigua sobrescribe datos recientes. Probamos la misma regla con JavaScript, TypeScript, Python y Rust y estudiamos dónde deja de protegernos."
 author: Luis Ramírez Calle
 series: "Verification-Driven Engineering: diseñar software que podamos verificar"
