@@ -93,7 +93,7 @@ node --test packages/engineering-case-study/load-evidence.test.mjs
 
 El análisis vuelve a calcular percentiles *nearest rank* a partir del JSON archivado; no vuelve a ejecutar la carga. Compara dos niveles de concurrencia de una ejecución sintética, no dos versiones ni una mejora de producto. Una conclusión útil para el caso sería que la saturación y los rechazos deben acompañar a la latencia, y que hace falta una prueba representativa antes de dimensionar un servicio.
 
-El roadmap también propone un estudio de caso de **PaySafe** con demo y métricas reproducibles. Ese entregable sigue pendiente: estos laboratorios son ejercicios independientes y no demuestran que PaySafe esté implementado. El caso de GPU y la prueba de carga sirven para practicar cómo presentar evidencia mientras se prepara ese trabajo.
+El [estudio de caso de PaySafe](/posts/paysafe-caso-estudio-fiabilidad-pagos) aplica esta estructura a una plataforma de entrenamiento ficticia. Incluye un recorrido de pruebas integrado y una observación local de carga, con sus límites; no demuestra que exista un procesador de pagos listo para producción. La demo es ejecutable mediante pruebas, y todavía faltan garantías y validaciones para considerar completo el caso.
 
 ## Explica qué hiciste y qué no puedes atribuirte
 

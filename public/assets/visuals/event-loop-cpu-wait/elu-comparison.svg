@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" role="img" aria-labelledby="title desc">
+<title id="title">CPU del proceso y utilización del event loop en tres escenarios</title>
+<desc id="desc">Primera repetición local: bucle síncrono 94,82 milisegundos de CPU y 100 por ciento de ELU; espera síncrona 0,88 y 100 por ciento; timer asíncrono 1,12 y 1,2 por ciento.</desc>
+<rect width="1100" height="390" rx="18" fill="#101827"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6"><text x="550" y="42" font-size="23" font-weight="700">ELU alta no significa necesariamente CPU alta</text>
+<rect x="30" y="75" width="320" height="230" rx="14" fill="#25324a"/><rect x="390" y="75" width="320" height="230" rx="14" fill="#25324a"/><rect x="750" y="75" width="320" height="230" rx="14" fill="#25324a"/>
+<text x="190" y="119" font-size="18">Bucle síncrono</text><text x="550" y="119" font-size="18">Espera síncrona</text><text x="910" y="119" font-size="18">Timer asíncrono</text>
+<g font-size="17"><text x="190" y="172">CPU: 94,82 ms</text><text x="550" y="172">CPU: 0,88 ms</text><text x="910" y="172">CPU: 1,12 ms</text>
+<text x="190" y="216" fill="#fca5a5">ELU: 100 %</text><text x="550" y="216" fill="#fca5a5">ELU: 100 %</text><text x="910" y="216" fill="#5eead4">ELU: 1,2 %</text>
+<text x="190" y="263">Timer: 80,56 ms</text><text x="550" y="263">Timer: 80,84 ms</text><text x="910" y="263">Timer: 10,66 ms</text></g>
+<text x="550" y="350" font-size="15" fill="#cbd5e1">Primera repetición local; timer programado para unos 10 ms.</text></g></svg>

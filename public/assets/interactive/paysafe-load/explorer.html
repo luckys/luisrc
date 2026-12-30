@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorar las latencias de PaySafe</title>
+<style>
+:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0}h1{font-size:1.28rem;margin:.2rem 0}p{margin:.65rem 0}.controls{display:flex;flex-wrap:wrap;gap:.8rem}label{display:flex;flex-direction:column;font-weight:600;gap:.25rem}select,input{font:inherit;background:#25334a;color:#fff;padding:.45rem;border:1px solid #a8bbd4;border-radius:.35rem}input{width:7rem}svg{width:100%;height:auto;display:block;margin-top:1rem;background:#1e293b}.summary{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem}table{border-collapse:collapse;width:100%;margin-top:.7rem}th,td{border-bottom:1px solid #475569;padding:.35rem;text-align:left}th{width:60%}:focus-visible{outline:3px solid #facc15;outline-offset:2px}.muted{color:#cbd5e1}a{color:#8ce5d2}
+</style></head>
+<body><h1>¿Cómo cambia la distribución entre etapas?</h1>
+<p>Captura local de 1.080 creaciones ficticias. Cada etapa tiene 120 solicitudes; tres etapas comparten cada nivel de concurrencia.</p>
+<div class="controls"><label>Concurrencia <select id="concurrency"><option>4</option><option>12</option><option>24</option></select></label>
+<label>Repetición <select id="repetition"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Umbral en milisegundos <input id="threshold" type="number" min="0" step="1" value="15"></label></div>
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="graph-title graph-desc"><title id="graph-title">Distribución acumulada de las duraciones exitosas</title><desc id="graph-desc">Esperando datos.</desc>
+<g stroke="#475569" stroke-width="1" fill="none"><path d="M65 35V235H610"/><path d="M65 135H610"/></g><g fill="#cbd5e1" font-size="13"><text x="8" y="40">100 %</text><text x="16" y="140">50 %</text><text x="25" y="239">0 %</text><text x="65" y="260">0 ms</text><text id="xmax" x="610" y="260" text-anchor="end"></text></g>
+<polyline id="cdf" fill="none" stroke="#5eead4" stroke-width="3" points=""/><line id="limit" x1="65" y1="35" x2="65" y2="235" stroke="#facc15" stroke-width="2" stroke-dasharray="5 4"/></svg>
+<p class="muted">Curva acumulada de las creaciones exitosas; la línea discontinua señala el umbral. El eje horizontal es el mismo en todas las etapas y se calcula con el máximo de la captura.</p>
+<div class="summary" id="summary" role="status" aria-live="polite">Cargando captura…</div>
+<table><caption>Valores de la etapa seleccionada</caption><tbody><tr><th scope="row">Creaciones exitosas / otras respuestas</th><td id="count">—</td></tr><tr><th scope="row">p50 / p95 de creaciones exitosas</th><td id="percentiles">—</td></tr><tr><th scope="row">Creaciones en o bajo el umbral</th><td id="below">—</td></tr><tr><th scope="row">Solicitudes por segundo en la etapa</th><td id="throughput">—</td></tr></tbody></table>
+<p class="muted">Las muestras no incluyen HTTP, PSP, reconciliación ni red externa. El broker y proveedor son ficticios; no es una medición de capacidad sostenida. Cada repetición comparte proceso y base de datos.</p>
+<p><a href="./capture.json">Descargar los datos archivados</a></p><noscript>Activa JavaScript para explorar; el artículo conserva la tabla y el gráfico estático.</noscript>
+<script type="module">
+import {selectStage,sharedScale,summarize} from './logic.mjs';
+const concurrency=document.querySelector('#concurrency'),repetition=document.querySelector('#repetition'),threshold=document.querySelector('#threshold');
+const summary=document.querySelector('#summary'),desc=document.querySelector('#graph-desc');
+const fmt=n=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(n);
+try {
+ const response=await fetch('./capture.json');if(!response.ok)throw new Error('No se pudo cargar la captura');const data=await response.json();const max=sharedScale(data);
+ document.querySelector('#xmax').textContent=`${fmt(max)} ms`;
+ function update(){
+  const value=threshold.valueAsNumber;
+  if(!Number.isFinite(value)||value<0){summary.textContent='Introduce un umbral igual o mayor que cero.';return;}
+  const stage=selectStage(data,Number(concurrency.value),Number(repetition.value));const s=summarize(stage,value);
+  document.querySelector('#cdf').setAttribute('points',s.successes.map((ms,i)=>`${65+545*ms/max},${235-200*(i+1)/s.successes.length}`).join(' '));
+  const x=65+545*Math.min(value,max)/max;const line=document.querySelector('#limit');line.setAttribute('x1',x);line.setAttribute('x2',x);
+  document.querySelector('#count').textContent=`${s.successes.length} / ${s.other}`;
+  document.querySelector('#percentiles').textContent=s.p50===null?'Sin creaciones exitosas':`${fmt(s.p50)} / ${fmt(s.p95)} ms`;
+  document.querySelector('#below').textContent=`${s.below} de ${s.successes.length}`;
+  document.querySelector('#throughput').textContent=`${fmt(s.throughput)} solicitudes/s`;
+  summary.textContent=`Concurrencia ${stage.concurrency}, repetición ${stage.repetition}: ${s.below} de ${s.successes.length} creaciones tardaron como máximo ${fmt(value)} ms.`;
+  desc.textContent=`Curva acumulada de ${s.successes.length} creaciones exitosas. P50 ${fmt(s.p50)} ms; p95 ${fmt(s.p95)} ms. ${s.below} están en o bajo ${fmt(value)} ms. Eje de 0 a ${fmt(max)} ms.`;
+ }
+ for(const el of [concurrency,repetition,threshold])el.addEventListener('input',update);update();
+} catch {summary.textContent='No se ha podido cargar o interpretar la captura local.';}
+</script></body></html>

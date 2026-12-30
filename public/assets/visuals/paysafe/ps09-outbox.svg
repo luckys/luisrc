@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" role="img" aria-labelledby="title desc">
+<title id="title">Outbox transaccional y consumidor idempotente</title>
+<desc id="desc">La transacción guarda el pago y un evento en la outbox. El relay publica al broker ficticio. Si se repite la entrega, una inbox en el consumidor impide repetir el efecto local del mismo ID.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1120" height="400" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M310 150 H355"/><path d="M525 150 H570"/><path d="M745 150 H790"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6">
+<rect x="20" y="80" width="290" height="150" rx="12" fill="#176b60"/><text x="165" y="118" font-size="18">Una transacción SQL</text><text x="165" y="155" font-size="16">Pago actualizado</text><text x="165" y="187" font-size="16">+ evento en outbox</text>
+<rect x="355" y="100" width="170" height="110" rx="12" fill="#735b42"/><text x="440" y="145" font-size="18">Relay</text><text x="440" y="178" font-size="15">reintenta</text>
+<rect x="570" y="100" width="175" height="110" rx="12" fill="#385374"/><text x="657" y="145" font-size="18">Broker falso</text><text x="657" y="178" font-size="15">puede duplicar</text>
+<rect x="790" y="80" width="300" height="150" rx="12" fill="#176b60"/><text x="940" y="118" font-size="18">Transacción consumidora</text><text x="940" y="155" font-size="16">Inbox por ID de evento</text><text x="940" y="187" font-size="16">+ efecto local ficticio</text>
+<text x="560" y="322" font-size="16" fill="#cbd5e1">El broker de este laboratorio vive solo en memoria</text>
+</g></svg>

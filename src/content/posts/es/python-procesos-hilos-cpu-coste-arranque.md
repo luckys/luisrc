@@ -88,9 +88,41 @@ python3 packages/python-cpu-executor/benchmark.py
 
 Las pruebas comprueban que las tres variantes devuelven los mismos valores y que se rechaza un modo desconocido. No imponen que una estrategia sea más rápida. Cada ejecución del benchmark imprime sus propias muestras; no modifica el resultado archivado.
 
+## ¿Qué cambia al reutilizar un pool de procesos?
+
+La comparación anterior incluye crear y cerrar un executor para cada medición. En un servicio persistente, un pool puede atender varios lotes. El [segundo experimento](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-cpu-executor/reused_pool.py) crea tres pools independientes para cada tamaño y envía **tres lotes sucesivos de ocho trabajos** a cada pool, con cuatro workers y `spawn` explícito.
+
+![Fases medidas en cada pool: constructor, primer lote, dos lotes posteriores y cierre](/assets/visuals/python-cpu/pool-reuse.svg)
+
+Para cada pool se mide el constructor, cada llamada a `map`, el cierre y el tiempo total. Cada resultado se compara con el cálculo local esperado. El constructor no equivale necesariamente a «todos los procesos listos»: `ProcessPoolExecutor` puede iniciar workers al comenzar a enviar tareas. Por eso el primer lote puede incluir arranque, importación, planificación, comunicación **y** cálculo; no podemos atribuir toda la diferencia entre lotes a un solo coste.
+
+| Iteraciones por trabajo | Mediana del primer lote | Mediana de lotes posteriores |
+| ---: | ---: | ---: |
+| 1.000 | 85,638 ms | 2,536 ms |
+| 250.000 | 135,745 ms | 48,139 ms |
+
+La primera mediana usa **tres lotes**, uno por pool. La segunda usa **seis lotes dependientes**, dos por cada uno de esos mismos pools. La captura se tomó con CPython 3.12.3 en Linux x86-64, con afinidad de 16 CPU visibles; no se registró la cuota efectiva ni se aisló la máquina. Los tamaños se ejecutaron en orden fijo, primero el pequeño. Las cifras no son directamente comparables con la tabla anterior, capturada en otra ejecución y con otro intervalo de medición.
+
+También registramos cuántos procesos distintos devolvieron al menos un resultado. En los primeros lotes pequeños participaron 3, 2 y 2 procesos de los cuatro configurados; en los demás lotes se observaron cuatro. Eso no demuestra que los cuatro estuvieran ejecutando Python a la vez ni indica cuánto tiempo trabajó cada uno. Evita interpretar «cuatro workers configurados» como «cuatro núcleos ocupados durante todo el lote».
+
+La [captura completa](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-cpu-executor/reused-pool-results.json) conserva cada duración y los recuentos, sin guardar los PID. Los lotes posteriores fueron menores en esta muestra, pero siguen incluyendo planificación, serialización, comunicación y cálculo. La reutilización puede cambiar la decisión, aunque aún habría que repetir con el flujo, los datos y la carga del servicio real.
+
+```bash
+python3 -m unittest discover -s packages/python-cpu-executor -v
+python3 packages/python-cpu-executor/reused_pool.py
+```
+
+Las cuatro pruebas comprueban resultados y configuración; no exigen que un lote posterior sea más rápido. Tampoco simulan la caída de un worker, cancelaciones, límites de memoria o un pool compartido entre peticiones.
+
+## El método de arranque también es parte del entorno
+
+La medición selecciona `spawn` de forma explícita para que esa decisión no cambie silenciosamente con la versión o el sistema. Con `spawn` los procesos hijos arrancan un intérprete y deben poder importar el módulo y reconstruir lo que reciben. `fork` y `forkserver` tienen otras implicaciones para estado heredado, hilos y recursos; no son simples ajustes intercambiables de rendimiento.
+
+Desde Python 3.14 el método predeterminado de `ProcessPoolExecutor` dejó de ser `fork`; en plataformas POSIX compatibles `multiprocessing` usa `forkserver` como predeterminado, mientras que Windows y macOS mantienen `spawn`. Comprueba siempre la plataforma y el contexto configurado. La [referencia de `multiprocessing` para Python 3.14](https://docs.python.org/3.14/library/multiprocessing.html#contexts-and-start-methods) documenta las diferencias y restricciones. Esta comparación **no midió** `fork` ni `forkserver`.
+
 ## Qué tendría que cambiar para decidir en un servicio
 
-Si el servicio ya mantiene un pool de procesos, habría que medir también lotes sucesivos con el pool caliente. Si envía objetos grandes, hay que incluir el coste real de serialización y transferencia. Si recibe muchas peticiones, importan la cola, la memoria de cada proceso, la competencia con otros servicios y la latencia de las peticiones individuales, no solo el tiempo de un lote aislado.
+Si el servicio ya mantiene un pool de procesos, mide lotes sucesivos con su propia política de reutilización: el experimento anterior solo cubre una carga sintética. Si envía objetos grandes, hay que incluir el coste real de serialización y transferencia. Si recibe muchas peticiones, importan la cola, la memoria de cada proceso, la competencia con otros servicios y la latencia de las peticiones individuales, no solo el tiempo de un lote aislado.
 
 Antes de usar procesos, comprueba dónde se consume la CPU. Una operación invocada desde Python puede ejecutar la mayor parte del trabajo en una biblioteca nativa que libera el GIL; en ese caso, los hilos podrían comportarse de forma distinta al bucle Python de este experimento. Por ejemplo, la [documentación de `hashlib`](https://docs.python.org/3/library/hashlib.html) describe una condición concreta en la que se libera el GIL al calcular un hash. No debemos atribuir automáticamente a todo cálculo criptográfico el comportamiento de nuestro bucle.
 

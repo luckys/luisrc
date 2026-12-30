@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" role="img" aria-labelledby="title desc">
+<title id="title">Fases medidas de un pool de procesos reutilizado</title>
+<desc id="desc">La medición registra constructor, primer lote, segundo y tercer lote, y cierre. El primer lote puede incluir arranque e importaciones. Los bloques no están dibujados a escala temporal.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1100" height="360" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M205 160 H245"/><path d="M445 160 H485"/><path d="M685 160 H725"/><path d="M925 160 H965"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6"><text x="550" y="42" font-size="22" font-weight="700">Un pool, tres lotes medidos por separado</text>
+<rect x="30" y="105" width="175" height="110" rx="12" fill="#385374"/><text x="117" y="165" font-size="17">Constructor</text>
+<rect x="245" y="105" width="200" height="110" rx="12" fill="#735b42"/><text x="345" y="150" font-size="17">Primer lote</text><text x="345" y="181" font-size="14">puede incluir arranque</text>
+<rect x="485" y="105" width="200" height="110" rx="12" fill="#176b60"/><text x="585" y="165" font-size="17">Segundo lote</text>
+<rect x="725" y="105" width="200" height="110" rx="12" fill="#176b60"/><text x="825" y="165" font-size="17">Tercer lote</text>
+<text x="1020" y="165" font-size="17">Cierre</text><text x="550" y="300" font-size="15" fill="#cbd5e1">Bloques esquemáticos, no proporcionales al tiempo medido.</text></g></svg>

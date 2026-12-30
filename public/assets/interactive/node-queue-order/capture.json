@@ -1,0 +1,390 @@
+{
+  "captured_at_utc": "2026-12-30T09:46:19.234Z",
+  "node_options": "",
+  "versions": [
+    {
+      "runtime": {
+        "node": "v22.22.0",
+        "v8": "12.4.254.21-node.33",
+        "uv": "1.51.0"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    },
+    {
+      "runtime": {
+        "node": "v22.24.0",
+        "v8": "12.4.254.21-node.57",
+        "uv": "1.51.0"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    },
+    {
+      "runtime": {
+        "node": "v24.22.1",
+        "v8": "13.6.233.17-node.58",
+        "uv": "1.52.1"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    },
+    {
+      "runtime": {
+        "node": "v26.13.1",
+        "v8": "14.6.202.34-node.40",
+        "uv": "1.52.1"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    },
+    {
+      "runtime": {
+        "node": "v26.14.0",
+        "v8": "14.6.202.34-node.58",
+        "uv": "1.52.1"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    },
+    {
+      "runtime": {
+        "node": "v26.15.1",
+        "v8": "14.6.202.34-node.59",
+        "uv": "1.52.1"
+      },
+      "scenarios": {
+        "commonjs": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_entry": [
+          "entry:nextTick",
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_with_tla": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_dynamic": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ],
+        "esm_preload": [
+          "entry:microtask",
+          "entry:promise",
+          "inside-promise:microtask",
+          "inside-promise:promise",
+          "entry:nextTick",
+          "inside-promise:nextTick",
+          "callback:nextTick",
+          "callback:microtask",
+          "callback:promise"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" role="img" aria-labelledby="title desc">
+<title id="title">Dos caminos de Event.wait en CPython 3.12</title>
+<desc id="desc">Si el evento está activado, wait devuelve True sin suspenderse. Si está desactivado, crea y espera un Future; una señal permite completar la espera. El detalle se refiere a CPython 3.12.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1000" height="380" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M250 145 H350"/><path d="M580 145 H680"/><path d="M250 265 H350"/><path d="M580 265 H680"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6"><text x="500" y="46" font-size="22" font-weight="700">La ruta de espera depende del estado</text>
+<rect x="40" y="105" width="210" height="80" rx="12" fill="#385374"/><text x="145" y="150" font-size="17">Evento activado</text>
+<rect x="350" y="105" width="230" height="80" rx="12" fill="#176b60"/><text x="465" y="150" font-size="17">Devuelve True</text>
+<rect x="680" y="105" width="260" height="80" rx="12" fill="#385374"/><text x="810" y="150" font-size="17">La corrutina continúa</text>
+<rect x="40" y="225" width="210" height="80" rx="12" fill="#735b42"/><text x="145" y="270" font-size="17">Evento desactivado</text>
+<rect x="350" y="225" width="230" height="80" rx="12" fill="#735b42"/><text x="465" y="260" font-size="17">Crea y espera</text><text x="465" y="284" font-size="17">un Future</text>
+<rect x="680" y="225" width="260" height="80" rx="12" fill="#385374"/><text x="810" y="260" font-size="17">Otra tarea puede</text><text x="810" y="284" font-size="17">activar el evento</text>
+<text x="500" y="355" font-size="14" fill="#cbd5e1">Implementación observada en CPython 3.12.3; no implica equidad global</text></g></svg>

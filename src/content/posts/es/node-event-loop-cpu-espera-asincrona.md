@@ -54,6 +54,38 @@ Los números pueden cambiar con el runtime, la máquina y la carga. Los timers i
 
 Si varios hilos del proceso ejecutan trabajo en paralelo, su CPU acumulada puede superar el tiempo transcurrido. Por eso los 85,68 ms de CPU frente a 80,19 ms de reloj no son, por sí solos, un error. Tampoco atribuyen todo ese tiempo al bucle JavaScript: la medición incluye otros hilos y actividad del runtime. La [documentación de Node](https://nodejs.org/api/process.html#processcpuusagepreviousvalue) describe las unidades y el alcance.
 
+## Un event loop bloqueado puede consumir poca CPU
+
+La comparación anterior contrapone cálculo síncrono y un timer asíncrono. Falta un tercer caso: una operación que **bloquea el hilo sin mantenerlo calculando**. Para reproducirlo, el [segundo experimento](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/event-loop-cpu-wait/elu-probe.mjs) utiliza `Atomics.wait` con un límite de 80 ms en el hilo principal de Node. Nadie envía una notificación, por lo que la espera termina por timeout.
+
+Es una herramienta para el experimento, no una recomendación para un servidor. Algunas plataformas, en particular el hilo principal de un navegador, no permiten esa espera bloqueante; el comportamiento aquí se observó en Node. La [referencia de `Atomics.wait`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait) describe sus resultados y restricciones.
+
+Además de reloj y CPU del proceso, medimos **event loop utilization** (ELU). Node informa tiempo `active` y `idle` del event loop y calcula una proporción. Simplificando:
+
+```text
+ELU = tiempo activo / (tiempo activo + tiempo inactivo)
+```
+
+«Activo» aquí significa que el bucle no está esperando en su proveedor de eventos; no equivale a instrucciones ejecutadas por la CPU. Una espera síncrona puede impedir que el bucle avance y contarse como activa aunque el hilo esté bloqueado. La [documentación de `eventLoopUtilization`](https://nodejs.org/api/perf_hooks.html#performanceeventlooputilizationutilization1-utilization2) distingue explícitamente ELU de utilización de CPU.
+
+![Comparación de CPU y utilización del event loop para tres esperas](/assets/visuals/event-loop-cpu-wait/elu-comparison.svg)
+
+En la primera de tres repeticiones locales con Node 26.15.1 en Linux x64 se observó:
+
+| Escenario | Reloj | CPU del proceso | ELU | Timer previsto a 10 ms: ejecución observada |
+| --- | ---: | ---: | ---: | ---: |
+| Bucle síncrono | 80,74 ms | 94,82 ms | 100 % | 80,56 ms |
+| `Atomics.wait` síncrono | 80,99 ms | 0,88 ms | 100 % | 80,84 ms |
+| Timer asíncrono | 80,31 ms | 1,12 ms | 1,2 % | 10,66 ms |
+
+El timer observado se programó antes del trabajo; la columna indica el tiempo transcurrido hasta su callback, no una medición de red. En el bucle y la espera síncrona el callback no puede ejecutarse mientras el hilo principal sigue dentro de esa operación. En el timer asíncrono, el bucle puede atender el callback corto durante la espera.
+
+La diferencia clave aparece entre los dos últimos casos: ambos consumieron poca CPU de proceso en esta captura, pero solo el timer asíncrono dejó al event loop libre para procesar el callback durante la espera. ELU alta puede ser una pista de bloqueo o trabajo prolongado; por sí sola no dice cuál es la causa, cuánto tardan las solicitudes ni qué porcentaje de CPU usa un hilo.
+
+El comparador ejecutó tres repeticiones por escenario, en orden rotado, con un proceso hijo nuevo para cada una. En las tres esperas síncronas archivadas, la CPU de proceso estuvo entre 0,81 y 0,92 ms y la ELU se redondeó al 100 %. Son **nueve observaciones locales**, no un benchmark de producción ni una demostración de que toda espera bloqueante se comporte igual. La captura incluye el entorno y cada medición; no simula disco, red ni un servidor bajo carga.
+
+La medición comienza después de un `setImmediate`, cuando el event loop ya ha arrancado, y toma el delta tras otro turno para evitar leer los contadores antes de que el bucle haya progresado. Incluye la pequeña sobrecarga de esos callbacks finales, pero excluye el arranque del proceso hijo. `process.cpuUsage()` sigue sumando todos los hilos del proceso, no únicamente el hilo JavaScript.
+
 ## Reproduce la comparación
 
 El núcleo de [probe.mjs](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/event-loop-cpu-wait/probe.mjs) selecciona uno de los dos comportamientos:
@@ -74,9 +106,11 @@ git clone https://github.com/luckys/luisrc-blog-examples.git
 cd luisrc-blog-examples/packages/event-loop-cpu-wait
 node compare.mjs
 node --test probe.test.mjs
+node elu-compare.mjs
+node --test elu-probe.test.mjs
 ```
 
-Las pruebas comprueban el orden de los callbacks y que las medidas sean no negativas. No exigen una duración exacta ni verifican que la diferencia de CPU sea siempre igual. Una ejecución aislada tampoco es un benchmark de throughput o latencia de servidor.
+Las seis pruebas de ambos experimentos comprueban el orden de los callbacks, la finalización de la espera y que las medidas sean válidas. No exigen una duración exacta ni verifican que la diferencia de CPU sea siempre igual. Una ejecución aislada tampoco es un benchmark de throughput o latencia de servidor.
 
 ## Qué cambiar cuando el cálculo es real
 
@@ -84,7 +118,7 @@ Convertir una función en `async` no traslada automáticamente su código a otro
 
 Para un cálculo real podemos dividirlo en fragmentos y ceder el turno entre ellos, o trasladarlo a un worker o proceso. La primera opción puede mejorar la capacidad de respuesta sin usar otro núcleo; la segunda añade costes de comunicación y gestión. Hay que medir la tarea y su carga antes de elegir. La [guía de Node sobre el event loop](https://nodejs.org/learn/asynchronous-work/dont-block-the-event-loop) explica estas alternativas.
 
-Como ejercicio, repite `node compare.mjs` varias veces y anota tanto el orden como las tres medidas. Después compara con una operación de I/O real, sin asumir que todos los tiempos de espera ni todas las implementaciones consumen la misma CPU.
+Como ejercicio, repite `node elu-compare.mjs` y compara la CPU, la ELU y el orden del timer con la [captura archivada](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/event-loop-cpu-wait/elu-results.json). Después compara con una operación de I/O real, sin asumir que todos los tiempos de espera ni todas las implementaciones consumen la misma CPU.
 
 ## Referencias
 

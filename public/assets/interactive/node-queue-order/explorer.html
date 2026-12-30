@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorar el orden de callbacks en Node.js</title>
+<style>
+:root{color-scheme:dark}body{font:1rem/1.5 system-ui,sans-serif;background:#101827;color:#f1f5f9;padding:1rem;margin:0}h1{font-size:1.28rem;margin:.2rem 0}p{margin:.65rem 0}.controls{display:flex;flex-wrap:wrap;gap:.8rem}label{display:flex;flex-direction:column;font-weight:600;gap:.25rem;max-width:100%}select{font:inherit;background:#25334a;color:#fff;padding:.45rem;border:1px solid #a8bbd4;border-radius:.35rem;max-width:100%}.summary{background:#1e293b;padding:.75rem;border-radius:.5rem;margin-top:1rem}ol{padding-left:2.5rem}li{padding:.35rem .5rem;margin:.25rem 0;background:#1e293b;border-left:4px solid #5eead4}li.promise-context{border-color:#facc15}li.callback-context{border-color:#c4b5fd}code{color:#f8fafc}.muted{color:#cbd5e1}a{color:#8ce5d2}:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+</style></head>
+<body><h1>¿En qué orden se ejecutaron los callbacks?</h1>
+<p>Selecciona una de las seis versiones de Node y una forma de ejecutar el experimento. Cada fila es un callback registrado en la captura local.</p>
+<div class="controls"><label>Versión de Node <select id="version" disabled></select></label><label>Contexto <select id="scenario" disabled></select></label></div>
+<div class="summary" id="summary" role="status" aria-live="polite">Cargando captura…</div>
+<p id="runtime" class="muted"></p><h2>Secuencia registrada</h2><ol id="trace"></ol>
+<p class="muted"><strong>Entrada</strong> se programó al evaluar el archivo; <strong>dentro de promesa</strong>, desde una reacción de promesa; <strong>callback</strong>, desde un <code>setImmediate</code>. El número indica orden observado, no duración ni una escala de tiempo.</p>
+<p class="muted">Son procesos locales con <code>NODE_OPTIONS</code> vacío. El visor no ejecuta Node ni predice el orden de otras versiones o loaders.</p>
+<p><a href="./capture.json">Descargar los resultados archivados</a></p><noscript>Activa JavaScript para explorar; el artículo conserva la tabla estática.</noscript>
+<script type="module">
+import {scenarioLabels,selectTrace} from './logic.mjs';
+const version=document.querySelector('#version'),scenario=document.querySelector('#scenario'),summary=document.querySelector('#summary'),trace=document.querySelector('#trace'),runtime=document.querySelector('#runtime');
+const groups={entry:'Entrada', 'inside-promise':'Dentro de promesa', callback:'Callback de setImmediate'};
+try {
+ const response=await fetch('./capture.json');if(!response.ok)throw new Error('capture unavailable');const capture=await response.json();
+ for(const row of capture.versions){const option=document.createElement('option');option.value=row.runtime.node;option.textContent=row.runtime.node;version.append(option);}
+ for(const [key,label] of Object.entries(scenarioLabels)){const option=document.createElement('option');option.value=key;option.textContent=label;scenario.append(option);}
+ version.value='v26.15.1';scenario.value='esm_entry';version.disabled=false;scenario.disabled=false;
+ function update(){
+  const selected=selectTrace(capture,version.value,scenario.value);
+  summary.textContent=`Orden relativo de entrada: ${selected.entryOrder.join(' → ')}.`;
+  runtime.textContent=`${selected.runtime.node} · V8 ${selected.runtime.v8} · libuv ${selected.runtime.uv}`;
+  trace.replaceChildren();
+  for(const step of selected.steps){const item=document.createElement('li');if(step.group==='inside-promise')item.className='promise-context';if(step.group==='callback')item.className='callback-context';item.textContent=`${groups[step.group]}: ${step.task}`;trace.append(item);}
+ }
+ version.addEventListener('change',update);scenario.addEventListener('change',update);update();
+}catch {summary.textContent='No se ha podido cargar o interpretar la captura local.';}
+</script></body></html>

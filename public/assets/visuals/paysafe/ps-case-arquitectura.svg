@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc">
+<title id="title">Arquitectura del recorrido didáctico PaySafe</title>
+<desc id="desc">La prueba invoca creación idempotente, consulta un proveedor HTTP ficticio y actualiza PostgreSQL mediante reconciliación o inbox. La outbox se publica a un broker en memoria y un consumidor aplica un efecto local.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1200" height="480" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M210 130 H290"/><path d="M490 130 H575"/><path d="M675 175 V205 H390 V245"/><path d="M490 160 L575 265"/><path d="M490 285 H575"/><path d="M775 285 H850"/><path d="M1000 285 H1070"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6">
+<rect x="20" y="85" width="190" height="90" rx="12" fill="#385374"/><text x="115" y="122" font-size="17">Prueba cliente</text><text x="115" y="150" font-size="14">peticiones repetidas</text>
+<rect x="290" y="85" width="200" height="90" rx="12" fill="#735b42"/><text x="390" y="122" font-size="17">Caso de uso</text><text x="390" y="150" font-size="14">idempotencia local</text>
+<rect x="575" y="85" width="200" height="90" rx="12" fill="#385374"/><text x="675" y="122" font-size="17">Proveedor falso</text><text x="675" y="150" font-size="14">HTTP en localhost</text>
+<rect x="290" y="245" width="200" height="85" rx="12" fill="#735b42"/><text x="390" y="280" font-size="17">Inbox / scanner</text><text x="390" y="307" font-size="14">verifica / consulta</text>
+<rect x="575" y="245" width="200" height="85" rx="12" fill="#176b60"/><text x="675" y="280" font-size="17">PostgreSQL</text><text x="675" y="307" font-size="14">pago + outbox</text>
+<rect x="850" y="245" width="150" height="85" rx="12" fill="#385374"/><text x="925" y="280" font-size="17">Broker falso</text><text x="925" y="307" font-size="14">en memoria</text>
+<text x="1135" y="279" font-size="16">Consumidor</text><text x="1135" y="307" font-size="14">inbox local</text>
+<text x="600" y="420" font-size="16" fill="#cbd5e1">Recorrido de pruebas; sin dinero ni servicios de pago reales</text>
+</g></svg>

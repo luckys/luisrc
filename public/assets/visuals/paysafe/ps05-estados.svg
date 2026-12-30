@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" role="img" aria-labelledby="title desc">
+<title id="title">Estados del pago ficticio PaySafe</title>
+<desc id="desc">Desde created se puede comenzar o cancelar; processing puede terminar en éxito, fallo o incertidumbre. La incertidumbre requiere confirmación para pasar a éxito o fallo. Las repeticiones del mismo resultado terminal no cambian el estado.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#cbd5e1"/></marker></defs>
+<rect width="1000" height="480" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#arrow)">
+<path d="M180 144 H310"/><path d="M110 175 V320"/><path d="M500 143 H680"/><path d="M405 174 V258"/><path d="M500 300 H680"/><path d="M500 165 L680 270"/><path d="M500 300 L680 175"/>
+</g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6" font-size="17">
+<rect x="30" y="110" width="150" height="65" rx="12" fill="#385374"/><text x="105" y="150">created</text>
+<rect x="310" y="110" width="190" height="65" rx="12" fill="#385374"/><text x="405" y="150">processing</text>
+<rect x="30" y="320" width="160" height="65" rx="12" fill="#785b43"/><text x="110" y="360">cancelled</text>
+<rect x="310" y="258" width="190" height="85" rx="12" fill="#785b43"/><text x="405" y="292">requires</text><text x="405" y="315">reconciliation</text>
+<rect x="680" y="110" width="170" height="65" rx="12" fill="#176b60"/><text x="765" y="150">succeeded</text>
+<rect x="680" y="268" width="170" height="65" rx="12" fill="#843d4b"/><text x="765" y="308">failed</text>
+<g font-size="14" fill="#cbd5e1"><text x="245" y="132">start</text><text x="145" y="250">cancel</text><text x="590" y="129">éxito confirmado</text><text x="270" y="220">resultado incierto</text><text x="590" y="288">fallo confirmado</text><text x="630" y="245">fallo confirmado</text><text x="604" y="208">éxito confirmado</text><text x="500" y="430">El mismo resultado terminal se acepta sin cambiar el estado</text></g>
+</g></svg>

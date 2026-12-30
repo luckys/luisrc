@@ -30,6 +30,16 @@ Evento no activado  → await event.wait() → suspender → otra tarea lo activ
 
 La palabra `await` identifica una operación que *puede* suspender. No impone que todas las operaciones esperadas necesiten suspenderse. Por ejemplo, recibir un resultado ya disponible, consultar una caché asíncrona que puede devolver inmediatamente o consumir datos ya almacenados pueden tomar caminos distintos a los de una espera real. El comportamiento exacto depende de cada operación y su implementación.
 
+## Qué pasa dentro de `Event.wait()` en CPython 3.12
+
+En el [código de `Event.wait()` de CPython 3.12.3](https://github.com/python/cpython/blob/v3.12.3/Lib/asyncio/locks.py), la función comprueba primero su indicador interno. Si ya está activado, devuelve `True` sin crear un objeto de espera. Si no lo está, crea un `Future`, lo añade a los esperadores y hace `await` sobre él; al terminar o cancelarse, retira ese esperador en un `finally`.
+
+![Dos caminos de Event.wait: resultado inmediato o Future pendiente](/assets/visuals/python-await/event-fast-path.svg)
+
+Ese detalle explica por qué la misma línea del programa puede tener dos recorridos distintos. Es una descripción de **esa versión de CPython y asyncio**, no una promesa sobre los atributos privados de cualquier implementación. La documentación de `Event` es el contrato público; el código interno nos ayuda a entender el mecanismo concreto.
+
+La tarea que ejecuta la corrutina avanza hasta que esta termina o alguna operación esperada se suspende. La implementación de referencia en Python de `Future.__await__` distingue un futuro pendiente, que cede el objeto al mecanismo de tareas, de uno ya terminado, que obtiene el resultado sin esa suspensión. En esta instalación el tipo público es `_asyncio.Future`, implementado en C; la versión Python de referencia ayuda a leer la idea, pero no demuestra que ambos caminos tengan el mismo coste o disposición interna. Un `Future` terminado también puede contener una excepción o estar cancelado: «terminado» no significa necesariamente éxito. Consulta la [referencia de `asyncio.Future` para Python 3.12](https://docs.python.org/3.12/library/asyncio-future.html) y el [código de referencia de esa versión](https://github.com/python/cpython/blob/v3.12.3/Lib/asyncio/futures.py).
+
 ## Observar quién avanza con un evento ya activado
 
 En este ejemplo creamos una tarea observadora y después ejecutamos tres esperas sobre un evento ya activado. El código está completo; los tres pasos no hacen trabajo útil, solo permiten seguir el orden:
@@ -106,6 +116,45 @@ No hace falta un temporizador para demostrarlo. El propio estado del evento coor
 python3 -m unittest discover -s packages/python-await-scheduling -v
 python3 packages/python-await-scheduling/scheduling.py
 ```
+
+## Un Future terminado y su callback no avanzan a la vez
+
+Que el resultado esté disponible tampoco significa que todos sus callbacks ya se hayan ejecutado. Este [caso del laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-await-scheduling/scheduling.py) completa el `Future`, registra después un callback y lo espera:
+
+```python
+import asyncio
+
+async def example() -> list[str]:
+    events: list[str] = []
+    loop = asyncio.get_running_loop()
+    future = loop.create_future()
+    callback_finished = asyncio.Event()
+    future.set_result('ready')
+
+    def callback(_future: asyncio.Future[str]) -> None:
+        events.append('callback')
+        callback_finished.set()
+
+    future.add_done_callback(callback)
+    events.append('before_await')
+    value = await future
+    events.append(f'after_await:{value}')
+    await callback_finished.wait()
+    events.append('callback_observed')
+    return events
+
+print(asyncio.run(example()))
+```
+
+En CPython 3.12.3 con el event loop predeterminado se observa:
+
+```text
+['before_await', 'after_await:ready', 'callback', 'callback_observed']
+```
+
+Al registrar un callback sobre un `Future` ya terminado, `asyncio` lo **programa** con `loop.call_soon()`; no lo ejecuta dentro de esa llamada. El `await` del futuro terminado recupera el resultado antes de que el bucle atienda ese callback. La espera del evento da al callback una oportunidad de ejecutarse y deja explícito cuándo se ha observado su efecto. La [documentación de `add_done_callback`](https://docs.python.org/3.12/library/asyncio-future.html#asyncio.Future.add_done_callback) especifica la programación para el caso ya terminado.
+
+La consecuencia de diseño es concreta: si un callback actualiza un índice o libera un recurso, no supongas que `await future` prueba que ese efecto ya ocurrió. Haz que el efecto forme parte del resultado esperado o usa una señal explícita. Este ejemplo no demuestra un orden general entre todos los callbacks y tareas, ni mide latencia. El laboratorio reúne ahora cuatro pruebas, incluida esta distinción.
 
 ## Qué decisión tomar en una aplicación real
 

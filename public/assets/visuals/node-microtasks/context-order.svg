@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" role="img" aria-labelledby="title desc">
+<title id="title">Orden observado según el contexto de ejecución</title>
+<desc id="desc">En Node 26.15.1 los archivos CJS y ESM ejecutados directamente mostraron nextTick antes de microtask y promesa. La importación dinámica del mismo ESM mostró microtask y promesa antes de nextTick.</desc>
+<rect width="1100" height="360" rx="18" fill="#101827"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6"><text x="550" y="42" font-size="22" font-weight="700">El mismo código, distinto contexto de entrada</text>
+<rect x="30" y="80" width="500" height="190" rx="14" fill="#25324a"/><rect x="570" y="80" width="500" height="190" rx="14" fill="#25324a"/>
+<text x="280" y="120" font-size="19">CJS y ESM directos</text><text x="820" y="120" font-size="19">ESM con importación dinámica</text>
+<text x="280" y="180" font-size="17">nextTick → microtask → promesa</text><text x="820" y="180" font-size="17">microtask → promesa → nextTick</text>
+<text x="280" y="230" font-size="15" fill="#cbd5e1">Orden de callbacks de entrada</text><text x="820" y="230" font-size="15" fill="#cbd5e1">Orden de callbacks de entrada</text>
+<text x="550" y="320" font-size="15" fill="#cbd5e1">Observación local con Node 26.15.1; no es una regla universal.</text></g></svg>

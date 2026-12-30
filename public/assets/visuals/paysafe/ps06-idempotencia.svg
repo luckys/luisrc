@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 390" role="img" aria-labelledby="title desc">
+<title id="title">Repeticiones con una clave idempotente local</title>
+<desc id="desc">Dos peticiones con la misma clave llegan al caso de uso. La restricción única coordina una transacción que guarda una operación, un efecto sintético y una respuesta. La repetición recibe el mismo identificador; un proveedor externo queda fuera.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1000" height="390" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M230 125 H340"/><path d="M230 235 H340"/><path d="M570 180 H660"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6">
+<rect x="35" y="95" width="195" height="60" rx="12" fill="#385374"/><text x="132" y="132" font-size="17">Primera petición</text>
+<rect x="35" y="205" width="195" height="60" rx="12" fill="#385374"/><text x="132" y="242" font-size="17">Repetición</text>
+<rect x="340" y="125" width="230" height="110" rx="12" fill="#735b42"/><text x="455" y="160" font-size="18">UNIQUE + transacción</text><text x="455" y="194" font-size="15">mismo tenant y clave</text>
+<rect x="660" y="95" width="300" height="170" rx="12" fill="#176b60"/><text x="810" y="133" font-size="18">PostgreSQL local</text><text x="810" y="165" font-size="16">1 operación ficticia</text><text x="810" y="194" font-size="16">1 efecto sintético</text><text x="810" y="223" font-size="16">respuesta guardada</text>
+<text x="500" y="325" font-size="16" fill="#cbd5e1">El proveedor externo no participa en esta transacción</text>
+</g></svg>

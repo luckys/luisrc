@@ -102,23 +102,55 @@ La solución protege memoria compartida **dentro de este proceso**. No coordina 
 
 Mantén la sección crítica lo más concreta que permita preservar la invariante. Retenerla durante una llamada de red lenta puede hacer que otros hilos esperen y aumentar la latencia. Si la operación necesita coordinar recursos externos, hay que diseñar la recuperación ante fallos: un lock en memoria no revierte un efecto que ya ocurrió fuera del proceso.
 
+## Dos locks que no protegen la invariante
+
+La recomendación de «añadir un lock» deja dos decisiones sin responder: qué operaciones quedan dentro y qué objeto comparten los hilos. El [laboratorio](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/python-gil-invariants/invariants.py) añade dos controles a la comparación anterior.
+
+![Comparación de un lock solo para escritura, locks distintos y un lock compartido durante toda la operación](/assets/visuals/python-gil/lock-scope.svg)
+
+| Variante | Intercalación controlada | Resultado observado |
+| --- | --- | ---: |
+| Sin lock | Ambos leen cero antes de escribir | 1 |
+| Lock compartido solo al escribir | Ambos leen cero antes de adquirirlo | 1 |
+| Un lock distinto por hilo | Ambos leen cero dentro de secciones que no se coordinan entre sí | 1 |
+| Mismo lock durante lectura y escritura | Una operación completa termina antes de la otra | 2 |
+
+En la variante de lock solo para escritura, la barrera se coloca después de leer y antes de entrar al lock. Las escrituras se hacen de una en una, pero cada una utiliza el valor antiguo que ya había guardado. Serializar únicamente la última asignación no vuelve a ejecutar la lectura.
+
+En la variante de locks distintos, cada trabajador crea su propio `Lock`. Ambos pueden entrar simultáneamente en sus respectivas secciones, porque no compiten por el mismo objeto. La barrera dentro de esas secciones fuerza que los dos lean antes de escribir. Esto no es un ejemplo de dos hilos esperando por el **mismo** lock: poner esa barrera dentro de un lock compartido bloquearía el avance hasta que se agotase su timeout.
+
+Las cuatro pruebas repiten cada escenario diez veces en CPython 3.12.3. La barrera hace reproducible esta intercalación; no mide la probabilidad de una carrera sin barreras, la frecuencia de cambios de hilo ni el rendimiento de las soluciones.
+
 ## El GIL y las compilaciones free-threaded
 
 En CPython con GIL, el intérprete coordina el acceso de los hilos mediante ese bloqueo, pero los hilos pueden intercalarse y CPython libera el GIL alrededor de ciertas operaciones bloqueantes. Algunas extensiones nativas también pueden liberarlo. Los detalles de implementación no deben utilizarse como sustituto de un protocolo de sincronización de la aplicación.
 
 Desde Python 3.13 existen compilaciones de CPython que permiten ejecutar con el GIL desactivado; la disponibilidad y el estado efectivo dependen de la compilación, la configuración y las extensiones cargadas. En ese modo pueden ejecutarse hilos Python en paralelo. Que ciertos tipos incorporen protección interna no convierte varias operaciones independientes en una transacción de negocio. La [guía de free threading](https://docs.python.org/3/howto/free-threading-python.html) recomienda usar primitivas de sincronización apropiadas en lugar de depender de detalles internos.
 
+Para registrar la configuración antes de ejecutar una prueba puedes consultar tanto la compilación como, cuando exista la función, el estado del GIL en ese instante:
+
+```python
+import sys
+import sysconfig
+
+print('compilación free-threaded:', bool(sysconfig.get_config_var('Py_GIL_DISABLED')))
+inspect_gil = getattr(sys, '_is_gil_enabled', None)
+print('GIL activo en este instante:', inspect_gil() if inspect_gil else 'no disponible')
+```
+
+En el CPython 3.12.3 de este experimento devuelve `False` y `no disponible`. Una compilación que admite free threading puede ejecutar con el GIL activado; además, importar una extensión incompatible puede activarlo. Por eso la configuración de compilación y el estado efectivo son preguntas distintas. La [guía de Python 3.13](https://docs.python.org/3.13/howto/free-threading-python.html) documenta ambas comprobaciones y recomienda usar sincronización explícita.
+
 No todos los intérpretes de Python comparten las mismas decisiones de implementación. Antes de razonar sobre paralelismo o medir rendimiento, identifica el intérprete, la versión y la configuración que realmente ejecutan el servicio.
 
 ## Ejecutar y comprobar los límites
 
-El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/python-gil-invariants) contiene el código y dos pruebas. Desde su raíz:
+El [repositorio de ejemplos](https://github.com/luckys/luisrc-blog-examples/tree/main/packages/python-gil-invariants) contiene el código y cuatro pruebas. Desde su raíz:
 
 ```bash
 python3 -m unittest discover -s packages/python-gil-invariants -v
 python3 packages/python-gil-invariants/invariants.py
 ```
 
-Las pruebas repiten cada intercalación controlada diez veces y comprueban `1` y `2`. Los límites de espera de la barrera ayudan a detectar que un hilo no llega a ella; no miden rendimiento ni garantizan que cualquier diseño con locks esté libre de interbloqueos. La [documentación de `threading`](https://docs.python.org/3/library/threading.html#lock-objects) describe el comportamiento de estas primitivas.
+Las pruebas repiten cada intercalación controlada diez veces y comprueban los resultados de la tabla. Los límites de espera de la barrera ayudan a detectar que un hilo no llega a ella; no miden rendimiento ni garantizan que cualquier diseño con locks esté libre de interbloqueos. La [documentación de `threading`](https://docs.python.org/3/library/threading.html#lock-objects) describe el comportamiento de estas primitivas.
 
 La siguiente entrega compara [cálculo secuencial, hilos y procesos](/posts/python-procesos-hilos-cpu-coste-arranque).

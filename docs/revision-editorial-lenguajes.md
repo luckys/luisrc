@@ -20,19 +20,19 @@ Las rutas de la tabla son relativas a `src/content/posts/es/`. «Mantener» sign
 | `javascript-es-modules-importaciones-bindings.md` | Reorientado; pendiente de revisión final | Dos URL del mismo archivo crean estado y clases separados en Node, pero comparten una dependencia resuelta sin query. El curso ya cubre live bindings y caché de la misma URL. |
 | `javascript-prototipos-clases-busqueda-propiedades.md` | Reorientado; pendiente de revisión final | Reproduce estado mutable heredado y contrasta asignación ordinaria con setter y propiedad no escribible; cuatro pruebas locales. |
 | `javascript-valores-referencias-coercion.md` | Reorientado; pendiente de revisión final | Examina aislamiento entre suscriptores de snapshots anidados y compara tres contratos con pruebas; el curso ya enseña copias y congelación superficial. |
-| `nodejs-promesas-microtasks-event-loop.md` | Mantener y revisar | Investiga retraso de callbacks; comprobar versión y relación con el curso y artículos existentes. |
+| `nodejs-promesas-microtasks-event-loop.md` | Ampliado; pendiente de revisión final | Contrasta el mismo código como archivo CJS, archivo ESM e importación dinámica en Node 26.15.1; la comparación muestra que el orden depende del contexto. El curso explica colas, pero formula nextTick como prioridad absoluta. |
 | `nodejs-worker-threads-peticiones-cpu.md` | Ampliado; pendiente de revisión final | Tres repeticiones locales sobre respuesta HTTP; el curso cubre pools y transferencia. Se documentan orden fijo, duración y límites. |
 | `nodejs-buffers-utf8-fragmentos-stream.md` | Reorientado; pendiente de revisión final | Compara sustitución y rechazo de UTF-8 inválido o incompleto y muestra efectos previos a un error; tres pruebas de pipeline. |
 | `nodejs-streams-backpressure-pipeline.md` | Reorientado; pendiente de revisión final | Compara la cola observada al respetar o ignorar `drain` y explica por qué no mide memoria física; experimento propio con Node 22. |
-| `node-event-loop-cpu-espera-asincrona.md` | Mantener y revisar | Compara CPU y tiempo de reloj; comprobar que complemente la entrega de workers sin duplicarla. |
-| `asincronia-nodejs-carreras-concurrencia.md` | Mantener y revisar | Una carrera reproducible conecta asincronía con una garantía de aplicación. |
+| `node-event-loop-cpu-espera-asincrona.md` | Ampliado; pendiente de revisión final | Añade espera síncrona con baja CPU y ELU alta frente a timer asíncrono; nueve observaciones locales y seis pruebas. El curso explica monitorEventLoopDelay; este caso compara métricas y no mide una carga real. |
+| `asincronia-nodejs-carreras-concurrencia.md` | Ampliado; pendiente de revisión final | Compara una cola local compartida con dos colas independientes y demuestra que Promise.all no cancela trabajo; cuatro pruebas adicionales. El curso ya trata actualización atómica en SQLite y el límite de procesos separados. |
 | `python-iteradores-generadores-listas-memoria.md` | Reorientado; pendiente de revisión final | Investiga retención con weakref y controles en CPython 3.12.3, incluido close y otra referencia. El curso cubre el protocolo y la pereza. |
 | `python-with-generadores-cerrar-archivos.md` | Ampliado; pendiente de revisión final | Comprueba archivos reales, break, close con alias, agotamiento y fallo; el curso cubre context managers y generadores por separado. |
 | `python-asyncio-cancelar-hilo-to-thread.md` | Ampliado; pendiente de revisión final | Distingue cancelación asyncio de futuros pendientes y en ejecución, con controles de executor y consecuencias para timeouts. |
-| `python-asyncio-await-no-siempre-suspende.md` | Mantener y revisar | Investiga cuándo se cede el control, no solo el uso de `await`. |
+| `python-asyncio-await-no-siempre-suspende.md` | Ampliado; pendiente de revisión final | Contrasta el camino inmediato de Event y un Future completado cuyo callback aún está programado; cuatro pruebas en CPython 3.12.3. El curso explica la frontera cooperativa, pero su formulación de que cada await suspende necesita este matiz. |
 | `python-asyncio-semaforo-cola-admision.md` | Ampliado; pendiente de revisión final | Distingue admisión y trabajo activo y añade fallo de consumidor con gather y TaskGroup; no mide memoria. |
-| `python-gil-actualizaciones-perdidas-lock.md` | Mantener y revisar | Explica invariantes y límites del GIL con intercalación controlada. |
-| `python-procesos-hilos-cpu-coste-arranque.md` | Mantener y revisar | Compara costes locales; contrastar con el módulo de executors y evitar extrapolaciones. |
+| `python-gil-actualizaciones-perdidas-lock.md` | Ampliado; pendiente de revisión final | Compara lock solo de escritura, locks por hilo y sección crítica compartida con barreras; cuatro pruebas en CPython 3.12.3. El curso explica GIL, CPU y E/S; este caso estudia una invariante compuesta. |
+| `python-procesos-hilos-cpu-coste-arranque.md` | Ampliado; pendiente de revisión final | Añade tres pools spawn por tamaño con tres lotes cada uno y recuentos de procesos observados; cuatro pruebas en CPython 3.12.3. El curso explica executors y serialización, el artículo investiga reutilización y límites de medición. |
 | `python-main-import-identidad-estado-modulo.md` | Mantener y revisar | Explica identidad de módulos con un fallo reproducible. |
 | `python-importacion-fallida-efectos-secundarios.md` | Ampliado; pendiente de revisión final | Prueba el fallo original y una inicialización local explícita con reintentos secuenciales; no cubre concurrencia ni efectos externos. |
 | `typescript-tipos-estructurales-filtracion-datos.md` | Ampliado; pendiente de revisión final | Laboratorio con TypeScript 5.9.3 y JSON real compara proyección superficial y anidada; la validación de entrada se trata en el curso. |
@@ -93,3 +93,27 @@ Revisión posterior de TypeScript: P014-STRUCTURAL incluye pruebas del compilado
 Revisión posterior de cancelación: P018-THREAD-CANCELLATION añade un control de ThreadPoolExecutor con un solo hilo, barreras y prueba de futuros pendiente/en ejecución. No predice el resultado de una carrera ni detiene una llamada bloqueante real.
 
 Revisión posterior de closures: la lección 09 del curso enseña alcance y estado capturado. El borrador del blog investiga la vida del callback y lecturas de heap sin asumir un layout interno; el curso describe el entorno como trasladado al heap, una explicación de implementación que no se ha modificado aquí.
+
+
+Revisión posterior de `await`: la lección `16.async-fetcher/01.cycle-1-coroutines-and-taskgroup.md` presenta cada `await` como una suspensión. El borrador del blog precisa que depende del awaitable y añade un experimento con callback programado de un Future completado. La prueba se ejecutó en CPython 3.12.3 con el loop predeterminado; no se modificó el curso ni se afirma equidad global.
+
+
+Revisión posterior del GIL: el curso `17.concurrent-indexer/01.cycle-1-threadpool-and-io.md` presenta el GIL y su impacto en CPU y E/S. El artículo añade una carrera determinista y dos controles de locks incorrectos. No se ha medido rendimiento ni ejecutado una compilación free-threaded.
+
+
+Revisión posterior de Node y colas: la lección `00.introduction/02.event-loop-and-phases.md` afirma prioridad universal de nextTick. El laboratorio del blog comparó el mismo contenido con dos entradas de archivo e importación dinámica en Node 26.15.1; la observación difiere entre la entrada ESM directa y la importación. Se inspeccionó el loader de Node 26.15.1 y se añadieron controles con top-level await y --import; sus rutas explican la diferencia observada de forma acotada. Después se probaron también Node 22.22.0, 22.24.0, 24.22.1, 26.13.1 y 26.14.0; la comprobación exacta se limita a estas seis versiones.
+
+
+Revisión interna de Node: la ruta de entrada de la versión 26.15.1 puede evaluar sincrónicamente grafos sin top-level await cuando no se usa --import ni un loader asíncrono. Añadir await al final o un preload vacío cambia el resultado en la captura. Son detalles internos y no se han probado todas las rutas de carga.
+
+
+Comparación posterior de versiones: las capturas de las seis versiones instaladas sitúan el cambio observado de la entrada ESM directa entre 26.13.1 y 26.14.0 en este experimento. Node 26.14.0 registra la reincorporación de carga ESM síncrona. No se han probado todas las versiones ni otros loaders.
+
+
+Revisión posterior de CPU y espera en Node: el curso introduce monitorEventLoopDelay. El borrador compara CPU de proceso, ELU y timer bajo espera síncrona con Atomics.wait y espera asíncrona; no mide I/O real ni rendimiento de servidor. Tres repeticiones por escenario se conservaron con Node 26.15.1.
+
+
+Revisión posterior de carreras Node: el curso del acortador usa un UPDATE atómico y el CLI advierte de lost updates entre procesos. El artículo se centra en el alcance de una cola asíncrona local, su recuperación tras rechazo y la ausencia de cancelación automática en Promise.all; no implementa coordinación distribuida.
+
+
+Revisión posterior de procesos: el curso `17.concurrent-indexer/02.cycle-2-processpool-and-queues.md` enseña ProcessPoolExecutor, orden y serialización. El artículo añade una observación de lotes sucesivos en pools spawn reutilizados y recuentos de procesos que devuelven resultados. No mide métodos alternativos ni una carga de producción.

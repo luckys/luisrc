@@ -3966,3 +3966,191 @@ Se añadió una entrega en español, un diagrama y siete pruebas reales con
 PostgreSQL 18.4. Las pruebas intercalan lecturas y commits sin temporizadores,
 comparan lecturas repetidas y fantasmas, y observan write skew en Repeatable
 Read frente a `40001` en Serializable. No implementan reintentos ni PSP.
+
+## 235. PS04: carreras, unicidad y control optimista
+
+Se añadió una entrega en español y un diagrama sobre una carrera reproducible de
+100 tareas. Cinco pruebas con PostgreSQL 18.4 observan 100 filas sin unicidad,
+una inserción y 99 conflictos con `UNIQUE`, cargas distintas bajo la misma clave
+y una actualización ganadora por versión. Son tareas lógicas, no 100 conexiones
+físicas. El ejemplo no procesa pagos, no compara la equivalencia del payload y no
+valida transiciones de dominio; tampoco prueba bloqueos, interbloqueos o PSP.
+
+## 236. PS05: modelo didáctico de estados
+
+Se añadió un borrador en español, un diagrama y una máquina pura con seis
+estados y cinco eventos. Las pruebas recorren las 30 combinaciones, incluidos
+resultados tardíos y la resolución de incertidumbre. La función no verifica el
+origen, persiste ni coordina intentos; el `UPDATE` de PS04 no está conectado a
+ella. Autorización, captura, devolución, deduplicación y outbox no se implementan.
+
+## 237. PS06: idempotencia para un efecto local ficticio
+
+Se añadió un borrador, un contrato escrito y un laboratorio transaccional. En
+PostgreSQL 18.4, cinco pruebas cubren repetición, conflicto, 100 tareas, rollback
+antes del commit, respuesta descartada tras commit y adaptador HTTP en proceso.
+El efecto está en la misma base, no hay PSP, caducidad, autenticación ni estado
+incierto; el ejemplo no demuestra idempotencia de cobros externos.
+
+## 238. PS07: fallos parciales con proveedor local simulado
+
+Se añadió un borrador, un diagrama y un servidor HTTP ficticio con ocho pruebas.
+El ejemplo observa timeout antes o después del efecto, consulta disponible o
+no, indisponibilidad y reintentos limitados. El estado y la traza son volátiles;
+no se integra con PS06, no hay PSP real ni reconciliación durable. La prueba
+no transforma un timeout o una consulta sin resultado en fallo confirmado.
+
+## 239. PS08: inbox y verificación de eventos ficticios
+
+Se añadió un borrador, un diagrama y un laboratorio con firma HMAC de protocolo
+propio. Dos pruebas de firma y seis de integración comprueban duplicados,
+correlación, eventos tardíos y rollback del trabajador. No hay receptor HTTP,
+ACK probado, PSP real, rotación de claves ni reconciliación operativa.
+
+## 240. PS09: outbox y consumidor idempotente
+
+Se añadió un borrador, un diagrama y cinco pruebas con PostgreSQL 18.4 que
+cubren commits, rollback, error del broker ficticio, duplicación tras publicar y
+reclamación concurrente. La inbox del consumidor evita repetir su efecto local.
+El broker es volátil; no se demuestra durabilidad de entrega, orden, CDC,
+reintentos automáticos ni recuperación tras pérdida del broker.
+
+## 241. PS10: reconciliación de incertidumbre ficticia
+
+Se añadió un borrador, un diagrama, matriz de fallos, runbook y siete pruebas
+con PostgreSQL y un proveedor local simulado. Las pruebas cubren recuperación,
+incertidumbre, escalado y concurrencia con control de versión. Las entregas
+PS01–PS10 siguen siendo laboratorios aislados: faltan integración de extremo a
+extremo, pruebas generativas, métricas y el estudio de caso completo de PaySafe.
+
+## 242. Integración parcial de inbox y outbox
+
+Dos pruebas conectan verificación de webhook, transición del dominio, escritura
+atómica en outbox, relay y consumidor idempotente. El fallo al insertar en
+outbox revierte también la transición y deja el evento de entrada pendiente.
+La integración es opcional, usa un broker ficticio volátil y todavía no enlaza
+la creación idempotente, el proveedor simulado ni el scanner de reconciliación.
+
+## 243. Reconciliación conectada a la outbox
+
+Tres pruebas conectan el proveedor ficticio y el scanner al esquema compartido
+de inbox y outbox. Tras una respuesta perdida, se confirma el pago con auditoría
+y evento de salida en una transacción; un webhook tardío no duplica el efecto.
+También se prueban rollback al fallar la outbox y selección por proveedor. La
+creación idempotente aún no está conectada y el broker es volátil.
+
+## 244. Recorrido de creación a reconciliación
+
+Tres pruebas conectan creación idempotente, inicio de proveedor ficticio,
+reconciliación, webhook y outbox. Cien peticiones crean un pago y el relay
+duplicado conserva un efecto local. Un fallo inyectado tras el envío deja el
+pago en `processing`, fuera del scanner actual: se mantiene como limitación
+explícita. No se demuestran cobros reales ni durabilidad del broker.
+
+## 245. Recuperación explícita de processing antiguo
+
+El recuperador mueve pagos antiguos a reconciliación sin reenviar al proveedor,
+registra la acción y protege el estado frente a trabajadores tardíos mediante
+versión. Pruebas coordinadas cubren ausencia de evidencia y dos recuperadores.
+No hay planificador, control de reloj, PSP real ni pruebas de crash de proceso.
+
+## 246. Caso de estudio PaySafe: primera versión con medición local
+
+Se añadió un borrador de caso de estudio, diagrama y observación de carga del
+caso de uso local: tres etapas de 120 creaciones con distintos niveles de
+concurrencia. Se archivan agregados, entorno y errores; no son un benchmark de
+producción ni permiten recalcular percentiles sin las muestras. El caso sigue
+incompleto respecto a validaciones de fallos reales y operación durable.
+
+## 247. PaySafe: carga repetida y muestras individuales
+
+Una segunda captura contiene 1.080 duraciones de nueve etapas con orden rotado
+y tres repeticiones por concurrencia. Un analizador recalcula percentiles de
+creaciones exitosas y contabiliza otros resultados. No son réplicas aisladas,
+una carga representativa ni una comparación estadística de configuraciones.
+
+## 248. Exploración interactiva de la captura de carga
+
+Se añadió un visor local que permite seleccionar concurrencia, repetición y
+umbral sobre las 1.080 muestras archivadas. La curva muestra solo creaciones
+exitosas y mantiene una escala común; sus cálculos y controles se comprueban
+con pruebas Node. No ejecuta carga ni transforma la captura en datos de producción.
+
+## 249. Revisión visual del visor de carga de PaySafe
+
+Se revisó el visor con Chromium Headless Shell en escritorio y móvil. La revisión
+mostró un relleno accidental en los ejes SVG, que se corrigió y comprobó de nuevo
+en móvil. La selección de concurrencia 12 y repetición 1 devuelve p95 40,03 ms;
+la captura local no sustituye pruebas de accesibilidad ni de todos los navegadores.
+
+## 250. Inventario de existencia y enlaces locales
+
+Una comprobación reproducible encuentra archivos asociados a las 175 fichas
+P001–P175, usando 12 correspondencias para IDs de series anteriores. Una búsqueda
+local de 682 artículos no encontró recursos ausentes en 1.557 referencias a
+assets ni slugs inexistentes en enlaces Markdown detectados. Se trata de un
+inventario de existencia, no de una auditoría de calidad o de cumplimiento de
+cada ficha; el método y sus límites están en `docs/auditoria-cobertura-roadmap.md`.
+
+## 251. P018: Future terminado y callback programado
+
+Se revisó el borrador sobre await frente al curso de asyncio y CPython 3.12.3.
+Un nuevo caso distingue recuperar un resultado ya disponible de ejecutar su
+callback programado; cuatro pruebas pasan con el loop predeterminado. El caso
+no mide equidad ni latencia y la implementación activa de Future es la de C.
+
+## 252. P018: alcance e identidad de locks
+
+El artículo del GIL incorpora dos controles de sincronización insuficiente: lock
+solo al escribir y locks distintos por hilo. Ambos conservan la actualización
+perdida bajo intercalación forzada; el lock compartido y completo conserva dos
+incrementos. Cuatro pruebas pasan en CPython 3.12.3, sin free threading.
+
+## 253. P015: colas y contexto de ejecución
+
+El artículo incorpora un contraste reproducible de CJS, ESM como entrada
+directa e importación dinámica en Node 26.15.1. La instantánea observada cambia
+según el contexto; la causa interna de la discrepancia con la formulación
+general de la documentación no se ha investigado. Cinco pruebas pasan.
+
+## 254. P015: contraste del loader ESM de Node 26.15.1
+
+Se revisó el código interno de arranque y se añadieron controles con top-level
+await y un preload vacío. Ambos cambian el orden observado de la entrada ESM,
+consistente con las rutas de evaluación descritas en el código de esa versión.
+La conclusión no se extiende a otros loaders, versiones ni todas las colas.
+
+## 255. P015: matriz local de versiones de Node
+
+Se ejecutaron cinco contextos en seis binarios locales de Node 22, 24 y 26.
+La entrada ESM directa cambió de orden entre las versiones probadas 26.13.1 y
+26.14.0; la captura conserva nueve callbacks por escenario y metadatos de V8 y
+libuv. Dos pruebas pasan en cada versión. No cubre todas las versiones ni loaders.
+
+## 256. P015: visor interactivo de las trazas de Node
+
+Se añadió un visor de los nueve callbacks para seis versiones y cinco formas de
+carga, alimentado por la captura archivada. Dos pruebas verifican las 30 trazas
+y la selección; se revisó en Chromium de escritorio y móvil. El visor muestra
+orden observado, no duración ni comportamiento de versiones no capturadas.
+
+## 257. P015: CPU, espera síncrona y utilización del event loop
+
+Se añadieron tres escenarios con tres repeticiones en procesos aislados. Una
+espera síncrona con Atomics.wait mostró CPU de proceso baja y ELU alta, mientras
+retrasaba un timer; un timer asíncrono permitió atenderlo. Seis pruebas cubren
+ambos laboratorios, sin inferir latencia de servicio ni E/S real.
+
+## 258. P015: cola local y carreras asíncronas
+
+El artículo incorpora una cola que conserva el alcance de la operación durante
+un await. Cuatro pruebas cubren serialización, rechazo, colas independientes y
+trabajo que continúa tras fallar Promise.all. La cola no coordina procesos ni
+implementa cancelación o recuperación de efectos externos.
+
+## 259. P018: reutilización del pool de procesos
+
+Tres pools spawn por tamaño procesan tres lotes cada uno. Se conserva cada
+duración, el cierre y el número de procesos que devolvieron resultados. Cuatro
+pruebas validan resultados y configuración, sin exigir una mejora de tiempo.
+No se midieron fork, forkserver, cuotas efectivas ni cargas de producción.

@@ -66,6 +66,36 @@ Si el contador vive en PostgreSQL y hay varias instancias de la API, un mutex de
 
 La elección se explica con más detalle en [concurrencia y bloqueos](/posts/concurrencia-bloqueos-postgresql). No es necesario repetir todo el laboratorio SQL para reconocer aquí el mismo patrón: leer, decidir y escribir en momentos separados.
 
+## Serializar también cuando hay un `await`
+
+Si la operación necesita suspenderse entre la lectura y la escritura, agrupar las dos líneas en un fragmento síncrono ya no basta. Una [cola local](https://github.com/luckys/luisrc-blog-examples/blob/main/packages/reliable-services/src/serial-queue.mjs) puede hacer que cada tarea espere a la anterior, incluso si esta se suspende:
+
+```js
+class SerialQueue {
+  #tail = Promise.resolve()
+
+  run(task) {
+    const result = this.#tail.then(() => task())
+    this.#tail = result.then(() => undefined, () => undefined)
+    return result
+  }
+}
+```
+
+`result` conserva el resultado o rechazo para quien llamó a `run`. La promesa interna de la cola se recupera tanto del éxito como del error para que un rechazo no impida iniciar el siguiente trabajo. Recuperar la cola **no deshace efectos** que una tarea fallida haya realizado antes de fallar; el llamador debe observar el rechazo y decidir qué hacer.
+
+![Una cola compartida conserva el orden de lectura y escritura; dos colas independientes no coordinan el estado](/assets/visuals/reliable-services/async-queue-boundary.svg)
+
+Una prueba detiene la primera operación dentro de la cola, después de leer y antes de escribir. La segunda aún no entra; al liberar la primera, ambas completan y el contador queda en `2`. Otro control usa una cola distinta por tarea y una barrera para forzar las dos lecturas antiguas: termina en `1`. Ambas colas funcionan individualmente, pero no comparten un mecanismo de exclusión.
+
+Esta implementación es deliberadamente pequeña: vive en memoria, no tiene límite de longitud, cancelación ni recuperación tras reinicio. Una tarea que nunca termina bloquea las siguientes. Si una tarea encola otra en la **misma cola** y espera a que termine antes de salir, la segunda queda detrás de la primera y ninguna puede progresar. Para varias instancias hace falta coordinación en el almacenamiento o un protocolo compartido; una cola por proceso no protege por sí sola el mismo recurso entre servidores.
+
+## El rechazo de `Promise.all` no detiene los demás efectos
+
+Una prueba adicional inicia una tarea que espera una señal y después hace que otra promesa falle. `Promise.all` rechaza y el llamador puede capturar el error, pero la primera tarea sigue pendiente. Al liberar la señal, termina y modifica el estado. El rechazo temprano es información para el agregador, no una cancelación de las demás operaciones.
+
+Si una operación admite cancelación, hay que definir quién envía la señal, qué hace el trabajo al recibirla y qué sucede si un efecto externo ya se confirmó. La cancelación tampoco convierte varias escrituras en una transacción. En el laboratorio el efecto es solo una modificación en memoria; no se simula una llamada remota.
+
 ## Asíncrono no significa gratuito
 
 Una consulta de red permite liberar el hilo mientras llega la respuesta. Un cálculo largo escrito en TypeScript sigue ejecutándose como JavaScript en el runtime y puede ocupar el hilo principal. Poner `async` delante de su función no lo traslada a otro núcleo.
@@ -89,11 +119,12 @@ El experimento demuestra una race condition lógica con dos tareas y un punto de
 
 ```bash
 node --test --test-name-pattern="misma versión" tests/core.test.mjs
+node --test tests/async-queue.test.mjs
 ```
 
 ## Ejercicio: arreglar sin esconder la carrera
 
-Añade una versión correcta que produzca `2` manteniendo el test de la versión incorrecta. Explica qué ocurriría al ejecutar dos procesos en lugar de dos tareas. El criterio de éxito no es «ahora suele pasar»: ambos resultados deben ser deterministas.
+Modifica el experimento para que una tarea falle después de aplicar un efecto ficticio. Decide cómo se informa al llamador y qué necesitarías para recuperar o compensar ese efecto. Después explica por qué dos procesos con sendas colas no se coordinan entre sí.
 
 Seguimos con [el contrato HTTP de una operación](/posts/contratos-http-recursos-operaciones), que también deberá expresar qué termina ahora y qué puede quedar pendiente.
 

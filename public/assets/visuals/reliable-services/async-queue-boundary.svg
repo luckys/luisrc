@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1050 370" role="img" aria-labelledby="title desc">
+<title id="title">Alcance de una cola compartida</title>
+<desc id="desc">Con una sola cola, A lee cero y escribe uno antes de que B lea uno y escriba dos. Con dos colas independientes, ambas tareas pueden leer cero y escribir uno.</desc>
+<rect width="1050" height="370" rx="18" fill="#101827"/>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6"><text x="525" y="42" font-size="23" font-weight="700">Una cola coordina solo a quienes la comparten</text>
+<rect x="30" y="75" width="470" height="230" rx="14" fill="#25324a"/><rect x="550" y="75" width="470" height="230" rx="14" fill="#25324a"/>
+<text x="265" y="115" font-size="19">Una cola compartida</text><text x="785" y="115" font-size="19">Dos colas independientes</text>
+<text x="265" y="158" font-size="17">A lee 0 → espera → escribe 1</text><text x="265" y="196" font-size="17">B lee 1 → espera → escribe 2</text><text x="265" y="260" font-size="21" fill="#5eead4">Resultado: 2</text>
+<text x="785" y="158" font-size="17">A lee 0 · B lee 0</text><text x="785" y="196" font-size="17">A escribe 1 · B escribe 1</text><text x="785" y="260" font-size="21" fill="#fca5a5">Resultado: 1</text>
+<text x="525" y="342" font-size="15" fill="#cbd5e1">Intercalación controlada en memoria; no coordina procesos.</text></g></svg>

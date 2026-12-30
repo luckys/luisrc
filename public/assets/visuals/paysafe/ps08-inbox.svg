@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" role="img" aria-labelledby="title desc">
+<title id="title">Recepción y procesamiento de un evento verificado</title>
+<desc id="desc">Un proveedor ficticio envía bytes firmados. El receptor verifica y guarda el evento en una inbox con identificador único. Un trabajador comprueba su correlación y aplica o rechaza la transición en una transacción.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#cbd5e1"/></marker></defs>
+<rect width="1100" height="360" rx="18" fill="#101827"/>
+<g stroke="#cbd5e1" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M225 150 H290"/><path d="M500 150 H565"/><path d="M775 150 H840"/></g>
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="#f3f4f6">
+<rect x="20" y="100" width="205" height="105" rx="12" fill="#385374"/><text x="122" y="140" font-size="18">Proveedor ficticio</text><text x="122" y="173" font-size="15">bytes + firma</text>
+<rect x="290" y="100" width="210" height="105" rx="12" fill="#735b42"/><text x="395" y="140" font-size="18">Receptor</text><text x="395" y="173" font-size="15">verifica y valida</text>
+<rect x="565" y="100" width="210" height="105" rx="12" fill="#176b60"/><text x="670" y="140" font-size="18">Inbox PostgreSQL</text><text x="670" y="173" font-size="15">ID único + payload</text>
+<rect x="840" y="100" width="235" height="105" rx="12" fill="#385374"/><text x="957" y="140" font-size="18">Trabajador</text><text x="957" y="173" font-size="15">correlaciona y decide</text>
+<text x="550" y="286" font-size="16" fill="#cbd5e1">Aceptado en la inbox no significa aplicado al pago</text>
+</g></svg>

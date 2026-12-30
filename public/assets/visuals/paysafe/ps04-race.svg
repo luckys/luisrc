@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500" role="img" aria-labelledby="title desc">
+<title id="title">Dos formas de resolver una carrera por una clave</title>
+<desc id="desc">Con una comprobación previa forzada, cien tareas insertan cien filas duplicadas. Con unicidad, una inserta y noventa y nueve encuentran conflicto. Son datos ficticios del laboratorio.</desc>
+<rect width="1000" height="500" rx="18" fill="#101827"/>
+<g font-family="system-ui, sans-serif" fill="#f3f4f6" text-anchor="middle">
+<text x="500" y="46" font-size="25" font-weight="700">100 tareas, una clave lógica</text>
+<rect x="34" y="76" width="445" height="360" rx="14" fill="#25324a"/>
+<rect x="521" y="76" width="445" height="360" rx="14" fill="#25324a"/>
+<text x="256" y="114" font-size="20" font-weight="700">Comprobar antes de insertar</text>
+<text x="744" y="114" font-size="20" font-weight="700">Insertar con UNIQUE</text>
+<text x="256" y="167" font-size="18">100 consultas: «no existe»</text>
+<text x="256" y="209" font-size="18">↓ barrera de prueba ↓</text>
+<text x="256" y="251" font-size="18">100 inserciones sin restricción</text>
+<text x="744" y="167" font-size="18">100 intentos de inserción</text>
+<text x="744" y="209" font-size="18">↓ índice único ↓</text>
+<text x="744" y="251" font-size="18">1 inserción; 99 conflictos</text>
+<rect x="78" y="300" width="356" height="80" rx="10" fill="#843d4b"/>
+<rect x="566" y="300" width="356" height="80" rx="10" fill="#176b60"/>
+<text x="256" y="349" font-size="22" font-weight="700">100 filas duplicadas</text>
+<text x="744" y="349" font-size="22" font-weight="700">1 fila local</text>
+<text x="500" y="472" font-size="16" fill="#cbd5e1">Datos ficticios; no hay cobros ni proveedor externo</text>
+</g></svg>
